@@ -452,6 +452,7 @@ Historia:
 - 2026-12-05: zatwierdzone (v0.2)
 - 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
 - 2026-12-05: w toku — baza SQLite: postęp uczeń × pytanie, zdarzenia odpowiedzi, sesje; API `POST /api/events`, `POST /api/sessions`, `GET /api/progress`; aplikacje jeszcze nie wysyłają postępu
+- 2026-12-05: `apps/cwicz/` i `apps/podzielnosc/` (w trybie celu) wysyłają odpowiedzi i sesje na serwer (`apps/wspolne/sync.js`)
 
 ### R-26
 
@@ -590,6 +591,7 @@ Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.7)
 - 2026-12-05: w toku — szkielet: logowanie admina (Spring Security, BCrypt, CSRF), `GET/PUT /api/settings`, panel `/admin` (edycja JSON); brakuje: formularza ustawień, limitu prób logowania, użycia ustawień w aplikacjach
+- 2026-12-05: panel `/admin`: zakładki Cele (formularz celu, lista ze wskaźnikami, zmiana statusu) i Materiał (lista zestawów, edycja i dodawanie w formacie importu z listą pominiętych linijek)
 
 ### R-35
 
@@ -620,6 +622,7 @@ Gdy serwer jest niedostępny (laptop wyłączony lub uśpiony), aplikacje dział
 Historia:
 - 2026-12-05: utworzone (wynika z hostingu na laptopie, R-24)
 - 2026-12-05: zatwierdzone (v0.7)
+- 2026-12-05: w toku — kolejka odpowiedzi w przeglądarce, wysyłanie po powrocie serwera (ponowienie co 30 s), ostatnio pobrany cel i pytania z pamięci przeglądarki
 
 ### R-37
 
@@ -643,6 +646,7 @@ Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.10)
 - 2026-12-05: w toku — baza i API celów ze wskaźnikami (`/api/goals`); brakuje formularza w panelu rodzica
+- 2026-12-05: formularz celu w panelu rodzica (zakres, liczba pytań, powtórki, termin, 5 wskaźników z progami); nowy cel zastępuje poprzedni w obszarze
 
 ### R-38
 
@@ -664,6 +668,7 @@ Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.10)
 - 2026-12-05: w toku — API `GET /api/home` (karty aktywnych obszarów z postępem) i `GET /api/goals/{id}/items`; brakuje ekranu ucznia
+- 2026-12-05: strona startowa z serwera pokazuje tylko karty bieżących celów (postęp, wskaźniki, „Ćwicz”, „Zrób test”); bez celu: „Poproś rodzica o ustawienie materiału”; na GitHub Pages bez zmian (lista aplikacji). Ćwiczenie celu: `apps/cwicz/` (angielski, tabliczka, he/she/it), podzielność w `apps/podzielnosc/?goal=`
 
 ## Analizy
 

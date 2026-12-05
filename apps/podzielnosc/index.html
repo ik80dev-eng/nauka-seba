@@ -84,9 +84,12 @@ h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(23px,3vw,30px)}
         <button class="mode" data-mode="learn" aria-pressed="true"><b>📘 Nauka</b><span>Z regułami i podpowiedziami. Po błędzie wyjaśnienie dlaczego. Do skutku.</span></button>
         <button class="mode" data-mode="test" aria-pressed="false"><b>📝 Test</b><span>Bez podpowiedzi. Na końcu wynik i omówienie błędów.</span></button>
       </div>
+      <div id="goalInfo" class="hide" style="font-weight:700"></div>
+      <div id="chooser">
       <b>Które cechy?</b>
       <div class="chips" id="chips"></div>
       <div class="row"><button class="link" id="allBtn">Wszystkie</button><button class="link" id="noneBtn">Żadna</button></div>
+      </div>
       <div class="lenSel hide" id="lenSel">Pytań w teście: <button data-n="10">10</button><button data-n="20">20</button><button data-n="30">30</button></div>
       <button class="btn go go-big" id="goBtn">Start!</button>
     </div>
@@ -192,6 +195,7 @@ h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(23px,3vw,30px)}
 
 </main>
 
+<script src="../wspolne/sync.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -305,7 +309,11 @@ let store = { lv: {}, sel: [2, 3, 5, 9, 10], mode: "learn", testLen: 20, sound: 
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) store = Object.assign(store, s); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const lvl = d => (store.lv[d] || { l: 0 }).l;
+// R-38: cel ustawiony przez rodzica (?goal=ID) — cechy z celu, postęp wysyłany na serwer (R-25)
+const SYNC = window.NaukaSync, GOAL = SYNC && SYNC.isServer ? SYNC.param("goal") : null;
+const GOAL_SET = "pdz";
 function bump(d, ok) {
+  if (GOAL) SYNC.answer(GOAL_SET, String(d), ok);
   const s = store.lv[d] || (store.lv[d] = { l: 0, ok: 0, bad: 0 });
   if (ok) { s.ok++; s.l = Math.min(MAXL, s.l + 1); } else { s.bad++; s.l = Math.max(0, s.l - 2); }
 }
@@ -366,7 +374,7 @@ function start() {
   const ds = [...sel].sort((a, b) => a - b);
   G = { mode, ds, need: NEED, streak: Object.fromEntries(ds.map(d => [d, 0])), wait: Object.fromEntries(ds.map(d => [d, 0])),
         asked: 0, good: 0, bad: 0, mistakes: [], per: Object.fromEntries(ds.map(d => [d, [0, 0]])),
-        total: mode === "test" ? store.testLen : null, last: null, bricks: 0 };
+        total: mode === "test" ? store.testLen : null, last: null, bricks: 0, startedAt: new Date().toISOString() };
   if (mode === "test") G.plan = shuffle(Array.from({ length: G.total }, (_, i) => ds[i % ds.length]));
   $("tower").innerHTML = ""; $("towerTitle").textContent = mode === "test" ? "Dobre odpowiedzi" : "Opanowane cechy";
   show("scrPlay"); next();
@@ -501,6 +509,7 @@ $("stopBtn").onclick = () => { if (G && G.mode === "test" && G.asked > 0) { G.to
 /* ---------- wynik ---------- */
 function finish() {
   const g = G; G = null; cur = null;
+  if (GOAL) SYNC.session({ setIds: [GOAL_SET], mode: g.mode === "test" ? "test" : "nauka", questions: g.asked, correct: g.good, startedAt: g.startedAt });
   const today = new Date(), ds = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   if (g.mode === "test") {
     const pct = Math.round(g.good / g.total * 100);
@@ -534,6 +543,18 @@ $("homeBtn").onclick = () => { renderStart(); show("scrStart"); };
 // eksport do testów automatycznych (bez wpływu na działanie)
 window.__pdz = { RULES, makeQ, explainQ, isRight, genNum };
 renderSnd(); renderStart();
+if (GOAL) {
+  $("chooser").classList.add("hide");
+  $("goalInfo").classList.remove("hide"); $("goalInfo").textContent = "Wczytuję cel…";
+  SYNC.getJSON("api/goals/" + GOAL + "/items").then(r => {
+    const ds = r.data.map(i => +i.key).filter(d => DIVS.includes(d));
+    if (!ds.length) throw new Error("pusty cel");
+    sel = new Set(ds);
+    if (SYNC.param("tryb") === "test") mode = "test";
+    $("goalInfo").textContent = "Cel od rodzica — cechy podzielności przez: " + ds.sort((a, b) => a - b).join(", ");
+    renderStart();
+  }).catch(() => { $("goalInfo").textContent = "Nie udało się wczytać celu — wybierz cechy sam."; $("chooser").classList.remove("hide"); });
+}
 }
 </script>
 </body>

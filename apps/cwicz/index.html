@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ćwiczenie</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#BFE3FF,#0F1B33);--card:light-dark(#FFFFFF,#1D2D52);--ink:light-dark(#1B2A4A,#EEF3FF);--soft:light-dark(#5A6B8C,#A9B7D6);--line:light-dark(#D5E3F2,#2D4170);--grn:#2BA84A;--red:#E5383B;--blu:#1F7AE0;--yel:#F4B400}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:20px/1.45 system-ui,sans-serif;padding:16px}
+main{max-width:640px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.top a{color:inherit;font-weight:700;text-decoration:none;background:var(--card);border-radius:12px;padding:8px 14px;box-shadow:0 3px 0 var(--line)}
+.top h1{font-size:22px;margin:0;flex:1}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 5px 0 var(--line);margin-bottom:14px}
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grn);transition:width .4s}
+.q{font-size:clamp(24px,6vw,32px);font-weight:800;line-height:1.3;margin:6px 0 18px;overflow-wrap:anywhere}
+.gap{display:inline-block;min-width:3.2em;border-bottom:4px solid var(--blu);color:var(--blu);text-align:center}
+.gap.ok{color:var(--grn);border-color:var(--grn)}
+.choices{display:grid;gap:10px}
+button{font:inherit;font-weight:800;border:0;border-radius:16px;cursor:pointer;min-height:56px;padding:10px 16px;color:inherit;background:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.choice{background:var(--bg);box-shadow:0 4px 0 var(--line);text-align:left}
+.choice.good{background:var(--grn);color:#fff}
+.choice.badc{background:var(--red);color:#fff}
+.choice:disabled{opacity:.45;cursor:default}
+.choice.good:disabled{opacity:1}
+.go{background:var(--grn);color:#fff;box-shadow:0 4px 0 #1d7a35;width:100%;font-size:22px}
+.row{display:flex;gap:10px}
+input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px solid var(--line);background:transparent;color:inherit;padding:10px 14px;min-height:56px}
+.fb{margin-top:14px;padding:14px 16px;border-radius:14px;font-weight:700}
+.fb.ok{background:color-mix(in srgb,var(--grn) 18%,transparent)}
+.fb.no{background:color-mix(in srgb,var(--red) 16%,transparent)}
+.fb small{display:block;font-weight:500;color:var(--soft)}
+.muted{color:var(--soft);font-size:16px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--grn)}
+.big{font-size:56px;font-weight:900;margin:4px 0}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="../../" aria-label="Wróć na start">← Start</a><h1 id="title">Ćwiczenie</h1></div>
+
+  <div class="card" id="scrLoad"><p id="loadMsg">Wczytuję materiał…</p></div>
+
+  <div id="scrPlay" class="hide">
+    <div class="card">
+      <div class="muted" id="status"></div>
+      <div class="bar" style="margin-top:8px"><i id="roundBar" style="width:0"></i></div>
+    </div>
+    <div class="card">
+      <div class="q" id="q"></div>
+      <div class="choices" id="choices"></div>
+      <form id="typeForm" class="row hide" autocomplete="off">
+        <input id="typeIn" aria-label="Twoja odpowiedź" autocapitalize="off" spellcheck="false">
+        <button class="go" style="width:auto">OK</button>
+      </form>
+      <div id="fb" class="fb hide" aria-live="polite"></div>
+      <button id="nextBtn" class="go hide" style="margin-top:14px">Dalej →</button>
+    </div>
+  </div>
+
+  <div id="scrEnd" class="card hide">
+    <h2 id="endTitle" style="margin:0"></h2>
+    <div class="big" id="endScore"></div>
+    <p id="endInfo"></p>
+    <div id="endMistakes" class="muted"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="go" id="againBtn">Jeszcze raz</button>
+      <button id="homeBtn">Start</button>
+    </div>
+  </div>
+</main>
+<script src="../wspolne/sync.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = window.NaukaSync;
+const MAXL = 5, ROUND = 8, TEST_LEN = 10;
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+const norm = s => s.toLowerCase().replace(/[’`´]/g, "'").replace(/\s+/g, " ").replace(/[.!?,;:]+$/g, "").trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const today = () => new Date().toISOString().slice(0, 10);
+
+const goalId = S && S.param("goal");
+const mode = S && S.param("tryb") === "test" ? "test" : "nauka";
+let goal = null, items = [], lv = {}, G = null, cur = null;
+const k = it => it.setId + "\u0000" + it.key;
+
+function fail(msg) { $("loadMsg").textContent = msg; }
+
+async function init() {
+  if (!S || !S.isServer || !goalId) { fail("To ćwiczenie działa z serwera. Wróć na start."); return; }
+  try {
+    const [home, its, prog] = await Promise.all([
+      S.getJSON("api/home"), S.getJSON("api/goals/" + goalId + "/items"), S.getJSON("api/progress").catch(() => ({ data: [] }))]);
+    const card = home.data.find(c => String(c.goal.goal.id) === String(goalId));
+    if (!card) { fail("Ten cel nie jest już aktywny. Wróć na start."); return; }
+    goal = card.goal.goal; items = its.data;
+    prog.data.forEach(p => { lv[p.setId + "\u0000" + p.itemKey] = { l: p.level, err: "" }; });
+    $("title").textContent = goal.name;
+    if (!items.length) { fail("Ten cel nie ma pytań. Poproś rodzica o sprawdzenie materiału."); return; }
+    start();
+  } catch (e) { fail("Nie mogę połączyć się z serwerem, a materiał nie był jeszcze pobrany. Spróbuj za chwilę."); }
+}
+
+function start() {
+  const need = Math.max(1, goal.need || 3);
+  if (mode === "test") {
+    const plan = shuffle(items).slice(0, Math.min(TEST_LEN, items.length));
+    G = { mode, plan, i: 0, good: 0, total: plan.length, mistakes: [], startedAt: new Date().toISOString() };
+  } else {
+    const w = it => { const s = lv[k(it)] || { l: 0 }; return (MAXL + 1 - s.l) + (s.err === today() ? 3 : 0) + Math.random() * 2; };
+    const round = items.slice().sort((a, b) => w(b) - w(a)).slice(0, Math.min(ROUND, items.length));
+    G = { mode, round, need, streak: new Map(round.map(it => [it, 0])), wait: new Map(round.map(it => [it, 0])),
+          asked: 0, good: 0, bad: 0, mistakes: [], startedAt: new Date().toISOString(), last: null };
+  }
+  ["scrLoad", "scrEnd"].forEach(s => $(s).classList.add("hide"));
+  $("scrPlay").classList.remove("hide");
+  next();
+}
+
+function pickNext() {
+  if (G.mode === "test") return G.i < G.plan.length ? G.plan[G.i++] : null;
+  const open = G.round.filter(it => G.streak.get(it) < G.need);
+  if (!open.length) return null;
+  G.round.forEach(it => G.wait.set(it, Math.max(0, G.wait.get(it) - 1)));
+  let pool = open.filter(it => G.wait.get(it) === 0 && it !== G.last);
+  if (!pool.length) pool = open.filter(it => it !== G.last);
+  if (!pool.length) pool = open;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function renderStatus() {
+  if (G.mode === "test") {
+    $("status").textContent = `Test: pytanie ${G.i} z ${G.total}`;
+    $("roundBar").style.width = ((G.i - 1) / G.total * 100) + "%";
+  } else {
+    const done = G.round.reduce((a, it) => a + Math.min(G.need, G.streak.get(it)), 0);
+    const all = G.round.length * G.need;
+    $("status").textContent = `Runda: ${G.round.filter(it => G.streak.get(it) >= G.need).length} z ${G.round.length} pytań zaliczone (każde ${G.need}× pod rząd)`;
+    $("roundBar").style.width = (done / all * 100) + "%";
+  }
+}
+
+function showQ(it, filled) {
+  const q = esc(it.question);
+  $("q").innerHTML = q.includes("___")
+    ? q.replace(/___/g, filled ? `<span class="gap ok">${esc(filled)}</span>` : `<span class="gap">?</span>`)
+    : q + (filled ? ` <span class="gap ok">${esc(filled)}</span>` : "");
+}
+
+function next() {
+  cur = pickNext();
+  if (!cur) { finish(); return; }
+  G.last = cur; cur.firstTry = true; cur.fixing = false;
+  renderStatus(); showQ(cur);
+  $("fb").classList.add("hide"); $("nextBtn").classList.add("hide");
+  const level = (lv[k(cur)] || { l: 0 }).l;
+  const useChoice = cur.wrong.length > 0 && (G.mode === "test" ? Math.random() < 0.5 : level < 2);
+  if (useChoice) {
+    $("typeForm").classList.add("hide");
+    const opts = shuffle([cur.answers[0], ...shuffle(cur.wrong).slice(0, 3)]);
+    $("choices").innerHTML = opts.map(o => `<button class="choice" data-v="${esc(o)}">${esc(o)}</button>`).join("");
+    $("choices").classList.remove("hide");
+    $("choices").querySelector("button").focus();
+  } else {
+    $("choices").classList.add("hide"); $("choices").innerHTML = "";
+    $("typeForm").classList.remove("hide"); $("typeIn").value = ""; $("typeIn").disabled = false; $("typeIn").focus();
+  }
+}
+
+const isRight = v => cur.answers.some(a => norm(a) === norm(v));
+
+function answer(v, btn) {
+  if (!cur) return;
+  const ok = isRight(v);
+  if (cur.fixing) {
+    if (!ok) { if (btn) btn.classList.add("badc"); return; }
+    if (btn) btn.classList.add("good");
+    showQ(cur, cur.answers[0]);
+    $("fb").className = "fb ok"; $("fb").textContent = "Tak, teraz dobrze. Wróci jeszcze za chwilę.";
+    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
+    return;
+  }
+  // pierwsza próba: liczy się do postępu
+  S.answer(cur.setId, cur.key, ok);
+  const s = lv[k(cur)] || (lv[k(cur)] = { l: 0, err: "" });
+  s.l = ok ? Math.min(MAXL, s.l + 1) : Math.max(0, s.l - 2);
+  if (!ok) s.err = today();
+  if (G.mode === "test") {
+    if (ok) G.good++; else G.mistakes.push(cur);
+    if (btn) btn.classList.add(ok ? "good" : "badc");
+    showQ(cur, ok ? cur.answers[0] : null);
+    $("fb").className = "fb " + (ok ? "ok" : "no");
+    $("fb").textContent = ok ? "Dobrze!" : "Źle.";
+    $("fb").classList.remove("hide");
+    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
+    return;
+  }
+  G.asked++;
+  if (ok) {
+    G.good++; G.streak.set(cur, G.streak.get(cur) + 1);
+    if (btn) btn.classList.add("good");
+    showQ(cur, cur.answers[0]);
+    $("fb").className = "fb ok";
+    $("fb").innerHTML = G.streak.get(cur) >= G.need ? "Dobrze! To pytanie zaliczone ✓" : `Dobrze! (${G.streak.get(cur)} z ${G.need} pod rząd)`;
+    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
+  } else {
+    G.bad++; G.streak.set(cur, 0); G.wait.set(cur, 3);
+    if (!G.mistakes.includes(cur)) G.mistakes.push(cur);
+    cur.fixing = true;
+    if (btn) btn.classList.add("badc");
+    $("fb").className = "fb no";
+    $("fb").innerHTML = `Poprawnie: <b>${esc(cur.answers[0])}</b>${cur.hint ? `<small>${esc(cur.hint)}</small>` : ""}<small>Popraw: ${$("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
+    $("fb").classList.remove("hide");
+    if (!$("typeForm").classList.contains("hide")) { $("typeIn").value = ""; $("typeIn").focus(); }
+    else $("choices").querySelectorAll("button").forEach(b => { if (!isRight(b.dataset.v)) b.disabled = true; });
+  }
+  $("fb").classList.remove("hide");
+}
+
+function lockInputs() {
+  $("choices").querySelectorAll("button").forEach(b => b.disabled = true);
+  $("typeIn").disabled = true;
+}
+
+$("choices").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) answer(b.dataset.v, b); };
+$("typeForm").onsubmit = e => { e.preventDefault(); const v = $("typeIn").value; if (v.trim()) answer(v); };
+$("nextBtn").onclick = () => next();
+$("againBtn").onclick = () => start();
+$("homeBtn").onclick = () => { location.href = "../../"; };
+
+function finish() {
+  const g = G; G = null; cur = null;
+  $("scrPlay").classList.add("hide"); $("scrEnd").classList.remove("hide");
+  const questions = g.mode === "test" ? g.total : g.asked;
+  S.session({ setIds: [...new Set(items.map(i => i.setId))], mode: g.mode, questions, correct: g.good, startedAt: g.startedAt });
+  if (g.mode === "test") {
+    const pct = Math.round(g.good / g.total * 100);
+    $("endTitle").textContent = pct >= 90 ? "Świetny wynik!" : pct >= 70 ? "Dobrze!" : "Trzeba jeszcze poćwiczyć";
+    $("endScore").textContent = pct + "%";
+    $("endInfo").textContent = `${g.good} z ${g.total} dobrze.`;
+  } else {
+    $("endTitle").textContent = g.bad === 0 ? "Runda bez pomyłki!" : "Runda zaliczona!";
+    $("endScore").textContent = "✓";
+    $("endInfo").textContent = `Odpowiedzi: ${g.asked}, dobrych: ${g.good}, pomyłek: ${g.bad}.`;
+  }
+  $("endMistakes").innerHTML = g.mistakes.length
+    ? "Do powtórki:<br>" + g.mistakes.map(m => `${esc(m.question)} → <b>${esc(m.answers[0])}</b>`).join("<br>") : "";
+  $("againBtn").focus();
+}
+
+init();
+}
+</script>
+</body>
+</html>

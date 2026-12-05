@@ -16,15 +16,71 @@ a:focus-visible{outline:3px solid #1F7AE0;outline-offset:3px}
 i{flex:none;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;color:#fff;font:800 24px system-ui;font-style:normal}
 b{display:block;font-size:21px}
 span{color:var(--soft);font-size:15px}
+.hide{display:none!important}
+.goal{background:var(--card);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 5px 0 var(--line)}
+.goal h2{margin:0;font-size:15px;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.goal h3{margin:2px 0 12px;font-size:26px;line-height:1.2}
+.bar{height:18px;border-radius:10px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:#2BA84A}
+.m{font-size:15px;color:var(--soft);margin:2px 0}
+.m b{display:inline;font-size:15px}
+.done{background:#2BA84A;color:#fff;border-radius:12px;padding:8px 12px;font-weight:700;margin:8px 0}
+.go{display:flex;justify-content:center;background:#2BA84A;color:#fff;font-weight:800;font-size:24px;border-radius:18px;padding:14px;margin:14px 0 0;min-height:64px;box-shadow:0 5px 0 #1d7a35}
+.small{display:inline-flex;min-height:auto;box-shadow:none;background:none;padding:6px 0;margin:6px 0 0;color:var(--soft);font-size:16px;text-decoration:underline}
+.note{color:var(--soft);font-size:15px;margin:-6px 0 14px}
+.empty{background:var(--card);border-radius:22px;padding:24px;font-size:22px;font-weight:700;box-shadow:0 5px 0 var(--line)}
+footer{margin-top:20px;text-align:center}
 </style>
 </head>
 <body>
 <main>
-  <h1>Aplikacje do nauki</h1>
+  <h1 id="h">Aplikacje do nauki</h1>
+  <!-- R-38: z serwera widać tylko bieżące cele ustawione przez rodzica -->
+  <div id="goals" class="hide"></div>
+  <div id="apps" class="hide">
   <a href="apps/angielski/"><i style="background:#2BA84A">A+</i><div><b>Angielski do skutku</b><span>Zestawy na sprawdzian, ćwiczenie aż do opanowania</span></div></a>
   <a href="apps/podzielnosc/"><i style="background:#E5383B">÷</i><div><b>Cechy podzielności</b><span>Nauka z wyjaśnieniami i test z wynikiem</span></div></a>
   <a href="apps/tabliczka/"><i style="background:#1B2A4A">×</i><div><b>Tabliczka mnożenia</b><span>Trening i wyzwanie na czas</span></div></a>
   <a href="apps/he-she-it/"><i style="background:#1F7AE0">Aa</i><div><b>English: he, she, it</b><span>am / is / are, końcówki -s, -es, -ies</span></div></a>
+  </div>
+  <footer id="foot" class="hide"><a class="small" href="admin">Panel rodzica</a></footer>
 </main>
+<script src="apps/wspolne/sync.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const showApps = () => $("apps").classList.remove("hide");
+const S = window.NaukaSync;
+const metric = m => `<p class="m">${m.met ? "✅" : "⬜"} ${esc(m.label)}: <b>${m.value == null ? "—" : m.value + m.unit}</b> / cel ${m.target}${m.unit}</p>`;
+function render(cards, offline) {
+  $("h").textContent = "Co dziś ćwiczymy?";
+  const box = $("goals");
+  if (!cards.length) {
+    box.innerHTML = '<div class="empty">Poproś rodzica o ustawienie materiału 🙂</div>';
+  } else {
+    box.innerHTML = (offline ? '<p class="note">Serwer jest niedostępny — ćwiczysz na ostatnio pobranym materiale, wyniki wyślą się później.</p>' : "") +
+      cards.map(c => {
+        const g = c.goal, link = (c.app === "podzielnosc" ? "apps/podzielnosc/" : "apps/cwicz/") + "?goal=" + g.goal.id;
+        return `<section class="goal">
+          <h2>${esc(c.areaName)}</h2>
+          <h3>${esc(g.goal.name)}</h3>
+          <div class="bar" role="progressbar" aria-valuenow="${g.progressPct}" aria-valuemin="0" aria-valuemax="100" aria-label="Postęp do celu"><i style="width:${g.progressPct}%"></i></div>
+          <p class="m">Postęp do celu: <b>${g.progressPct}%</b>${g.goal.dueDate ? ` · termin: ${esc(g.goal.dueDate)}` : ""}</p>
+          ${g.achieved ? '<div class="done">Cel osiągnięty! 🎉 Pochwal się rodzicowi.</div>' : ""}
+          ${g.metrics.map(metric).join("")}
+          <a class="go" href="${link}">Ćwicz</a>
+          <a class="small" href="${link}&tryb=test">Zrób test</a>
+        </section>`;
+      }).join("");
+  }
+  box.classList.remove("hide");
+  $("foot").classList.remove("hide");
+}
+if (S && S.isServer) {
+  S.getJSON("api/home").then(r => render(r.data, r.offline)).catch(showApps);
+} else showApps();
+}
+</script>
 </body>
 </html>

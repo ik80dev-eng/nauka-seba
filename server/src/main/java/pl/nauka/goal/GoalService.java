@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pl.nauka.material.MaterialService;
 import pl.nauka.progress.ProgressService;
 
@@ -52,7 +53,10 @@ public class GoalService {
         this.material = material;
     }
 
+    /** Nowy cel staje się aktywny, a poprzedni aktywny cel w tym obszarze zostaje zakończony (R-38: jeden bieżący cel na obszar). */
+    @Transactional
     public long create(long studentId, GoalInput in) {
+        endActive(studentId, in.areaId());
         jdbc.update(
             "INSERT INTO goal(student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'aktywny', ?)",
@@ -61,8 +65,17 @@ public class GoalService {
         return jdbc.queryForObject("SELECT last_insert_rowid()", Long.class);
     }
 
+    @Transactional
     public boolean setStatus(long id, String status) {
+        if ("aktywny".equals(status)) {
+            list(null, null).stream().filter(g -> g.id() == id).findFirst()
+                .ifPresent(g -> endActive(g.studentId(), g.areaId()));
+        }
         return jdbc.update("UPDATE goal SET status = ? WHERE id = ?", status, id) > 0;
+    }
+
+    private void endActive(long studentId, String areaId) {
+        jdbc.update("UPDATE goal SET status = 'zakończony' WHERE student_id = ? AND area_id = ? AND status = 'aktywny'", studentId, areaId);
     }
 
     public List<Goal> list(Long studentId, String status) {

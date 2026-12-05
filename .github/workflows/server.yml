@@ -31,6 +31,10 @@ jobs:
           curl -fs http://localhost:8080/api/health | grep -q '"ok"'
           curl -fs http://localhost:8080/ | grep -q "Aplikacje do nauki"
           curl -fs http://localhost:8080/apps/angielski/ | grep -q "Angielski do skutku"
+          curl -fs http://localhost:8080/apps/cwicz/ | grep -q "Ćwiczenie"
+          curl -fs http://localhost:8080/apps/wspolne/sync.js | grep -q "NaukaSync"
+          curl -fs http://localhost:8080/api/home | grep -q "^\[\]$"
+          curl -fs http://localhost:8080/api/sets/be | grep -q "happy"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/admin/index.html)" = "302"
       - name: Logi przy błędzie
         if: failure()
