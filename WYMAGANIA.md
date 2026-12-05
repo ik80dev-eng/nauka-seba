@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.3** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.4** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -47,6 +47,8 @@ Wersja: **0.3** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzi
 | [R-31](#r-31) | Matematyka | Tryb nauki | MUSI | E1 | zrobione |
 | [R-32](#r-32) | Matematyka | Tryb testu | MUSI | E1 | zrobione |
 | [R-33](#r-33) | Matematyka | Opanowanie materiału | MUSI | E1 | zrobione |
+| [R-34](#r-34) | Rodzic | Logowanie administratora i ustawienia ucznia | MUSI | E2 | propozycja |
+| [R-35](#r-35) | Rodzic | Tymczasowy tryb rodzica z PIN-em (bez serwera) | POWINNA | E1 | propozycja |
 
 ## Szczegóły
 
@@ -563,3 +565,53 @@ Ekran startowy pokazuje, jaka część materiału jest opanowana: procent ogół
 Historia:
 - 2026-12-05: utworzone i zatwierdzone (v0.3)
 - 2026-12-05: zrobione w `apps/podzielnosc` — opanowanie ogółem = suma poziomów / (9 cech × 5); cecha opanowana przy poziomie ≥ 3
+
+### R-34
+
+**Logowanie administratora i ustawienia ucznia**
+
+- Obszar: Rodzic
+- Priorytet: MUSI
+- Etap: E2
+- Status: propozycja
+
+Rodzic (administrator) loguje się hasłem i ustawia dla ucznia: materiał (zestawy angielskiego, cechy podzielności), zakres aktywnych zestawów/cech, liczbę powtórek do zaliczenia, rodzaj zadań, długość testu i opcjonalnie termin sprawdzianu. Uczeń widzi tylko ustawiony materiał i nie może zmieniać ustawień. Ustawienia obowiązują na wszystkich urządzeniach ucznia. Rozszerza R-26; zależy od R-24 i R-25. Analiza: A-01.
+
+Historia:
+- 2026-12-05: utworzone
+
+### R-35
+
+**Tymczasowy tryb rodzica z PIN-em (bez serwera)**
+
+- Obszar: Rodzic
+- Priorytet: POWINNA
+- Etap: E1
+- Status: propozycja
+
+Do czasu uruchomienia malinki: edycja zestawów i ustawienia (powtórki, tryb, zakres) są ukryte za 4-cyfrowym PIN-em rodzica na danym urządzeniu. Zabezpieczenie tylko przed przypadkową zmianą przez dziecko, nie przed kimś, kto zna przeglądarkę. Analiza: A-01.
+
+Historia:
+- 2026-12-05: utworzone
+
+## Analizy
+
+### A-01
+
+**Co jest potrzebne do spełnienia R-34 (logowanie administratora)**
+
+1. **Dlaczego nie da się tego zrobić na obecnym hostingu.** GitHub Pages serwuje tylko pliki statyczne. Bez serwera hasło i ustawienia musiałyby leżeć w kodzie strony albo w przeglądarce, więc każdy mógłby je podejrzeć lub zmienić. Ustawienia nie dotarłyby też na inne urządzenia ucznia. Prawdziwe logowanie wymaga serwera, czyli malinki (R-24).
+2. **Serwer na malince:**
+   - konta: administrator (rodzic) i uczeń; hasła przechowywane jako skrót (bcrypt/argon2), nigdy jawnie,
+   - sesja w ciasteczku `HttpOnly` + `Secure`, wygasanie sesji, ograniczenie liczby prób logowania,
+   - HTTPS w sieci domowej (certyfikat np. przez Caddy z własnym CA albo Tailscale); i tak potrzebne dla mikrofonu (R-27),
+   - API: logowanie/wylogowanie, ustawienia ucznia (odczyt dla ucznia, zapis tylko dla admina), zestawy materiału (CRUD tylko admin), postęp (R-25),
+   - baza: SQLite (jeden plik, łatwa kopia zapasowa).
+3. **Zmiany w aplikacjach:** aplikacje czytają ustawienia i zestawy z serwera zamiast z przeglądarki; edytor zestawów i ustawienia przenoszą się do panelu administratora; uczeń widzi tylko przypisany materiał. W trybie offline aplikacja używa ostatnio pobranej kopii.
+4. **Panel administratora (rozszerzenie R-26):** lista zestawów i modułów, przypisywanie do ucznia, liczba powtórek, rodzaj zadań, długość testu, termin sprawdzianu, podgląd postępów ucznia (łączy się z R-18).
+5. **Technologia serwera — do decyzji:** Java (Spring Boot lub lżejszy Javalin) albo Python (FastAPI). Oba działają na Raspberry Pi 4/5.
+6. **Zależności i kolejność:** R-24 (hosting) → R-25 (postęp na serwerze) → R-34 + R-26 (logowanie i panel) → R-27 (wymowa, wymaga HTTPS).
+7. **Wariant przejściowy:** R-35 — PIN rodzica na urządzeniu, do zrobienia od razu na obecnej wersji.
+
+Historia:
+- 2026-12-05: utworzone
