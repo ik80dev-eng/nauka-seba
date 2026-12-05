@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.5** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.6** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -623,7 +623,13 @@ Historia:
 2. **Serwer (kontener Docker):**
    - konta: administrator (rodzic) i uczeń; hasła przechowywane jako skrót (bcrypt/argon2), nigdy jawnie,
    - sesja w ciasteczku `HttpOnly` + `Secure`, wygasanie sesji, ograniczenie liczby prób logowania,
-   - HTTPS w sieci domowej: drugi kontener z Caddy jako reverse proxy z własnym CA (`tls internal`); certyfikat główny trzeba raz zainstalować na urządzeniach ucznia; alternatywnie Tailscale; i tak potrzebne dla mikrofonu (R-27),
+   - HTTPS w sieci domowej — **decyzja (2026-12-05): DuckDNS + Let's Encrypt + Traefik**:
+     - darmowa subdomena DuckDNS (np. `nauka-seba.duckdns.org`) z rekordem A na **lokalny** adres serwera (np. 192.168.x.x) — niedostępna z internetu,
+     - certyfikat Let's Encrypt metodą DNS-01 przez token DuckDNS (bez otwierania portów w routerze),
+     - Traefik jako reverse proxy w osobnym kontenerze: wbudowana obsługa DuckDNS, automatyczne odnawianie certyfikatu,
+     - zaufany certyfikat — nic nie trzeba instalować na urządzeniach ucznia; mikrofon (R-27) działa,
+     - ryzyka: ochrona przed DNS rebinding w routerze/DNS operatora (wtedy wyjątek dla `duckdns.org`), zmiana lokalnego IP laptopa (rezerwacja DHCP),
+     - token DuckDNS tylko w pliku `.env` poza repozytorium (nie commitować),
    - API: logowanie/wylogowanie, ustawienia ucznia (odczyt dla ucznia, zapis tylko dla admina), zestawy materiału (CRUD tylko admin), postęp (R-25),
    - baza: SQLite (jeden plik, łatwa kopia zapasowa).
 3. **Zmiany w aplikacjach:** aplikacje czytają ustawienia i zestawy z serwera zamiast z przeglądarki; edytor zestawów i ustawienia przenoszą się do panelu administratora; uczeń widzi tylko przypisany materiał. W trybie offline aplikacja używa ostatnio pobranej kopii.
@@ -632,7 +638,7 @@ Historia:
 6. **Zależności i kolejność:** R-24 (hosting) → R-25 (postęp na serwerze) + R-36 (praca offline) → R-34 + R-26 (logowanie i panel) → R-27 (wymowa, wymaga HTTPS).
 8. **Hosting na laptopie — konsekwencje (decyzja 2026-12-05):**
    - aplikacja działa tylko, gdy laptop jest włączony i nieuśpiony → stąd R-36 (praca bez serwera i synchronizacja),
-   - stały adres w sieci domowej: rezerwacja DHCP w routerze albo nazwa mDNS (np. `laptop.local`),
+   - stały adres w sieci domowej: rezerwacja DHCP w routerze (adres wpisany w DuckDNS),
    - port w zaporze laptopa otwarty tylko dla sieci domowej (nie publikować do internetu),
    - przeniesienie na malinkę = ten sam `docker compose` + przeniesienie wolumenu z bazą.
 7. **Wariant przejściowy:** R-35 — PIN rodzica na urządzeniu, do zrobienia od razu na obecnej wersji.
@@ -642,3 +648,4 @@ Historia:
 - 2026-12-05: decyzja: serwer w Javie
 - 2026-12-05: decyzja: Spring Boot
 - 2026-12-05: decyzja: hosting najpierw na laptopie w Dockerze; dodano punkt 8 i R-36
+- 2026-12-05: decyzja: HTTPS przez DuckDNS + Let's Encrypt + Traefik (zamiast Caddy z własnym CA)
