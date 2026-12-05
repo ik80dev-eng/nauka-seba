@@ -1,0 +1,16 @@
+﻿APLIKACJE SEBASTIANA — instalacja na Windows
+==============================================
+
+1. Na GitHubie w repozytorium nauka-seba: zielony przycisk „Code” -> „Download ZIP”.
+2. Rozpakuj ZIP (prawy przycisk -> Wyodrębnij wszystkie).
+3. Wejdź do folderu deploy\windows i kliknij dwukrotnie INSTALUJ.bat.
+   Jeśli Windows pokaże „System Windows ochronił ten komputer”: „Więcej informacji” -> „Uruchom mimo to”.
+
+Na pulpicie pojawią się ikony: Angielski do skutku, Tabliczka mnożenia, English he, she, it.
+Aplikacje otwierają się w okienku Microsoft Edge i działają bez internetu
+(naturalne głosy lektora Edge, np. Sonia, wymagają internetu).
+
+AKTUALIZACJA: pobierz nowy ZIP i uruchom INSTALUJ.bat ponownie. Postęp dziecka zostaje
+(jest zapisany w przeglądarce Edge na tym komputerze).
+
+ODINSTALOWANIE: Menu Start -> Aplikacje Sebastiana -> Odinstaluj Aplikacje Sebastiana.

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English: he, she, it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wesoły, dziecięcy, zachęcający
+   IDEA: każda dobra odpowiedź to klocek dokładany do wieży (jak w Tabliczce)
+   PICTURE: rosnąca wieża + zdanie z luką i duże przyciski odpowiedzi
+   COLOUR and TYPE: niebo + klocki czerwony/żółty/niebieski/zielony; Baloo 2
+   LAYOUT: start (tryby + postęp zasad), gra, wynik */
+:root{color-scheme:light dark;--bg:light-dark(#BFE3FF,#0F1B33);--sky2:light-dark(#E8F5FF,#16264A);--card:light-dark(#FFFFFF,#1D2D52);--ink:light-dark(#1B2A4A,#EEF3FF);--soft:light-dark(#5A6B8C,#A9B7D6);--line:light-dark(#D5E3F2,#2D4170);--red:#E5383B;--yel:#FFB703;--grn:#2BA84A;--blu:#1F7AE0;--ground:light-dark(#7CC46A,#2F6B3A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--bg),var(--sky2));color:var(--ink);font:17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,16px) 0;max-width:1180px;margin:0 auto;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;line-height:1}
+.logo i{display:grid;grid-template-columns:repeat(2,14px);gap:3px}
+.logo i b{width:14px;height:14px;border-radius:3px}
+.hb{display:flex;gap:8px;flex-wrap:wrap}
+.hbtn{background:var(--card);border-radius:14px;padding:8px 14px;min-height:44px;font-weight:700;box-shadow:0 3px 0 var(--line)}
+main{max-width:1180px;margin:0 auto;padding:16px max(4vw,16px) 40px}
+.card{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:0 6px 0 var(--line)}
+h1,h2{margin:0 0 6px;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px)}
+.muted{color:var(--soft)}
+</style>
+<header>
+  <div class="logo"><i><b style="background:var(--red)"></b><b style="background:var(--yel)"></b><b style="background:var(--blu)"></b><b style="background:var(--grn)"></b></i>English: he, she, it</div>
+  <div class="hb"><button class="hbtn" id="voiceSetBtn" aria-expanded="false">⚙️ Głos</button><button class="hbtn" id="voiceBtn">🗣️ Czytaj na głos</button><button class="hbtn" id="sndBtn">🔊 Dźwięk</button></div>
+</header>
+
+<style>
+.vpanel{max-width:1180px;margin:12px auto 0;padding:0 max(4vw,16px)}
+.vpanel .card{display:grid;gap:12px}
+.vrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vrow select{font:inherit;font-size:16px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--sky2);color:var(--ink);padding:6px 12px;flex:1 1 320px}
+.seg{display:flex;border-radius:14px;overflow:hidden;box-shadow:0 3px 0 var(--line)}
+.seg button{min-height:48px;padding:6px 14px;background:var(--sky2);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--blu);color:#fff}
+.vtest{min-height:48px;border-radius:14px;padding:6px 16px;background:var(--grn);color:#fff;font-weight:800;box-shadow:0 3px 0 #1C7A33}
+.vnote{font-size:15px;color:var(--soft);margin:0}
+.vnote b{color:var(--ink)}
+</style>
+<div class="vpanel hide" id="vpanel"><div class="card">
+  <h2 style="margin:0">Wybierz głos lektora</h2>
+  <div class="vrow">
+    <select id="voiceSel" aria-label="Głos"></select>
+    <div class="seg" role="group" aria-label="Tempo"><button data-r="0.75">Wolno</button><button data-r="0.9">Normalnie</button></div>
+    <button class="vtest" id="vtest">▶ Posłuchaj</button>
+  </div>
+  <p class="vnote" id="vinfo"></p>
+  <p class="vnote">Najlepiej brzmią głosy oznaczone ★ (<b>Natural</b> / <b>Online</b> / <b>Google</b>). Jeśli ich nie ma na liście, otwórz tę aplikację w przeglądarce <b>Microsoft Edge</b>: ma darmowe, bardzo naturalne głosy, np. <b>Sonia</b> albo <b>Ryan</b> (brytyjskie) i <b>Aria</b> albo <b>Guy</b> (amerykańskie).</p>
+</div></div>
+
+<main>
+
+<style>
+.start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:start}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.topic,.mode{text-align:left;border-radius:18px;padding:12px 16px;background:var(--sky2);box-shadow:0 4px 0 var(--line);min-height:84px}
+.topic b,.mode b{display:block;font-size:21px;line-height:1.2}.topic span,.mode span{color:var(--soft);font-size:15px}
+.topic[aria-pressed=true]{background:var(--blu);color:#fff;box-shadow:0 4px 0 #13519A}
+.topic[aria-pressed=true] span{color:#D7E8FF}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 16px}
+.mode[aria-pressed=true]{background:#FFF1C7;color:#1B2A4A;box-shadow:0 4px 0 var(--yel)}
+.mode[aria-pressed=true] span{color:#5A4A10}
+.go{width:100%;min-height:68px;border-radius:20px;background:var(--grn);color:#fff;font-size:30px;font-weight:800;box-shadow:0 6px 0 #1C7A33}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #1C7A33}
+.rules{display:grid;gap:9px;margin-top:12px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:4px 10px;align-items:center}
+.rule b{font-size:16px}.rule em{font-style:normal;color:var(--soft);font-size:14px;text-align:right}
+.rule .bar{grid-column:1/-1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.rule .bar i{display:block;height:100%;border-radius:6px}
+.tip{margin-top:16px;background:var(--sky2);border-radius:16px;padding:12px 14px;font-size:15px}
+.tip b{color:var(--blu)}
+@media(max-width:760px){.start{grid-template-columns:1fr}}
+@media(max-width:480px){.topics,.modes{grid-template-columns:1fr}}
+</style>
+<section id="scrStart">
+  <div class="start">
+    <div class="card">
+      <h1>Hi, Sebastian!</h1>
+      <p class="muted" style="margin:0">Co dziś ćwiczymy? Możesz wybrać kilka.</p>
+      <div class="topics" id="topics">
+        <button class="topic" data-t="be" aria-pressed="true"><b>I am · he is · they are</b><span>Odmiana „to be” przez osoby</span></button>
+        <button class="topic" data-t="pick" aria-pressed="true"><b>play czy plays?</b><span>Kiedy dodać „s” do czasownika</span></button>
+        <button class="topic" data-t="end" aria-pressed="false"><b>-s, -es, -ies</b><span>Jak wygląda końcówka</span></button>
+        <button class="topic" data-t="have" aria-pressed="false"><b>have czy has?</b><span>Wyjątek dla he, she, it</span></button>
+      </div>
+      <div class="modes">
+        <button class="mode" data-mode="trening" aria-pressed="true"><b>🧱 Trening</b><span>20 klocków. Błędne wracają.</span></button>
+        <button class="mode" data-mode="czas" aria-pressed="false"><b>⏱️ Na czas</b><span>60 sekund na rekord.</span></button>
+      </div>
+      <button class="go" id="goBtn">Start!</button>
+    </div>
+    <div class="card">
+      <h2>Twoje zasady</h2>
+      <p class="muted" style="margin:0">Pasek pokazuje, jak dobrze Ci idzie.</p>
+      <div class="rules" id="rulesStart"></div>
+      <div class="tip"><b>Złota zasada:</b> po <b>he, she, it</b> (i po jednej osobie: my dad, Anna, my cat) czasownik dostaje <b>s</b>: I play, ale he play<b>s</b>.</div>
+      <p class="muted" style="font-size:14px;margin:10px 0 0" id="recordTxt"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.play{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:22px;align-items:stretch}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;color:var(--soft)}
+.top b{color:var(--ink)}
+.link{background:none;color:var(--blu);font-weight:700;text-decoration:underline;padding:0}
+.pbar{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.pbar i{display:block;height:100%;width:0;background:var(--yel);transition:width .3s}
+.kind{display:inline-block;margin-top:14px;background:var(--sky2);border-radius:10px;padding:2px 12px;font-weight:700;color:var(--soft);font-size:15px}
+.sent{font-size:clamp(34px,5.6vw,58px);font-weight:800;line-height:1.15;text-align:center;margin:18px 0 4px;text-wrap:balance}
+.gap{display:inline-block;min-width:3.2em;border-bottom:5px solid var(--blu);color:var(--blu);padding:0 .15em}
+.gap.ok{color:var(--grn);border-color:var(--grn)}.gap.bad{color:var(--red);border-color:var(--red)}
+.pl{text-align:center;color:var(--soft);font-size:18px;margin:0 0 6px}
+.msg{text-align:center;min-height:62px;font-size:20px;font-weight:800;margin:8px 0;line-height:1.3}
+.msg.ok{color:var(--grn)}.msg.bad{color:var(--red)}
+.msg small{display:block;font-size:16px;font-weight:600;color:var(--soft)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:560px;margin:6px auto 0}
+.opt{min-height:74px;border-radius:18px;font-size:clamp(26px,3.4vw,34px);font-weight:800;background:var(--sky2);box-shadow:0 5px 0 var(--line);position:relative}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.opt kbd{position:absolute;top:6px;left:10px;font:600 12px system-ui;color:var(--soft)}
+.opt.ok{background:var(--grn);color:#fff;box-shadow:0 5px 0 #1C7A33}
+.opt.bad{background:var(--red);color:#fff;box-shadow:0 5px 0 #A3201F}
+.say{display:block;margin:10px auto 0;background:none;color:var(--blu);font-weight:700;min-height:44px}
+.towerbox{display:flex;flex-direction:column;background:var(--card);border-radius:24px;box-shadow:0 6px 0 var(--line);overflow:hidden;min-height:460px}
+.th{display:flex;justify-content:space-between;padding:14px 18px 0;font-weight:800}
+.th span{font-size:28px}
+.tower{flex:1;display:flex;flex-direction:column-reverse;align-items:center;gap:3px;padding:10px 0 0;overflow:hidden;background:linear-gradient(var(--sky2),var(--card))}
+.brick{width:120px;height:26px;border-radius:6px;position:relative;flex:none;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);animation:drop .35s ease-out}
+.brick::before,.brick::after{content:"";position:absolute;top:-6px;width:22px;height:7px;border-radius:4px 4px 0 0;background:inherit}
+.brick::before{left:20px}.brick::after{right:20px}
+.brick:nth-child(even){transform:translateX(10px)}
+@keyframes drop{from{transform:translateY(-80px);opacity:0}}
+.ground{height:22px;background:var(--ground)}
+.streak{padding:8px 18px 14px;font-weight:700;color:var(--soft)}
+@media(max-width:760px){.play{grid-template-columns:1fr}.towerbox{min-height:220px}.tower{max-height:200px}}
+</style>
+<section id="scrPlay" class="hide">
+  <div class="play">
+    <div class="card">
+      <div class="top"><span id="progTxt"></span><span id="timeTxt"></span><button class="link" id="stopBtn">Zakończ</button></div>
+      <div class="pbar"><i id="barFill"></i></div>
+      <div style="text-align:center"><span class="kind" id="kind"></span></div>
+      <div class="sent" id="sent"></div>
+      <p class="pl" id="pl"></p>
+      <div class="opts" id="opts"></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <button class="say" id="sayBtn">🔈 Posłuchaj zdania</button>
+    </div>
+    <div class="towerbox">
+      <div class="th">Twoja wieża <span id="brickCount">0</span></div>
+      <div class="tower" id="tower"></div>
+      <div class="ground"></div>
+      <div class="streak" id="streakTxt">Seria: 0</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.stars{font-size:clamp(48px,8vw,72px);letter-spacing:6px;line-height:1;margin:10px 0;color:var(--yel)}
+.big{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1}
+.mist{display:grid;gap:8px;margin-top:10px}
+.mist div{background:#FFE1E1;color:#8a1416;border-radius:12px;padding:6px 12px;font-weight:700;font-size:18px}
+.mist small{display:block;font-weight:600;color:#9b4a4b;font-size:14px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.btn2{min-height:60px;border-radius:18px;background:var(--sky2);font-weight:800;font-size:20px;box-shadow:0 4px 0 var(--line)}
+@media(max-width:760px){.res{grid-template-columns:1fr}}
+</style>
+<section id="scrRes" class="hide">
+  <div class="res">
+    <div class="card">
+      <h1 id="resTitle"></h1>
+      <div class="stars" id="stars"></div>
+      <div class="big" id="resScore"></div>
+      <p class="muted" id="resInfo" style="margin:6px 0 0"></p>
+      <div class="btns"><button class="go" id="againBtn" style="font-size:24px">Jeszcze raz</button><button class="btn2" id="menuBtn">Menu</button></div>
+      <button class="btn2 hide" id="fixBtn" style="width:100%;margin-top:12px;background:#FFF1C7;color:#1B2A4A;box-shadow:0 4px 0 var(--yel)">Poćwicz tylko błędy</button>
+    </div>
+    <div class="card">
+      <div id="mistBox"><h2>Do powtórki</h2><div class="mist" id="mistList"></div></div>
+      <h2 style="margin-top:18px">Twoje zasady</h2>
+      <div class="rules" id="rulesRes"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = "english-hsi-v1";
+const COLORS = ["var(--red)", "var(--yel)", "var(--blu)", "var(--grn)"];
+
+/* ---------- dane ---------- */
+// osoby: t = forma "to be", third = 3. osoba liczby pojedynczej
+const WHO = [
+  { en: "I", pl: "ja", be: "am", third: false },
+  { en: "You", pl: "ty", be: "are", third: false },
+  { en: "He", pl: "on", be: "is", third: true },
+  { en: "She", pl: "ona", be: "is", third: true },
+  { en: "It", pl: "ono / to", be: "is", third: true, thing: true },
+  { en: "We", pl: "my", be: "are", third: false },
+  { en: "They", pl: "oni", be: "are", third: false },
+  { en: "My dad", pl: "mój tata", be: "is", third: true },
+  { en: "My mum", pl: "moja mama", be: "is", third: true },
+  { en: "Anna", pl: "Anna", be: "is", third: true },
+  { en: "Tom and Anna", pl: "Tom i Anna", be: "are", third: false },
+  { en: "My friends", pl: "moi przyjaciele", be: "are", third: false },
+  { en: "My cat", pl: "mój kot", be: "is", third: true, animal: true },
+];
+const BE_PRED = [
+  ["happy", "szczęśliwy"], ["at home", "w domu"], ["hungry", "głodny"], ["tired", "zmęczony"],
+  ["at school", "w szkole"], ["in the garden", "w ogrodzie"], ["cold", "zmarznięty"], ["very fast", "bardzo szybki"],
+];
+// r: zasada końcówki
+const VERBS = [
+  { b: "play", s: "plays", r: "s", o: "football", pl: "grać w piłkę", an: true },
+  { b: "like", s: "likes", r: "s", o: "pizza", pl: "lubić pizzę", an: true },
+  { b: "read", s: "reads", r: "s", o: "books", pl: "czytać książki" },
+  { b: "eat", s: "eats", r: "s", o: "apples", pl: "jeść jabłka", an: true },
+  { b: "drink", s: "drinks", r: "s", o: "milk", pl: "pić mleko", an: true },
+  { b: "swim", s: "swims", r: "s", o: "on Sundays", pl: "pływać w niedziele" },
+  { b: "ride", s: "rides", r: "s", o: "a bike", pl: "jeździć na rowerze" },
+  { b: "sleep", s: "sleeps", r: "s", o: "a lot", pl: "dużo spać", an: true },
+  { b: "sing", s: "sings", r: "s", o: "songs", pl: "śpiewać piosenki" },
+  { b: "buy", s: "buys", r: "s", o: "bread", pl: "kupować chleb" },
+  { b: "watch", s: "watches", r: "es", o: "TV", pl: "oglądać telewizję", an: true },
+  { b: "go", s: "goes", r: "es", o: "to school", pl: "chodzić do szkoły" },
+  { b: "do", s: "does", r: "es", o: "homework", pl: "odrabiać lekcje" },
+  { b: "wash", s: "washes", r: "es", o: "the car", pl: "myć samochód" },
+  { b: "fix", s: "fixes", r: "es", o: "bikes", pl: "naprawiać rowery" },
+  { b: "catch", s: "catches", r: "es", o: "the ball", pl: "łapać piłkę", an: true },
+  { b: "teach", s: "teaches", r: "es", o: "English", pl: "uczyć angielskiego" },
+  { b: "fly", s: "flies", r: "ies", o: "a kite", pl: "puszczać latawca" },
+  { b: "study", s: "studies", r: "ies", o: "English", pl: "uczyć się angielskiego" },
+  { b: "cry", s: "cries", r: "ies", o: "at night", pl: "płakać w nocy", an: true },
+  { b: "carry", s: "carries", r: "ies", o: "a bag", pl: "nosić torbę" },
+  { b: "tidy", s: "tidies", r: "ies", o: "the room", pl: "sprzątać pokój" },
+];
+const HAVE_OBJ = [["a cat", "kota"], ["a bike", "rower"], ["a sister", "siostrę"], ["blue eyes", "niebieskie oczy"],
+  ["a new ball", "nową piłkę"], ["a big house", "duży dom"]];
+
+const RULES = {
+  am: { n: "I → am", why: "Z „I” zawsze am: I am." },
+  is: { n: "he, she, it → is", why: "Jedna osoba albo rzecz (he, she, it, my cat, Anna) → is." },
+  are: { n: "you, we, they → are", why: "You, we, they i kilka osób → are." },
+  base: { n: "I, you, we, they → bez s", why: "Po I, you, we, they czasownik zostaje bez zmian." },
+  s: { n: "he, she, it → +s", why: "He, she, it → dodaj s: plays, likes." },
+  es: { n: "+es po s, sh, ch, x, o", why: "Gdy czasownik kończy się na s, sh, ch, x albo o → dodaj es: watches, goes." },
+  ies: { n: "spółgłoska + y → ies", why: "Spółgłoska + y: y zamienia się na ies: fly → flies. Ale samogłoska + y → tylko s: play → plays." },
+  has: { n: "he, she, it → has", why: "Wyjątek: he, she, it → has (nie haves!). I, you, we, they → have." },
+};
+
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+
+function genBe() {
+  const w = pick(WHO), p = pick(BE_PRED);
+  return { kind: "to be", t: "be", pre: w.en, post: p[0] + ".", pl: `${w.pl} — ${p[1]}`,
+           opts: ["am", "is", "are"], ans: w.be, rule: w.be };
+}
+function genPick() {
+  const v = pick(VERBS);
+  const ok = WHO.filter(w => !w.thing && (!w.animal || v.an));
+  const w = pick(ok);
+  return { kind: "play czy plays?", t: "pick", pre: w.en, post: v.o + ".", pl: `${w.pl} — ${v.pl}`,
+           opts: shuffle([v.b, v.s]), ans: w.third ? v.s : v.b, rule: w.third ? v.r : "base" };
+}
+function wrongForms(v) {
+  const b = v.b, c = new Set([v.s]);
+  c.add(b + "s"); c.add(b + "es");
+  if (b.endsWith("y")) c.add(b.slice(0, -1) + "ies");
+  else c.add(b + "ies");
+  return shuffle([v.s, ...shuffle([...c].filter(x => x !== v.s)).slice(0, 2)]);
+}
+function genEnd() {
+  const v = pick(VERBS);
+  const w = pick(WHO.filter(x => x.third && !x.thing && (!x.animal || v.an)));
+  return { kind: "-s, -es, -ies", t: "end", pre: w.en, post: v.o + ".", pl: `${w.pl} — ${v.pl} (${v.b})`,
+           opts: wrongForms(v), ans: v.s, rule: v.r };
+}
+function genHave() {
+  const w = pick(WHO.filter(x => !x.thing)), o = pick(HAVE_OBJ);
+  return { kind: "have czy has?", t: "have", pre: w.en, post: o[0] + ".", pl: `${w.pl} ma(ją) ${o[1]}`,
+           opts: ["have", "has"], ans: w.third ? "has" : "have", rule: w.third ? "has" : "base" };
+}
+const GEN = { be: genBe, pick: genPick, end: genEnd, have: genHave };
+
+/* ---------- zapis ---------- */
+let store = { stats: {}, record: 0, topics: ["be", "pick"], mode: "trening", sound: true, voice: true };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) store = Object.assign(store, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+let topics = new Set(store.topics), mode = store.mode, G = null, lastMistakes = [];
+
+/* ---------- dźwięk i mowa ---------- */
+let actx = null;
+function beep(ok) {
+  if (!store.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    (ok ? [660, 880] : [300, 220]).forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.12;
+      o.type = ok ? "triangle" : "sawtooth"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.2);
+    });
+  } catch (e) {}
+}
+function voiceScore(v) {
+  const n = v.name;
+  let sc = 0;
+  if (/natural/i.test(n)) sc += 100;
+  if (/online/i.test(n)) sc += 60;
+  if (/google/i.test(n)) sc += 50;
+  if (/^en[-_]GB/i.test(v.lang)) sc += 8;
+  else if (/^en[-_]US/i.test(v.lang)) sc += 5;
+  if (/david|zira|mark|hazel|george|susan/i.test(n) && !/natural|online/i.test(n)) sc -= 20;
+  return sc;
+}
+let voices = [];
+function loadVoices() {
+  try { voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a)); } catch (e) { voices = []; }
+  const sel = $("voiceSel");
+  if (!voices.length) {
+    sel.innerHTML = "<option>Brak angielskich głosów w systemie</option>";
+    $("vinfo").textContent = "Ta przeglądarka nie udostępnia angielskiego głosu. Otwórz aplikację w Microsoft Edge albo dodaj głos angielski w Windows: Ustawienia → Czas i język → Mowa → Dodaj głosy.";
+    return;
+  }
+  sel.innerHTML = "";
+  voices.forEach(v => {
+    const o = document.createElement("option");
+    o.value = v.name;
+    o.textContent = (voiceScore(v) >= 50 ? "★ " : "") + v.name + " (" + v.lang + ")";
+    sel.append(o);
+  });
+  if (!store.voiceName || !voices.some(v => v.name === store.voiceName)) store.voiceName = voices[0].name;
+  sel.value = store.voiceName;
+  const good = voices.some(v => voiceScore(v) >= 50);
+  $("vinfo").textContent = good ? "Wybrano najlepszy dostępny głos. Możesz zmienić i posłuchać." :
+    "Na tym komputerze są tylko proste głosy systemowe, dlatego wymowa brzmi sztucznie.";
+}
+function speak(text) {
+  try {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voices.find(x => x.name === store.voiceName) || voices[0];
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    u.rate = store.rate || 0.9;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function renderRate() { document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.r === (store.rate || 0.9))); }
+const full = q => `${q.pre} ${q.ans} ${q.post}`;
+function renderHdr() {
+  $("sndBtn").textContent = store.sound ? "🔊 Dźwięk" : "🔇 Cisza";
+  $("voiceBtn").textContent = store.voice ? "🗣️ Czytaj na głos" : "🤐 Bez czytania";
+  $("sndBtn").setAttribute("aria-pressed", store.sound); $("voiceBtn").setAttribute("aria-pressed", store.voice);
+}
+$("sndBtn").onclick = () => { store.sound = !store.sound; save(); renderHdr(); };
+$("voiceBtn").onclick = () => { store.voice = !store.voice; save(); renderHdr(); };
+
+/* ---------- start ---------- */
+function renderTopics() {
+  document.querySelectorAll(".topic").forEach(b => b.setAttribute("aria-pressed", topics.has(b.dataset.t)));
+  document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  $("goBtn").disabled = topics.size === 0; $("goBtn").style.opacity = topics.size ? 1 : .45;
+}
+document.querySelectorAll(".topic").forEach(b => b.onclick = () => {
+  const t = b.dataset.t; topics.has(t) ? topics.delete(t) : topics.add(t); renderTopics();
+});
+document.querySelectorAll(".mode").forEach(b => b.onclick = () => { mode = b.dataset.mode; renderTopics(); });
+
+function renderRules(el) {
+  $(el).innerHTML = Object.entries(RULES).map(([k, r]) => {
+    const s = store.stats[k] || [0, 0];
+    const p = s[1] ? Math.round(s[0] / s[1] * 100) : 0;
+    const c = !s[1] ? "var(--line)" : p >= 90 ? "var(--grn)" : p >= 60 ? "var(--yel)" : "var(--red)";
+    return `<div class="rule"><b>${r.n}</b><em>${s[1] ? p + "%" : "—"}</em><div class="bar"><i style="width:${s[1] ? Math.max(p, 4) : 0}%;background:${c}"></i></div></div>`;
+  }).join("");
+}
+function renderRecord() { $("recordTxt").textContent = store.record ? `Rekord „Na czas”: ${store.record} klocków w 60 s.` : ""; }
+function show(id) { ["scrStart", "scrPlay", "scrRes"].forEach(s => $(s).classList.toggle("hide", s !== id)); window.scrollTo(0, 0); }
+
+/* ---------- gra ---------- */
+function start(custom) {
+  if (!topics.size) return;
+  store.topics = [...topics]; store.mode = mode; save();
+  G = { mode, total: mode === "trening" ? 20 : Infinity, asked: 0, good: 0, bad: 0, streak: 0, best: 0,
+        bricks: 0, mistakes: [], retry: [], lock: false, last: "", time: 60, timer: null,
+        custom: custom ? custom.slice() : null };
+  if (G.custom) G.total = G.custom.length;
+  $("tower").innerHTML = ""; $("brickCount").textContent = "0"; $("streakTxt").textContent = "Seria: 0";
+  $("timeTxt").textContent = ""; $("barFill").style.width = "0";
+  show("scrPlay");
+  if (mode === "czas" && !G.custom) G.timer = setInterval(() => { G.time--; renderTop(); if (G.time <= 0) finish(); }, 1000);
+  ask();
+}
+
+function fresh() {
+  const ts = [...topics];
+  let q, n = 0;
+  do { q = GEN[pick(ts)](); n++; } while (full(q) === G.last && n < 10);
+  return q;
+}
+
+function ask() {
+  let q;
+  const due = G.retry.findIndex(r => r.wait <= 0);
+  if (due >= 0) q = G.retry.splice(due, 1)[0].q;
+  else if (G.custom) q = G.custom.shift();
+  else q = fresh();
+  G.retry.forEach(r => r.wait--);
+  G.q = q; G.last = full(q); G.lock = false;
+  $("kind").textContent = q.kind;
+  $("sent").innerHTML = "";
+  $("sent").append(q.pre + " ");
+  const gap = document.createElement("span"); gap.className = "gap"; gap.id = "gap"; gap.textContent = "?";
+  $("sent").append(gap, " " + q.post);
+  $("pl").textContent = q.pl;
+  $("opts").innerHTML = q.opts.map((o, i) => `<button class="opt" data-v="${o}"><kbd>${i + 1}</kbd>${o}</button>`).join("");
+  $("msg").className = "msg"; $("msg").textContent = "";
+  renderTop();
+}
+
+function renderTop() {
+  if (G.mode === "czas" && !G.custom) {
+    $("progTxt").innerHTML = `Dobrze: <b>${G.good}</b>`;
+    $("timeTxt").innerHTML = `Czas: <b>${G.time} s</b>`;
+    $("barFill").style.width = `${(60 - G.time) / 60 * 100}%`;
+  } else {
+    $("progTxt").innerHTML = `Klocek <b>${Math.min(G.good + 1, G.total)}</b> z ${G.total}`;
+    $("barFill").style.width = `${G.good / G.total * 100}%`;
+  }
+}
+
+function addBrick() {
+  G.bricks++;
+  const b = document.createElement("div");
+  b.className = "brick"; b.style.background = COLORS[(G.bricks - 1) % 4];
+  $("tower").appendChild(b);
+  if ($("tower").children.length > 14) $("tower").children[0].remove();
+  $("brickCount").textContent = G.bricks;
+}
+
+function answer(v) {
+  if (!G || G.lock) return;
+  const q = G.q, ok = v === q.ans;
+  const s = store.stats[q.rule] || [0, 0]; s[1]++; if (ok) s[0]++; store.stats[q.rule] = s; save();
+  G.asked++; G.lock = true;
+  document.querySelectorAll(".opt").forEach(b => {
+    if (b.dataset.v === q.ans) b.classList.add("ok");
+    else if (b.dataset.v === v) b.classList.add("bad");
+  });
+  const gap = $("gap"); gap.textContent = q.ans; gap.classList.add("ok");
+  if (store.voice) speak(full(q));
+  if (ok) {
+    G.good++; G.streak++; G.best = Math.max(G.best, G.streak); addBrick(); beep(true);
+    $("msg").className = "msg ok";
+    $("msg").textContent = G.streak >= 5 && G.streak % 5 === 0 ? `🔥 ${G.streak} in a row!` : pick(["Great!", "Well done!", "Super!", "Excellent!", "Yes!"]);
+  } else {
+    G.bad++; G.streak = 0; beep(false);
+    if (!G.mistakes.some(m => full(m) === full(q))) G.mistakes.push(q);
+    G.retry.push({ q: { ...q, opts: shuffle(q.opts) }, wait: 2 });
+    $("msg").className = "msg bad";
+    $("msg").innerHTML = "";
+    $("msg").append(`Poprawnie: ${full(q)}`);
+    const sm = document.createElement("small"); sm.textContent = RULES[q.rule].why; $("msg").append(sm);
+  }
+  $("streakTxt").textContent = `Seria: ${G.streak}` + (G.best > 1 ? ` · najdłuższa: ${G.best}` : "");
+  renderTop();
+  const done = (G.mode === "trening" || G.custom) && G.good >= G.total;
+  setTimeout(() => { if (!G) return; done ? finish() : ask(); }, ok ? 1100 : 3200);
+}
+
+function finish() {
+  if (!G) return;
+  clearInterval(G.timer);
+  const g = G; G = null;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const timed = g.mode === "czas" && !g.custom;
+  let rec = false;
+  if (timed && g.good > store.record) { store.record = g.good; rec = true; save(); }
+  const acc = g.asked ? g.good / g.asked : 0;
+  const st = !g.asked ? 0 : acc >= 0.95 ? 3 : acc >= 0.8 ? 2 : 1;
+  $("stars").textContent = "★".repeat(st) + "☆".repeat(3 - st);
+  $("resTitle").textContent = rec ? "New record!" : st === 3 ? "Fantastic!" : st === 2 ? "Well done!" : "Good practice!";
+  $("resScore").textContent = `${g.bricks} klocków`;
+  $("resInfo").textContent = `${g.good} dobrze, ${g.bad} pomyłek. Najdłuższa seria: ${g.best}.` + (timed ? ` Rekord: ${store.record}.` : "");
+  $("mistBox").classList.toggle("hide", !g.mistakes.length);
+  $("mistList").innerHTML = "";
+  g.mistakes.forEach(m => {
+    const d = document.createElement("div"); d.textContent = full(m);
+    const sm = document.createElement("small"); sm.textContent = RULES[m.rule].why; d.append(sm);
+    $("mistList").append(d);
+  });
+  $("fixBtn").classList.toggle("hide", !g.mistakes.length);
+  lastMistakes = g.mistakes;
+  renderRules("rulesRes");
+  show("scrRes");
+}
+
+/* ---------- sterowanie ---------- */
+$("opts").onclick = e => { const b = e.target.closest(".opt"); if (b) answer(b.dataset.v); };
+$("sayBtn").onclick = () => { if (G) speak(G.lock ? full(G.q) : `${G.q.pre} ... ${G.q.post}`); };
+document.addEventListener("keydown", e => {
+  if (!G) { if (e.key === "Enter" && !$("scrStart").classList.contains("hide")) start(); return; }
+  const n = +e.key;
+  if (n >= 1 && n <= G.q.opts.length) answer(G.q.opts[n - 1]);
+});
+$("goBtn").onclick = () => start();
+$("againBtn").onclick = () => start();
+$("fixBtn").onclick = () => {
+  const q = [];
+  lastMistakes.forEach(m => { q.push({ ...m, opts: shuffle(m.opts) }); q.push({ ...m, opts: shuffle(m.opts) }); });
+  start(shuffle(q));
+};
+$("menuBtn").onclick = () => { renderRules("rulesStart"); renderRecord(); show("scrStart"); };
+$("stopBtn").onclick = () => finish();
+try { speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {}
+loadVoices(); setTimeout(loadVoices, 600); renderRate();
+$("voiceSel").onchange = e => { store.voiceName = e.target.value; save(); speak("Hello Sebastian! My cat likes milk."); };
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { store.rate = +b.dataset.r; save(); renderRate(); speak("He watches TV."); });
+$("vtest").onclick = () => speak("Hello Sebastian! My dad drinks coffee, and my cat likes milk.");
+$("voiceSetBtn").onclick = () => { const p = $("vpanel"); const open = p.classList.toggle("hide") === false; $("voiceSetBtn").setAttribute("aria-expanded", open); if (open) loadVoices(); };
+
+renderHdr(); renderTopics(); renderRules("rulesStart"); renderRecord();
+}
+</script>
+</body>
+</html>

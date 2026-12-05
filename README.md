@@ -3,5 +3,9 @@
 Aplikacje do nauki dla Sebastiana (angielski, matematyka), docelowo hostowane na Raspberry Pi w sieci domowej.
 
 - `WYMAGANIA.md` — rejestr wymagań (R-nn), wersjonowany w Git
-- `apps/` — moduły aplikacji (później)
-- `deploy/` — wdrożenie na malinkę (później)
+- `apps/angielski/` — **Angielski do skutku** (etap E1): zestawy materiału, nauka do skutku, poziomy 0–5, tryb błędów, postęp, powtórka dnia
+- `apps/tabliczka/`, `apps/he-she-it/` — wcześniejsze aplikacje
+- `deploy/windows/` — instalator na Windows (instrukcja w `CZYTAJ.txt`)
+- `deploy/malinka/` — wdrożenie na Raspberry Pi (etap E2, później)
+
+Każda aplikacja to jeden plik HTML bez zależności: można go też po prostu otworzyć w przeglądarce.

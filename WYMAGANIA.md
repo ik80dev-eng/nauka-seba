@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.1** (2026-12-05) · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.2** (2026-12-05) · implementacja E1: `apps/angielski/index.html` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -14,34 +14,34 @@ Wersja: **0.1** (2026-12-05) · Statusy: `propozycja` / `zatwierdzone` / `wyłą
 
 | ID | Obszar | Wymaganie | Priorytet | Etap | Status |
 |---|---|---|---|---|---|
-| [R-01](#r-01) | Materiał | Import zestawu przez wklejenie tekstu | MUSI | E1 | propozycja |
-| [R-02](#r-02) | Materiał | Rozszerzony format linijki | MUSI | E1 | propozycja |
-| [R-03](#r-03) | Materiał | Podgląd przed zapisem | MUSI | E1 | propozycja |
-| [R-04](#r-04) | Materiał | Wiele zestawów | MUSI | E1 | propozycja |
-| [R-05](#r-05) | Materiał | Zestaw ze zdjęcia podręcznika | POWINNA | E2 | propozycja |
-| [R-06](#r-06) | Nauka | Zaliczenie po N poprawnych z rzędu | MUSI | E1 | propozycja |
-| [R-07](#r-07) | Nauka | Błąd zeruje serię | MUSI | E1 | propozycja |
-| [R-08](#r-08) | Nauka | Poprawienie po błędzie | MUSI | E1 | propozycja |
-| [R-09](#r-09) | Nauka | Runda do skutku | MUSI | E1 | propozycja |
-| [R-10](#r-10) | Zadania | Wybór i wpisywanie | MUSI | E1 | propozycja |
-| [R-11](#r-11) | Zadania | Dyktando i układanie zdań | MOŻE | E3 | propozycja |
-| [R-12](#r-12) | Motywacja | Widoczny postęp | MUSI | E1 | propozycja |
-| [R-13](#r-13) | Motywacja | Przerwa bez utraty postępu | MUSI | E1 | propozycja |
-| [R-14](#r-14) | Motywacja | Podsumowanie rundy | POWINNA | E2 | propozycja |
-| [R-15](#r-15) | Dźwięk | Czytanie odpowiedzi | POWINNA | E1 | propozycja |
-| [R-16](#r-16) | Technika | Działa na Windowsie offline | MUSI | E1 | propozycja |
-| [R-17](#r-17) | Nauka | Powtórka następnego dnia | POWINNA | E2 | propozycja |
-| [R-18](#r-18) | Rodzic | Raport dla rodzica | MOŻE | E3 | propozycja |
-| [R-19](#r-19) | Nauka | Poziom opanowania 0–5 | MUSI | E1 | propozycja |
-| [R-20](#r-20) | Nauka | Słabe pytania częściej | MUSI | E1 | propozycja |
-| [R-21](#r-21) | Nauka | Tryb „tylko moje błędy” | MUSI | E1 | propozycja |
-| [R-22](#r-22) | Motywacja | Ekran postępów | MUSI | E1 | propozycja |
-| [R-23](#r-23) | Platforma | Wiele modułów | MUSI | E2 | propozycja |
-| [R-24](#r-24) | Platforma | Hosting na malince | MUSI | E2 | propozycja |
-| [R-25](#r-25) | Platforma | Wspólny postęp | MUSI | E2 | propozycja |
-| [R-26](#r-26) | Platforma | Panel rodzica | POWINNA | E2 | propozycja |
-| [R-27](#r-27) | Wymowa | Sprawdzanie wymowy (rozpoznawanie mowy) | POWINNA | E2 | propozycja |
-| [R-28](#r-28) | Wymowa | Punktowa ocena wymowy | MOŻE | E3 | propozycja |
+| [R-01](#r-01) | Materiał | Import zestawu przez wklejenie tekstu | MUSI | E1 | zrobione |
+| [R-02](#r-02) | Materiał | Rozszerzony format linijki | MUSI | E1 | zrobione |
+| [R-03](#r-03) | Materiał | Podgląd przed zapisem | MUSI | E1 | zrobione |
+| [R-04](#r-04) | Materiał | Wiele zestawów | MUSI | E1 | zrobione |
+| [R-05](#r-05) | Materiał | Zestaw ze zdjęcia podręcznika | POWINNA | E2 | zatwierdzone |
+| [R-06](#r-06) | Nauka | Zaliczenie po N poprawnych z rzędu | MUSI | E1 | zrobione |
+| [R-07](#r-07) | Nauka | Błąd zeruje serię | MUSI | E1 | zrobione |
+| [R-08](#r-08) | Nauka | Poprawienie po błędzie | MUSI | E1 | zrobione |
+| [R-09](#r-09) | Nauka | Runda do skutku | MUSI | E1 | zrobione |
+| [R-10](#r-10) | Zadania | Wybór i wpisywanie | MUSI | E1 | zrobione |
+| [R-11](#r-11) | Zadania | Dyktando i układanie zdań | MOŻE | E3 | zatwierdzone |
+| [R-12](#r-12) | Motywacja | Widoczny postęp | MUSI | E1 | zrobione |
+| [R-13](#r-13) | Motywacja | Przerwa bez utraty postępu | MUSI | E1 | zrobione |
+| [R-14](#r-14) | Motywacja | Podsumowanie rundy | POWINNA | E2 | zrobione |
+| [R-15](#r-15) | Dźwięk | Czytanie odpowiedzi | POWINNA | E1 | zrobione |
+| [R-16](#r-16) | Technika | Działa na Windowsie offline | MUSI | E1 | zrobione |
+| [R-17](#r-17) | Nauka | Powtórka następnego dnia | POWINNA | E2 | zrobione |
+| [R-18](#r-18) | Rodzic | Raport dla rodzica | MOŻE | E3 | zatwierdzone |
+| [R-19](#r-19) | Nauka | Poziom opanowania 0–5 | MUSI | E1 | zrobione |
+| [R-20](#r-20) | Nauka | Słabe pytania częściej | MUSI | E1 | zrobione |
+| [R-21](#r-21) | Nauka | Tryb „tylko moje błędy” | MUSI | E1 | zrobione |
+| [R-22](#r-22) | Motywacja | Ekran postępów | MUSI | E1 | zrobione |
+| [R-23](#r-23) | Platforma | Wiele modułów | MUSI | E2 | zatwierdzone |
+| [R-24](#r-24) | Platforma | Hosting na malince | MUSI | E2 | zatwierdzone |
+| [R-25](#r-25) | Platforma | Wspólny postęp | MUSI | E2 | zatwierdzone |
+| [R-26](#r-26) | Platforma | Panel rodzica | POWINNA | E2 | zatwierdzone |
+| [R-27](#r-27) | Wymowa | Sprawdzanie wymowy (rozpoznawanie mowy) | POWINNA | E2 | zatwierdzone |
+| [R-28](#r-28) | Wymowa | Punktowa ocena wymowy | MOŻE | E3 | zatwierdzone |
 
 ## Szczegóły
 
@@ -52,12 +52,14 @@ Wersja: **0.1** (2026-12-05) · Statusy: `propozycja` / `zatwierdzone` / `wyłą
 - Obszar: Materiał
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Rodzic dodaje zestaw, wklejając tekst; jedna linijka to jedno pytanie w formacie `pytanie = odpowiedź`.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-02
 
@@ -66,12 +68,14 @@ Historia:
 - Obszar: Materiał
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Format obsługuje: zdanie z luką `___`, błędne odpowiedzi do przycisków po `|`, podpowiedź po polsku po `;`, kilka poprawnych odpowiedzi rozdzielonych `/`.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-03
 
@@ -80,12 +84,14 @@ Historia:
 - Obszar: Materiał
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Przed zapisem aplikacja pokazuje liczbę wczytanych pytań i wskazuje linijki z błędami.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-04
 
@@ -94,12 +100,14 @@ Historia:
 - Obszar: Materiał
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Aplikacja przechowuje wiele zestawów; każdy można edytować i usunąć.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-05
 
@@ -108,12 +116,13 @@ Historia:
 - Obszar: Materiał
 - Priorytet: POWINNA
 - Etap: E2
-- Status: propozycja
+- Status: zatwierdzone
 
 Zdjęcie strony z podręcznika można zamienić na zestaw w formacie R-01/R-02 (wykonuje Claude, poza aplikacją).
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2) — proces poza aplikacją: rodzic wysyła zdjęcie, Claude zwraca listę w formacie R-02
 
 ### R-06
 
@@ -122,12 +131,14 @@ Historia:
 - Obszar: Nauka
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Pytanie jest zaliczone dopiero po N poprawnych odpowiedziach z rzędu (domyślnie 3, rodzic ustawia 2–5).
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-07
 
@@ -136,12 +147,14 @@ Historia:
 - Obszar: Nauka
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Błędna odpowiedź zeruje serię dla pytania, a pytanie wraca po 2–3 innych.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-08
 
@@ -150,12 +163,14 @@ Historia:
 - Obszar: Nauka
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Po błędzie dziecko musi samo podać poprawną odpowiedź, zanim przejdzie dalej.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-09
 
@@ -164,12 +179,14 @@ Historia:
 - Obszar: Nauka
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Runda kończy się dopiero, gdy wszystkie pytania zestawu są zaliczone.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-10
 
@@ -178,12 +195,14 @@ Historia:
 - Obszar: Zadania
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Dostępne są zadania z wyborem z przycisków i z wpisywaniem z klawiatury; tryb mieszany: najpierw wybór, potem wpisywanie.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-11
 
@@ -192,12 +211,13 @@ Historia:
 - Obszar: Zadania
 - Priorytet: MOŻE
 - Etap: E3
-- Status: propozycja
+- Status: zatwierdzone
 
 Zadania typu dyktando (słuchasz i wpisujesz) oraz układanie zdania z rozsypanych słów.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
 
 ### R-12
 
@@ -206,12 +226,14 @@ Historia:
 - Obszar: Motywacja
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 W trakcie rundy widać „opanowane X z Y” i rosnącą wieżę z klocków.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-13
 
@@ -220,12 +242,14 @@ Historia:
 - Obszar: Motywacja
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Dziecko może w każdej chwili zrobić przerwę i wrócić bez utraty postępu.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-14
 
@@ -234,12 +258,14 @@ Historia:
 - Obszar: Motywacja
 - Priorytet: POWINNA
 - Etap: E2
-- Status: propozycja
+- Status: zrobione
 
 Po rundzie: czas, liczba pomyłek, najtrudniejsze pytania, rekord zestawu.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-15
 
@@ -248,12 +274,14 @@ Historia:
 - Obszar: Dźwięk
 - Priorytet: POWINNA
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Poprawna odpowiedź jest czytana na głos po angielsku; rodzic wybiera głos (najlepsze oznaczone).
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-16
 
@@ -262,12 +290,14 @@ Historia:
 - Obszar: Technika
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Aplikacja działa na komputerze Sebastiana (Windows), także bez internetu; postęp zapisany lokalnie.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski` — aplikacja offline w jednym pliku HTML; instalator: deploy/windows (Edge w trybie aplikacji)
 
 ### R-17
 
@@ -276,12 +306,14 @@ Historia:
 - Obszar: Nauka
 - Priorytet: POWINNA
 - Etap: E2
-- Status: propozycja
+- Status: zrobione
 
 Następnego dnia aplikacja proponuje powtórkę najtrudniejszych pytań.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski` — karta „Powtórka dnia” na ekranie startowym: do 20 pytań z pomyłkami (poziom ≤ 3) ćwiczonych przed dzisiaj
 
 ### R-18
 
@@ -290,12 +322,13 @@ Historia:
 - Obszar: Rodzic
 - Priorytet: MOŻE
 - Etap: E3
-- Status: propozycja
+- Status: zatwierdzone
 
 Raport: ile dziecko ćwiczyło i co sprawia mu trudność.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
 
 ### R-19
 
@@ -304,12 +337,14 @@ Historia:
 - Obszar: Nauka
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Każde pytanie ma poziom opanowania 0–5; dobra odpowiedź podnosi poziom, błąd obniża.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski` — poziom: dobra odpowiedź +1, błąd −2; „opanowane” = poziom 3–5
 
 ### R-20
 
@@ -318,12 +353,14 @@ Historia:
 - Obszar: Nauka
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Pytania na niskim poziomie pojawiają się częściej niż opanowane.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski` — losowanie z wagą 6 − poziom (+2, jeśli dziś był błąd)
 
 ### R-21
 
@@ -332,12 +369,14 @@ Historia:
 - Obszar: Nauka
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Osobny tryb treningu wyłącznie słabych pytań (niski poziom lub ostatnie błędy).
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski` — przycisk „Błędy (n)”: pytania z pomyłkami i poziomem ≤ 3
 
 ### R-22
 
@@ -346,12 +385,14 @@ Historia:
 - Obszar: Motywacja
 - Priorytet: MUSI
 - Etap: E1
-- Status: propozycja
+- Status: zrobione
 
 Ekran postępów: procent opanowanego materiału, poziomy pytań, lista do przećwiczenia.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zrobione w `apps/angielski`
 
 ### R-23
 
@@ -360,12 +401,13 @@ Historia:
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
-- Status: propozycja
+- Status: zatwierdzone
 
 Platforma z wieloma modułami (angielski, tabliczka mnożenia, podzielność liczb…); dziecko wybiera moduł z menu.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
 
 ### R-24
 
@@ -374,12 +416,13 @@ Historia:
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
-- Status: propozycja
+- Status: zatwierdzone
 
 Aplikacja jest hostowana na Raspberry Pi w sieci domowej i dostępna z komputera, tabletu i telefonu bez instalacji.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
 
 ### R-25
 
@@ -388,12 +431,13 @@ Historia:
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
-- Status: propozycja
+- Status: zatwierdzone
 
 Postęp zapisuje się na malince, więc jest wspólny dla wszystkich urządzeń.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
 
 ### R-26
 
@@ -402,12 +446,13 @@ Historia:
 - Obszar: Platforma
 - Priorytet: POWINNA
 - Etap: E2
-- Status: propozycja
+- Status: zatwierdzone
 
 Prosty panel rodzica na malince do wgrywania nowych wersji modułów i materiałów.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
 
 ### R-27
 
@@ -416,12 +461,13 @@ Historia:
 - Obszar: Wymowa
 - Priorytet: POWINNA
 - Etap: E2
-- Status: propozycja
+- Status: zatwierdzone
 
 Dziecko mówi zdanie do mikrofonu, aplikacja sprawdza, czy zostało rozpoznane poprawnie (rozpoznawanie mowy w przeglądarce). Wymaga HTTPS na malince.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
 
 ### R-28
 
@@ -430,9 +476,10 @@ Historia:
 - Obszar: Wymowa
 - Priorytet: MOŻE
 - Etap: E3
-- Status: propozycja
+- Status: zatwierdzone
 
 Ocena wymowy z punktami za dokładność i płynność (np. Azure Pronunciation Assessment).
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.2)
