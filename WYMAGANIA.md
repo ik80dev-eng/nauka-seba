@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.9** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.10** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -50,8 +50,8 @@ Wersja: **0.9** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzi
 | [R-34](#r-34) | Rodzic | Logowanie administratora i ustawienia ucznia | MUSI | E2 | zatwierdzone |
 | [R-35](#r-35) | Rodzic | Tymczasowy tryb rodzica z PIN-em (bez serwera) | POWINNA | E1 | zatwierdzone |
 | [R-36](#r-36) | Platforma | Praca bez serwera i synchronizacja | MUSI | E2 | zatwierdzone |
-| [R-37](#r-37) | Rodzic | Cel nauki i wskaźniki | MUSI | E2 | propozycja |
-| [R-38](#r-38) | Uczeń | Ekran startowy tylko z bieżącym celem | MUSI | E2 | propozycja |
+| [R-37](#r-37) | Rodzic | Cel nauki i wskaźniki | MUSI | E2 | zatwierdzone |
+| [R-38](#r-38) | Uczeń | Ekran startowy tylko z bieżącym celem | MUSI | E2 | zatwierdzone |
 
 ## Szczegóły
 
@@ -627,7 +627,7 @@ Historia:
 - Obszar: Rodzic
 - Priorytet: MUSI
 - Etap: E2
-- Status: propozycja
+- Status: zatwierdzone
 
 Rodzic ustawia dla bieżącego zakresu materiału **cel** i sprawdza, jak daleko do niego jest uczeń. Cel ma:
 - zakres: wybrane zestawy / cechy (bieżący materiał, z R-34),
@@ -640,6 +640,7 @@ Uczeń widzi pasek postępu do celu; rodzic w panelu widzi stan każdego wskaźn
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.10)
 
 ### R-38
 
@@ -648,7 +649,7 @@ Historia:
 - Obszar: Uczeń
 - Priorytet: MUSI
 - Etap: E2
-- Status: propozycja
+- Status: zatwierdzone
 
 Po wejściu do aplikacji uczeń od razu widzi **tylko to, co rodzic ustawił jako bieżące**, bez szukania i wybierania:
 - widoczne są wyłącznie aktywne obszary (np. angielski i matematyka; zwykle 1–2), pozostałe obszary, tematy i zestawy są ukryte,
@@ -659,6 +660,7 @@ Bez ustawionego celu aplikacja pokazuje komunikat „Poproś rodzica o ustawieni
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.10)
 
 ## Analizy
 
