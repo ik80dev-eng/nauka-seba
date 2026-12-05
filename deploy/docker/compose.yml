@@ -1,0 +1,50 @@
+# Serwer aplikacji do nauki: Traefik (HTTPS przez DuckDNS + Let's Encrypt) + aplikacja Spring Boot.
+# Uruchomienie (z tego katalogu):  docker compose up -d --build
+# Wymaga pliku .env obok (wzór: .env.example). Instrukcja: deploy/docker/SERWER.md
+
+services:
+  traefik:
+    image: traefik:v3.3
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.duck.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.duck.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.duck.acme.dnschallenge=true
+      - --certificatesresolvers.duck.acme.dnschallenge.provider=duckdns
+      - --certificatesresolvers.duck.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53
+    environment:
+      - DUCKDNS_TOKEN=${DUCKDNS_TOKEN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+
+  app:
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+    image: nauka-server:latest
+    restart: unless-stopped
+    environment:
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-rodzic}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?Ustaw ADMIN_PASSWORD w pliku .env}
+    volumes:
+      - data:/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.nauka.rule=Host(`${DOMAIN:?Ustaw DOMAIN w pliku .env}`)
+      - traefik.http.routers.nauka.entrypoints=websecure
+      - traefik.http.routers.nauka.tls.certresolver=duck
+      - traefik.http.services.nauka.loadbalancer.server.port=8080
+
+volumes:
+  data:
+  letsencrypt:

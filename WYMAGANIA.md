@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.6** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.7** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -47,9 +47,9 @@ Wersja: **0.6** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzi
 | [R-31](#r-31) | Matematyka | Tryb nauki | MUSI | E1 | zrobione |
 | [R-32](#r-32) | Matematyka | Tryb testu | MUSI | E1 | zrobione |
 | [R-33](#r-33) | Matematyka | Opanowanie materiału | MUSI | E1 | zrobione |
-| [R-34](#r-34) | Rodzic | Logowanie administratora i ustawienia ucznia | MUSI | E2 | propozycja |
-| [R-35](#r-35) | Rodzic | Tymczasowy tryb rodzica z PIN-em (bez serwera) | POWINNA | E1 | propozycja |
-| [R-36](#r-36) | Platforma | Praca bez serwera i synchronizacja | MUSI | E2 | propozycja |
+| [R-34](#r-34) | Rodzic | Logowanie administratora i ustawienia ucznia | MUSI | E2 | zatwierdzone |
+| [R-35](#r-35) | Rodzic | Tymczasowy tryb rodzica z PIN-em (bez serwera) | POWINNA | E1 | zatwierdzone |
+| [R-36](#r-36) | Platforma | Praca bez serwera i synchronizacja | MUSI | E2 | zatwierdzone |
 
 ## Szczegóły
 
@@ -432,6 +432,7 @@ Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
 - 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
+- 2026-12-05: w toku — szkielet: `server/` (Spring Boot), `deploy/docker/compose.yml` (Traefik + DuckDNS), instrukcja `deploy/docker/SERWER.md`
 
 ### R-25
 
@@ -578,12 +579,14 @@ Historia:
 - Obszar: Rodzic
 - Priorytet: MUSI
 - Etap: E2
-- Status: propozycja
+- Status: zatwierdzone
 
 Rodzic (administrator) loguje się hasłem i ustawia dla ucznia: materiał (zestawy angielskiego, cechy podzielności), zakres aktywnych zestawów/cech, liczbę powtórek do zaliczenia, rodzaj zadań, długość testu i opcjonalnie termin sprawdzianu. Uczeń widzi tylko ustawiony materiał i nie może zmieniać ustawień. Ustawienia obowiązują na wszystkich urządzeniach ucznia. Rozszerza R-26; zależy od R-24 i R-25. Analiza: A-01.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.7)
+- 2026-12-05: w toku — szkielet: logowanie admina (Spring Security, BCrypt, CSRF), `GET/PUT /api/settings`, panel `/admin` (edycja JSON); brakuje: formularza ustawień, limitu prób logowania, użycia ustawień w aplikacjach
 
 ### R-35
 
@@ -592,12 +595,13 @@ Historia:
 - Obszar: Rodzic
 - Priorytet: POWINNA
 - Etap: E1
-- Status: propozycja
+- Status: zatwierdzone
 
 Do czasu uruchomienia malinki: edycja zestawów i ustawienia (powtórki, tryb, zakres) są ukryte za 4-cyfrowym PIN-em rodzica na danym urządzeniu. Zabezpieczenie tylko przed przypadkową zmianą przez dziecko, nie przed kimś, kto zna przeglądarkę. Analiza: A-01.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: zatwierdzone (v0.7)
 
 ### R-36
 
@@ -606,12 +610,13 @@ Historia:
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
-- Status: propozycja
+- Status: zatwierdzone
 
 Gdy serwer jest niedostępny (laptop wyłączony lub uśpiony), aplikacje działają dalej na ostatnio pobranym materiale i ustawieniach, a postęp zapisują lokalnie. Po ponownym połączeniu postęp jest wysyłany na serwer i scalany (bez utraty odpowiedzi z żadnego urządzenia).
 
 Historia:
 - 2026-12-05: utworzone (wynika z hostingu na laptopie, R-24)
+- 2026-12-05: zatwierdzone (v0.7)
 
 ## Analizy
 
@@ -641,6 +646,11 @@ Historia:
    - stały adres w sieci domowej: rezerwacja DHCP w routerze (adres wpisany w DuckDNS),
    - port w zaporze laptopa otwarty tylko dla sieci domowej (nie publikować do internetu),
    - przeniesienie na malinkę = ten sam `docker compose` + przeniesienie wolumenu z bazą.
+9. **Laptop: Windows + Docker Desktop (2026-12-05):**
+   - kontenery linuksowe przez WSL2; porty 80/443 publikowane przez Docker Desktop na adresie laptopa,
+   - reguła Zapory Windows dla portów 80 i 443 tylko w profilu sieci **prywatnej**; sieć domowa musi być oznaczona w Windows jako prywatna,
+   - Docker Desktop: „Start Docker Desktop when you sign in”; kontenery z `restart: unless-stopped`,
+   - uśpienie laptopa zatrzymuje serwer → R-36.
 7. **Wariant przejściowy:** R-35 — PIN rodzica na urządzeniu, do zrobienia od razu na obecnej wersji.
 
 Historia:
@@ -649,3 +659,4 @@ Historia:
 - 2026-12-05: decyzja: Spring Boot
 - 2026-12-05: decyzja: hosting najpierw na laptopie w Dockerze; dodano punkt 8 i R-36
 - 2026-12-05: decyzja: HTTPS przez DuckDNS + Let's Encrypt + Traefik (zamiast Caddy z własnym CA)
+- 2026-12-05: laptop: Windows + Docker Desktop (punkt 9)

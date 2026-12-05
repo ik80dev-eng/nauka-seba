@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel rodzica</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EEF5FC,#0F1B33);--card:light-dark(#fff,#1D2D52);--ink:light-dark(#1B2A4A,#EEF3FF);--soft:light-dark(#5A6B8C,#A9B7D6);--line:light-dark(#D5E3F2,#2D4170)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:24px 16px}
+main{max-width:820px;margin:0 auto;background:var(--card);border-radius:18px;padding:24px;border:1px solid var(--line)}
+h1{margin:0 0 4px;font-size:30px}
+p{color:var(--soft);margin:0 0 14px}
+textarea{width:100%;min-height:320px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:14px/1.5 ui-monospace,Consolas,monospace;padding:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:0;padding:8px 16px;cursor:pointer}
+.go{background:#2BA84A;color:#fff}.sec{background:var(--line);color:inherit}
+#msg{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Panel rodzica</h1>
+  <p>Szkielet R-34: ustawienia ucznia jako JSON. Docelowo zamiast pola tekstowego będzie formularz (zestawy, zakres, powtórki, długość testu).</p>
+  <label for="json"><b>Ustawienia ucznia</b></label>
+  <textarea id="json" spellcheck="false"></textarea>
+  <div class="row">
+    <button class="go" id="save">Zapisz</button>
+    <button class="sec" id="example">Wstaw przykład</button>
+    <button class="sec" id="logout">Wyloguj</button>
+    <span id="msg" aria-live="polite"></span>
+  </div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const csrf = () => (document.cookie.split("; ").find(c => c.startsWith("XSRF-TOKEN=")) || "").split("=")[1] || "";
+const msg = (t, ok) => { $("msg").textContent = t; $("msg").style.color = ok ? "#2BA84A" : "#E5383B"; };
+const EXAMPLE = { powtorki: 3, angielski: { tryb: "mixed", zestawy: ["be", "s", "es"] }, podzielnosc: { cechy: [2, 3, 5, 9, 10], test: 20 }, sprawdzian: "2026-12-12" };
+
+async function load() {
+  try {
+    const r = await fetch("/api/settings", { credentials: "same-origin" });
+    $("json").value = JSON.stringify(await r.json(), null, 2);
+  } catch (e) { msg("Nie udało się wczytać ustawień", false); }
+}
+$("save").onclick = async () => {
+  let body;
+  try { body = JSON.stringify(JSON.parse($("json").value)); } catch (e) { msg("To nie jest poprawny JSON", false); return; }
+  const r = await fetch("/api/settings", { method: "PUT", credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": decodeURIComponent(csrf()) }, body });
+  if (r.ok) { msg("Zapisano", true); load(); } else msg(`Błąd zapisu (${r.status})`, false);
+};
+$("example").onclick = () => { $("json").value = JSON.stringify(EXAMPLE, null, 2); };
+$("logout").onclick = async () => {
+  await fetch("/logout", { method: "POST", credentials: "same-origin", headers: { "X-XSRF-TOKEN": decodeURIComponent(csrf()) } });
+  location.href = "/";
+};
+load();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+name: Serwer — build i testy
+
+on:
+  push:
+    paths:
+      - "server/**"
+      - "apps/**"
+      - "index.html"
+      - "deploy/docker/**"
+      - ".github/workflows/server.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Testy i paczka (Maven)
+        run: mvn -B -f server/pom.xml verify
+      - name: Obraz Dockera
+        run: docker build -f server/Dockerfile -t nauka-server:ci .
+      - name: Kontener odpowiada
+        run: |
+          docker run -d --name nauka -e ADMIN_PASSWORD=ci-haslo-123 -e COOKIE_SECURE=false -p 8080:8080 nauka-server:ci
+          for i in $(seq 1 30); do curl -fs http://localhost:8080/api/health && break; sleep 2; done
+          curl -fs http://localhost:8080/api/health | grep -q '"ok"'
+          curl -fs http://localhost:8080/ | grep -q "Aplikacje do nauki"
+          curl -fs http://localhost:8080/apps/angielski/ | grep -q "Angielski do skutku"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/admin/index.html)" = "302"
+      - name: Logi przy błędzie
+        if: failure()
+        run: docker logs nauka || true

@@ -1,0 +1,23 @@
+# Budowanie z katalogu głównego repozytorium:
+#   docker build -f server/Dockerfile -t nauka-server .
+# Obraz działa na amd64 (laptop) i arm64 (Raspberry Pi).
+
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /build
+COPY server/pom.xml .
+RUN mvn -q -B dependency:go-offline
+COPY server/src src
+RUN mvn -q -B package -DskipTests
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN useradd --system --uid 10001 nauka && mkdir -p /data /srv/static && chown nauka /data
+COPY --from=build /build/target/nauka-server.jar app.jar
+# Aplikacje dla ucznia: strona startowa + moduły
+COPY index.html /srv/static/index.html
+COPY apps /srv/static/apps
+ENV DB_PATH=/data/nauka.db
+USER nauka
+VOLUME /data
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]

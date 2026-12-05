@@ -7,6 +7,7 @@ Aplikacje do nauki dla Sebastiana (angielski, matematyka), docelowo hostowane na
 - `apps/podzielnosc/` — **Cechy podzielności** (2, 3, 4, 5, 6, 9, 10, 25, 100): tryb nauki z wyjaśnieniami błędów, tryb testu, opanowanie materiału
 - `apps/tabliczka/`, `apps/he-she-it/` — wcześniejsze aplikacje
 - `deploy/windows/` — instalator na Windows (instrukcja w `CZYTAJ.txt`)
-- `deploy/malinka/` — wdrożenie na Raspberry Pi (etap E2, później)
+- `server/` — serwer Spring Boot (etap E2): aplikacje, API, panel rodzica `/admin`
+- `deploy/docker/` — `compose.yml` (Traefik + DuckDNS + serwer) i instrukcja `SERWER.md` (Windows + Docker Desktop, później Raspberry Pi)
 
 Każda aplikacja to jeden plik HTML bez zależności: można go też po prostu otworzyć w przeglądarce.

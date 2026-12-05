@@ -1,0 +1,12 @@
+# sekrety
+.env
+deploy/docker/.env
+
+# build serwera
+server/target/
+*.db
+
+# IDE
+.idea/
+*.iml
+.vscode/
