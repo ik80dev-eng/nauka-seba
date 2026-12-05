@@ -1,0 +1,222 @@
+package pl.nauka.goal;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import pl.nauka.material.MaterialService;
+import pl.nauka.progress.ProgressService;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * Cele nauki i wskaźniki (R-37) oraz ekran startowy ucznia (R-38).
+ * Wskaźniki nie są zapisywane — liczone na bieżąco z postępu, zdarzeń i sesji.
+ */
+@Service
+public class GoalService {
+
+    /** Progi wskaźników; null = wskaźnik nieużywany. */
+    public record Targets(Integer masteredPct, Integer practicedPct, Integer testScore, Integer practiceDays, Integer maxErrorPct7d) {}
+
+    public record GoalInput(String areaId, String name, List<String> setIds, Integer poolSize, Integer need, Targets targets, String dueDate) {}
+
+    public record Goal(long id, long studentId, String areaId, String name, List<String> setIds, Integer poolSize, int need,
+                       Targets targets, String dueDate, String status, String createdAt) {}
+
+    /** Jeden wskaźnik: wartość, próg, czy osiągnięty, ułamek drogi do progu (0–1). */
+    public record Metric(String id, String label, Integer value, int target, String unit, boolean met, double fraction) {}
+
+    public record GoalView(Goal goal, int poolSize, int progressPct, boolean achieved, List<Metric> metrics) {}
+
+    public record HomeCard(String areaId, String areaName, String app, GoalView goal) {}
+
+    private static final TypeReference<List<String>> STRINGS = new TypeReference<>() {};
+
+    private final JdbcTemplate jdbc;
+    private final ObjectMapper mapper;
+    private final MaterialService material;
+
+    public GoalService(JdbcTemplate jdbc, ObjectMapper mapper, MaterialService material) {
+        this.jdbc = jdbc;
+        this.mapper = mapper;
+        this.material = material;
+    }
+
+    public long create(long studentId, GoalInput in) {
+        jdbc.update(
+            "INSERT INTO goal(student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'aktywny', ?)",
+            studentId, in.areaId(), in.name(), write(in.setIds()), in.poolSize(), in.need() == null ? 3 : in.need(),
+            write(in.targets() == null ? new Targets(80, null, null, null, null) : in.targets()), in.dueDate(), Instant.now().toString());
+        return jdbc.queryForObject("SELECT last_insert_rowid()", Long.class);
+    }
+
+    public boolean setStatus(long id, String status) {
+        return jdbc.update("UPDATE goal SET status = ? WHERE id = ?", status, id) > 0;
+    }
+
+    public List<Goal> list(Long studentId, String status) {
+        return jdbc.query(
+            "SELECT id, student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at FROM goal "
+                + "WHERE (? IS NULL OR student_id = ?) AND (? IS NULL OR status = ?) ORDER BY id DESC",
+            (rs, n) -> new Goal(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), read(rs.getString(5)),
+                rs.getObject(6) == null ? null : Integer.valueOf(rs.getInt(6)), rs.getInt(7), readTargets(rs.getString(8)),
+                rs.getString(9), rs.getString(10), rs.getString(11)),
+            studentId, studentId, status, status);
+    }
+
+    public GoalView view(Goal g) {
+        List<String> pool = pool(g);
+        int size = pool.size();
+        Map<String, int[]> prog = new HashMap<>();
+        jdbc.query("SELECT set_id, item_key, level, ok FROM progress WHERE student_id = ?",
+            rs -> { prog.put(rs.getString(1) + "\u0000" + rs.getString(2), new int[]{rs.getInt(3), rs.getInt(4)}); },
+            g.studentId());
+        int mastered = 0, practiced = 0;
+        for (String k : pool) {
+            int[] p = prog.get(k);
+            if (p == null) continue;
+            if (p[0] >= ProgressService.MASTERED_LEVEL) mastered++;
+            if (p[1] >= g.need()) practiced++;
+        }
+        Targets t = g.targets();
+        List<Metric> metrics = new ArrayList<>();
+        if (t.masteredPct() != null) {
+            int v = pct(mastered, size);
+            metrics.add(upTo("opanowane", "Opanowane pytania", v, t.masteredPct(), "%"));
+        }
+        if (t.practicedPct() != null) {
+            int v = pct(practiced, size);
+            metrics.add(upTo("przecwiczone", "Przećwiczone " + g.need() + " razy", v, t.practicedPct(), "%"));
+        }
+        if (t.testScore() != null) {
+            Integer score = lastTestScore(g);
+            metrics.add(score == null
+                ? new Metric("test", "Wynik testu", null, t.testScore(), "%", false, 0)
+                : upTo("test", "Wynik testu", score, t.testScore(), "%"));
+        }
+        if (t.practiceDays() != null) {
+            int days = practiceDays(g);
+            metrics.add(upTo("dni", "Dni ćwiczeń", days, t.practiceDays(), ""));
+        }
+        if (t.maxErrorPct7d() != null) {
+            int[] e = errors7d(g);
+            Integer v = e[1] == 0 ? null : pct(e[0], e[1]);
+            boolean met = v != null && v <= t.maxErrorPct7d();
+            double fr = v == null ? 0 : met ? 1 : Math.max(0, 1 - (v - t.maxErrorPct7d()) / 100.0);
+            metrics.add(new Metric("bledy", "Błędy w ostatnim tygodniu", v, t.maxErrorPct7d(), "%", met, fr));
+        }
+        boolean achieved = !metrics.isEmpty() && metrics.stream().allMatch(Metric::met);
+        int progressPct = metrics.isEmpty() ? 0
+            : (int) Math.round(100 * metrics.stream().mapToDouble(Metric::fraction).average().orElse(0));
+        return new GoalView(g, size, progressPct, achieved, metrics);
+    }
+
+    /** R-38: tylko obszary z aktywnym celem; przy kilku celach w obszarze — najnowszy. */
+    public List<HomeCard> home(long studentId) {
+        Map<String, Goal> byArea = new LinkedHashMap<>();
+        for (Goal g : list(studentId, "aktywny")) byArea.putIfAbsent(g.areaId(), g);
+        List<HomeCard> cards = new ArrayList<>();
+        for (MaterialService.AreaInfo a : material.tree()) {
+            Goal g = byArea.get(a.id());
+            if (g == null) continue;
+            String app = a.topics().stream()
+                .filter(t -> t.sets().stream().anyMatch(s -> g.setIds().contains(s.id())))
+                .map(MaterialService.TopicInfo::app).findFirst().orElse(null);
+            cards.add(new HomeCard(a.id(), a.name(), app, view(g)));
+        }
+        return cards;
+    }
+
+    /** Pula pytań celu: wszystkie z zestawów albo stałe losowe N (ziarno = id celu). Klucz: set_id + \0 + item_key. */
+    public List<String> pool(Goal g) {
+        List<String> keys = new ArrayList<>();
+        for (String setId : g.setIds()) {
+            for (MaterialService.ItemDto i : material.items(List.of(setId))) keys.add(setId + "\u0000" + i.key());
+        }
+        if (g.poolSize() != null && g.poolSize() > 0 && g.poolSize() < keys.size()) {
+            Collections.shuffle(keys, new Random(g.id()));
+            keys = new ArrayList<>(keys.subList(0, g.poolSize()));
+        }
+        return keys;
+    }
+
+    private Integer lastTestScore(Goal g) {
+        List<int[]> rows = jdbc.query(
+            "SELECT questions, correct, set_ids FROM session WHERE student_id = ? AND mode = 'test' AND ended_at >= ? ORDER BY ended_at DESC",
+            (rs, n) -> overlaps(read(rs.getString(3)), g.setIds()) ? new int[]{rs.getInt(1), rs.getInt(2)} : null,
+            g.studentId(), g.createdAt());
+        return rows.stream().filter(r -> r != null && r[0] > 0).findFirst().map(r -> pct(r[1], r[0])).orElse(null);
+    }
+
+    private int practiceDays(Goal g) {
+        String in = placeholders(g.setIds().size());
+        List<Object> args = new ArrayList<>(List.of(g.studentId(), g.createdAt()));
+        args.addAll(g.setIds());
+        Integer n = jdbc.queryForObject(
+            "SELECT COUNT(DISTINCT substr(at, 1, 10)) FROM answer_event WHERE student_id = ? AND at >= ? AND set_id IN (" + in + ")",
+            Integer.class, args.toArray());
+        return n == null ? 0 : n;
+    }
+
+    private int[] errors7d(Goal g) {
+        String in = placeholders(g.setIds().size());
+        List<Object> args = new ArrayList<>(List.of(g.studentId(), Instant.now().minus(7, ChronoUnit.DAYS).toString()));
+        args.addAll(g.setIds());
+        return jdbc.queryForObject(
+            "SELECT COALESCE(SUM(1 - correct), 0), COUNT(*) FROM answer_event WHERE student_id = ? AND at >= ? AND set_id IN (" + in + ")",
+            (rs, n) -> new int[]{rs.getInt(1), rs.getInt(2)}, args.toArray());
+    }
+
+    private static Metric upTo(String id, String label, int value, int target, String unit) {
+        boolean met = value >= target;
+        double fraction = target <= 0 ? 1 : Math.min(1.0, value / (double) target);
+        return new Metric(id, label, value, target, unit, met, fraction);
+    }
+
+    private static int pct(int part, int whole) {
+        return whole == 0 ? 0 : (int) Math.round(100.0 * part / whole);
+    }
+
+    private static boolean overlaps(List<String> a, List<String> b) {
+        return a.stream().anyMatch(b::contains);
+    }
+
+    private static String placeholders(int n) {
+        return n == 0 ? "NULL" : String.join(",", Collections.nCopies(n, "?"));
+    }
+
+    private List<String> read(String json) {
+        try {
+            return json == null ? List.of() : mapper.readValue(json, STRINGS);
+        } catch (JsonProcessingException e) {
+            return List.of();
+        }
+    }
+
+    private Targets readTargets(String json) {
+        try {
+            return mapper.readValue(json, Targets.class);
+        } catch (JsonProcessingException e) {
+            return new Targets(80, null, null, null, null);
+        }
+    }
+
+    private String write(Object v) {
+        try {
+            return mapper.writeValueAsString(v);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+}

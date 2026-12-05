@@ -37,6 +37,10 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/settings").hasRole("ADMIN")
+                // materiał i cele: odczyt publiczny, zmiany tylko rodzic
+                .requestMatchers(HttpMethod.PUT, "/api/sets/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/goals/*/items").permitAll()
+                .requestMatchers("/api/goals", "/api/goals/**").hasRole("ADMIN")
                 .anyRequest().permitAll())
             .formLogin(form -> form
                 .defaultSuccessUrl("/admin/index.html", true)

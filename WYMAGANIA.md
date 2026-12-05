@@ -451,6 +451,7 @@ Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
 - 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
+- 2026-12-05: w toku — baza SQLite: postęp uczeń × pytanie, zdarzenia odpowiedzi, sesje; API `POST /api/events`, `POST /api/sessions`, `GET /api/progress`; aplikacje jeszcze nie wysyłają postępu
 
 ### R-26
 
@@ -641,6 +642,7 @@ Uczeń widzi pasek postępu do celu; rodzic w panelu widzi stan każdego wskaźn
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.10)
+- 2026-12-05: w toku — baza i API celów ze wskaźnikami (`/api/goals`); brakuje formularza w panelu rodzica
 
 ### R-38
 
@@ -661,6 +663,7 @@ Bez ustawionego celu aplikacja pokazuje komunikat „Poproś rodzica o ustawieni
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.10)
+- 2026-12-05: w toku — API `GET /api/home` (karty aktywnych obszarów z postępem) i `GET /api/goals/{id}/items`; brakuje ekranu ucznia
 
 ## Analizy
 
@@ -725,3 +728,4 @@ Zasada: materiał oddzielony od ustawień i celu, więc ten sam zestaw można w�
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: punkt 4 — aktywny cel decyduje o tym, co widzi uczeń (R-38)
+- 2026-12-05: zrealizowane w bazie (`server/src/main/resources/schema.sql`); materiał z aplikacji przeniesiony do bazy (`seed/materials.json`): angielski be, s, es, zwierzęta, Do/Does, Zrób pytanie, don't/doesn't, he/she/it; tabliczka 1–10; cechy podzielności

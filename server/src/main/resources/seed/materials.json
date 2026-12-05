@@ -1,0 +1,187 @@
+{
+ "areas": [
+  {
+   "id": "angielski",
+   "name": "Angielski"
+  },
+  {
+   "id": "matematyka",
+   "name": "Matematyka"
+  }
+ ],
+ "topics": [
+  {
+   "id": "czasowniki",
+   "area": "angielski",
+   "name": "Czasowniki i gramatyka",
+   "app": "angielski"
+  },
+  {
+   "id": "slowka",
+   "area": "angielski",
+   "name": "Słówka",
+   "app": "angielski"
+  },
+  {
+   "id": "podzielnosc",
+   "area": "matematyka",
+   "name": "Cechy podzielności",
+   "app": "podzielnosc"
+  },
+  {
+   "id": "tabliczka",
+   "area": "matematyka",
+   "name": "Tabliczka mnożenia",
+   "app": "tabliczka"
+  }
+ ],
+ "sets": [
+  {
+   "id": "be",
+   "topic": "czasowniki",
+   "name": "to be: am / is / are",
+   "reverse": false,
+   "text": "I ___ happy. = am | is, are ; ja jestem szczęśliwy\nYou ___ my friend. = are | am, is ; ty jesteś moim przyjacielem\nHe ___ tall. = is | am, are ; on jest wysoki\nShe ___ at school. = is | am, are ; ona jest w szkole\nIt ___ a cat. = is | am, are ; to jest kot\nWe ___ hungry. = are | am, is ; my jesteśmy głodni\nThey ___ at home. = are | am, is ; oni są w domu\nMy dad ___ tired. = is | am, are ; mój tata jest zmęczony\nTom and Anna ___ in the garden. = are | am, is ; Tom i Anna są w ogrodzie\nMy friends ___ nice. = are | am, is ; moi przyjaciele są mili\nI ___ ten years old. = am | is, are ; mam dziesięć lat\nMy cat ___ grey. = is | am, are ; mój kot jest szary"
+  },
+  {
+   "id": "s",
+   "topic": "czasowniki",
+   "name": "play czy plays? (he, she, it)",
+   "reverse": false,
+   "text": "He ___ football. (play) = plays | play ; on gra w piłkę\nI ___ pizza. (like) = like | likes ; lubię pizzę\nShe ___ books. (read) = reads | read ; ona czyta książki\nWe ___ apples. (eat) = eat | eats ; jemy jabłka\nMy dad ___ coffee. (drink) = drinks | drink ; mój tata pije kawę\nThey ___ on Sundays. (swim) = swim | swims ; oni pływają w niedziele\nAnna ___ songs. (sing) = sings | sing ; Anna śpiewa piosenki\nYou ___ a bike. (ride) = ride | rides ; jeździsz na rowerze\nMy cat ___ a lot. (sleep) = sleeps | sleep ; mój kot dużo śpi\nTom and Anna ___ bread. (buy) = buy | buys ; Tom i Anna kupują chleb"
+  },
+  {
+   "id": "es",
+   "topic": "czasowniki",
+   "name": "Końcówki: -s, -es, -ies",
+   "reverse": false,
+   "text": "He ___ TV. (watch) = watches | watchs, watchies ; on ogląda telewizję\nShe ___ to school. (go) = goes | gos, goies ; ona chodzi do szkoły\nMy mum ___ the car. (wash) = washes | washs, washies ; mama myje samochód\nHe ___ his homework. (do) = does | dos, doies ; on odrabia lekcje\nMy dad ___ bikes. (fix) = fixes | fixs, fixies ; tata naprawia rowery\nThe cat ___ the ball. (catch) = catches | catchs, catchies ; kot łapie piłkę\nShe ___ English. (teach) = teaches | teachs, teachies ; ona uczy angielskiego\nHe ___ a kite. (fly) = flies | flys, flyes ; on puszcza latawiec\nAnna ___ English. (study) = studies | studys, studyes ; Anna uczy się angielskiego\nThe baby ___ at night. (cry) = cries | crys, cryes ; dziecko płacze w nocy\nHe ___ a bag. (carry) = carries | carrys, carryes ; on nosi torbę\nShe ___ football. (play) = plays | plaies, playes ; ona gra w piłkę\nHe ___ bread. (buy) = buys | buies, buyes ; on kupuje chleb\nShe ___ a cat. (have) = has | haves, have ; ona ma kota"
+  },
+  {
+   "id": "zw",
+   "topic": "slowka",
+   "name": "Przykład: słówka — zwierzęta",
+   "reverse": true,
+   "text": "kot = cat\npies = dog\nkoń = horse\nptak = bird\nryba = fish\nmysz = mouse\nkrólik = rabbit\nkrowa = cow"
+  },
+  {
+   "id": "dodoes",
+   "topic": "czasowniki",
+   "name": "Do czy Does?",
+   "reverse": false,
+   "text": "___ you like pizza? = Do | Does ; czy lubisz pizzę?\n___ he play football? = Does | Do ; czy on gra w piłkę?\n___ she read books? = Does | Do ; czy ona czyta książki?\n___ they swim on Sundays? = Do | Does ; czy oni pływają w niedziele?\n___ your cat sleep a lot? = Does | Do ; czy twój kot dużo śpi?\n___ we have English today? = Do | Does ; czy mamy dziś angielski?\n___ Anna sing songs? = Does | Do ; czy Anna śpiewa piosenki?\n___ I know you? = Do | Does ; czy ja cię znam?\n___ your dad drink coffee? = Does | Do ; czy twój tata pije kawę?\n___ Tom and Anna ride bikes? = Do | Does ; czy Tom i Anna jeżdżą na rowerach?\n___ it rain in April? = Does | Do ; czy w kwietniu pada deszcz?\n___ your friends play games? = Do | Does ; czy twoi przyjaciele grają w gry?"
+  },
+  {
+   "id": "pytania",
+   "topic": "czasowniki",
+   "name": "Zrób pytanie (Do / Does)",
+   "reverse": false,
+   "text": "He plays football. → ? = Does he play football? | Does he plays football?, Do he play football? ; pytanie o on: Does + play bez -s\nYou like pizza. → ? = Do you like pizza? | Does you like pizza?, Do you likes pizza?\nShe reads books. → ? = Does she read books? | Does she reads books?, Do she read books? ; po Does bez -s\nThey swim on Sundays. → ? = Do they swim on Sundays? | Does they swim on Sundays?\nMy cat sleeps a lot. → ? = Does my cat sleep a lot? | Does my cat sleeps a lot?, Do my cat sleep a lot?\nWe have a dog. → ? = Do we have a dog? | Does we have a dog?, Do we has a dog?\nShe has a sister. → ? = Does she have a sister? | Does she has a sister?, Do she have a sister? ; has → have po Does\nHe watches TV. → ? = Does he watch TV? | Does he watches TV?, Do he watch TV?\nAnna goes to school. → ? = Does Anna go to school? | Does Anna goes to school?, Do Anna go to school?\nThey study English. → ? = Do they study English? | Does they study English?, Do they studies English?"
+  },
+  {
+   "id": "dont",
+   "topic": "czasowniki",
+   "name": "don't czy doesn't?",
+   "reverse": false,
+   "text": "I ___ like milk. = don't | doesn't ; nie lubię mleka\nHe ___ play tennis. = doesn't | don't ; on nie gra w tenisa\nShe ___ eat meat. = doesn't | don't ; ona nie je mięsa\nWe ___ go to school on Sunday. = don't | doesn't ; nie chodzimy do szkoły w niedzielę\nThey ___ watch TV. = don't | doesn't ; oni nie oglądają telewizji\nMy cat ___ like water. = doesn't | don't ; mój kot nie lubi wody\nYou ___ have a bike. = don't | doesn't ; nie masz roweru\nMy dad ___ drink coffee. = doesn't | don't ; tata nie pije kawy\nTom and Anna ___ swim. = don't | doesn't ; Tom i Anna nie pływają\nIt ___ rain in summer. = doesn't | don't ; latem nie pada\nHe ___ ___ football. (play) = doesn't play | don't play, doesn't plays ; po doesn't bez -s\nShe ___ ___ TV. (watch) = doesn't watch | doesn't watches, don't watch ; po doesn't bez -es"
+  },
+  {
+   "id": "hsi",
+   "topic": "czasowniki",
+   "name": "he, she, it: końcówka czasownika",
+   "reverse": false,
+   "app": "he-she-it",
+   "text": "He ___ football. (play) = plays | play ; grać w piłkę\nHe ___ pizza. (like) = likes | like ; lubić pizzę\nHe ___ books. (read) = reads | read ; czytać książki\nHe ___ apples. (eat) = eats | eat ; jeść jabłka\nHe ___ milk. (drink) = drinks | drink ; pić mleko\nHe ___ on Sundays. (swim) = swims | swim ; pływać w niedziele\nHe ___ a bike. (ride) = rides | ride ; jeździć na rowerze\nHe ___ a lot. (sleep) = sleeps | sleep ; dużo spać\nHe ___ songs. (sing) = sings | sing ; śpiewać piosenki\nHe ___ bread. (buy) = buys | buy ; kupować chleb\nHe ___ TV. (watch) = watches | watch ; oglądać telewizję\nHe ___ to school. (go) = goes | go ; chodzić do szkoły\nHe ___ homework. (do) = does | do ; odrabiać lekcje\nHe ___ the car. (wash) = washes | wash ; myć samochód\nHe ___ bikes. (fix) = fixes | fix ; naprawiać rowery\nHe ___ the ball. (catch) = catches | catch ; łapać piłkę\nHe ___ English. (teach) = teaches | teach ; uczyć angielskiego\nHe ___ a kite. (fly) = flies | fly ; puszczać latawca\nHe ___ English. (study) = studies | study ; uczyć się angielskiego\nHe ___ at night. (cry) = cries | cry ; płakać w nocy\nHe ___ a bag. (carry) = carries | carry ; nosić torbę\nHe ___ the room. (tidy) = tidies | tidy ; sprzątać pokój"
+  },
+  {
+   "id": "tab",
+   "topic": "tabliczka",
+   "name": "Tabliczka mnożenia 1–10",
+   "reverse": false,
+   "app": "tabliczka",
+   "text": "1 × 1 = 1\n1 × 2 = 2\n1 × 3 = 3\n1 × 4 = 4\n1 × 5 = 5\n1 × 6 = 6\n1 × 7 = 7\n1 × 8 = 8\n1 × 9 = 9\n1 × 10 = 10\n2 × 1 = 2\n2 × 2 = 4\n2 × 3 = 6\n2 × 4 = 8\n2 × 5 = 10\n2 × 6 = 12\n2 × 7 = 14\n2 × 8 = 16\n2 × 9 = 18\n2 × 10 = 20\n3 × 1 = 3\n3 × 2 = 6\n3 × 3 = 9\n3 × 4 = 12\n3 × 5 = 15\n3 × 6 = 18\n3 × 7 = 21\n3 × 8 = 24\n3 × 9 = 27\n3 × 10 = 30\n4 × 1 = 4\n4 × 2 = 8\n4 × 3 = 12\n4 × 4 = 16\n4 × 5 = 20\n4 × 6 = 24\n4 × 7 = 28\n4 × 8 = 32\n4 × 9 = 36\n4 × 10 = 40\n5 × 1 = 5\n5 × 2 = 10\n5 × 3 = 15\n5 × 4 = 20\n5 × 5 = 25\n5 × 6 = 30\n5 × 7 = 35\n5 × 8 = 40\n5 × 9 = 45\n5 × 10 = 50\n6 × 1 = 6\n6 × 2 = 12\n6 × 3 = 18\n6 × 4 = 24\n6 × 5 = 30\n6 × 6 = 36\n6 × 7 = 42\n6 × 8 = 48\n6 × 9 = 54\n6 × 10 = 60\n7 × 1 = 7\n7 × 2 = 14\n7 × 3 = 21\n7 × 4 = 28\n7 × 5 = 35\n7 × 6 = 42\n7 × 7 = 49\n7 × 8 = 56\n7 × 9 = 63\n7 × 10 = 70\n8 × 1 = 8\n8 × 2 = 16\n8 × 3 = 24\n8 × 4 = 32\n8 × 5 = 40\n8 × 6 = 48\n8 × 7 = 56\n8 × 8 = 64\n8 × 9 = 72\n8 × 10 = 80\n9 × 1 = 9\n9 × 2 = 18\n9 × 3 = 27\n9 × 4 = 36\n9 × 5 = 45\n9 × 6 = 54\n9 × 7 = 63\n9 × 8 = 72\n9 × 9 = 81\n9 × 10 = 90\n10 × 1 = 10\n10 × 2 = 20\n10 × 3 = 30\n10 × 4 = 40\n10 × 5 = 50\n10 × 6 = 60\n10 × 7 = 70\n10 × 8 = 80\n10 × 9 = 90\n10 × 10 = 100"
+  }
+ ],
+ "generated": [
+  {
+   "id": "pdz",
+   "topic": "podzielnosc",
+   "name": "Cechy podzielności: 2, 3, 4, 5, 6, 9, 10, 25, 100",
+   "app": "podzielnosc",
+   "items": [
+    {
+     "key": "2",
+     "question": "Podzielność przez 2",
+     "answers": [
+      "Liczba dzieli się przez 2, gdy jej ostatnia cyfra jest parzysta: 0, 2, 4, 6 lub 8."
+     ],
+     "hint": "348 → ostatnia cyfra 8 jest parzysta ✓"
+    },
+    {
+     "key": "3",
+     "question": "Podzielność przez 3",
+     "answers": [
+      "Liczba dzieli się przez 3, gdy suma jej cyfr dzieli się przez 3."
+     ],
+     "hint": "471 → 4 + 7 + 1 = 12, a 12 dzieli się przez 3 ✓"
+    },
+    {
+     "key": "4",
+     "question": "Podzielność przez 4",
+     "answers": [
+      "Liczba dzieli się przez 4, gdy liczba utworzona z dwóch ostatnich cyfr dzieli się przez 4."
+     ],
+     "hint": "1536 → 36 : 4 = 9 ✓"
+    },
+    {
+     "key": "5",
+     "question": "Podzielność przez 5",
+     "answers": [
+      "Liczba dzieli się przez 5, gdy jej ostatnia cyfra to 0 lub 5."
+     ],
+     "hint": "1235 → ostatnia cyfra 5 ✓"
+    },
+    {
+     "key": "6",
+     "question": "Podzielność przez 6",
+     "answers": [
+      "Liczba dzieli się przez 6, gdy dzieli się jednocześnie przez 2 i przez 3."
+     ],
+     "hint": "1242 → parzysta ✓ i 1 + 2 + 4 + 2 = 9 dzieli się przez 3 ✓"
+    },
+    {
+     "key": "9",
+     "question": "Podzielność przez 9",
+     "answers": [
+      "Liczba dzieli się przez 9, gdy suma jej cyfr dzieli się przez 9."
+     ],
+     "hint": "3672 → 3 + 6 + 7 + 2 = 18, a 18 dzieli się przez 9 ✓"
+    },
+    {
+     "key": "10",
+     "question": "Podzielność przez 10",
+     "answers": [
+      "Liczba dzieli się przez 10, gdy jej ostatnia cyfra to 0."
+     ],
+     "hint": "2470 → kończy się zerem ✓"
+    },
+    {
+     "key": "25",
+     "question": "Podzielność przez 25",
+     "answers": [
+      "Liczba dzieli się przez 25, gdy jej dwie ostatnie cyfry to 00, 25, 50 lub 75."
+     ],
+     "hint": "1375 → końcówka 75 ✓"
+    },
+    {
+     "key": "100",
+     "question": "Podzielność przez 100",
+     "answers": [
+      "Liczba dzieli się przez 100, gdy kończy się dwoma zerami."
+     ],
+     "hint": "4300 → końcówka 00 ✓"
+    }
+   ]
+  }
+ ]
+}

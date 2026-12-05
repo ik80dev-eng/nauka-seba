@@ -1,0 +1,40 @@
+package pl.nauka;
+
+import org.junit.jupiter.api.Test;
+import pl.nauka.material.SetParser;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class SetParserTest {
+
+    @Test
+    void parsesFullLine() {
+        SetParser.Result r = SetParser.parse("He ___ TV. (watch) = watches / is watching | watchs, watchies ; on ogląda", false);
+        assertEquals(1, r.items().size());
+        SetParser.Item i = r.items().get(0);
+        assertEquals("He ___ TV. (watch)", i.question());
+        assertEquals(List.of("watches", "is watching"), i.answers());
+        assertEquals(List.of("watchs", "watchies"), i.wrong());
+        assertEquals("on ogląda", i.hint());
+        assertEquals("He ___ TV. (watch)→watches", i.key());
+    }
+
+    @Test
+    void reverseAddsBackwardItemsExceptGaps() {
+        SetParser.Result r = SetParser.parse("kot = cat\nI ___ ten. = am", true);
+        assertEquals(3, r.items().size());
+        assertTrue(r.items().get(1).reversed());
+        assertEquals("cat", r.items().get(1).question());
+    }
+
+    @Test
+    void reportsErrorsAndSkipsComments() {
+        SetParser.Result r = SetParser.parse("# komentarz\n// też\n\nbez znaku\nkot - cat\n = pusto", false);
+        assertEquals(1, r.items().size());
+        assertEquals(2, r.errors().size());
+        assertEquals(4, r.errors().get(0).line());
+    }
+}

@@ -1,0 +1,106 @@
+package pl.nauka;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest(properties = {
+    "nauka.admin.password=test-haslo-123",
+    "spring.datasource.url=jdbc:sqlite:target/test-${random.uuid}.db",
+    "server.servlet.session.cookie.secure=false"
+})
+@AutoConfigureMockMvc
+class MaterialGoalTest {
+
+    @Autowired
+    MockMvc mvc;
+
+    @Test
+    void seedContainsExistingMaterial() throws Exception {
+        mvc.perform(get("/api/areas"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[*].id", hasItem("angielski")))
+            .andExpect(jsonPath("$[*].id", hasItem("matematyka")));
+        mvc.perform(get("/api/sets/be")).andExpect(jsonPath("$.items", hasSize(12)));
+        mvc.perform(get("/api/sets/dodoes")).andExpect(jsonPath("$.items", hasSize(12)));
+        mvc.perform(get("/api/sets/hsi")).andExpect(jsonPath("$.items", hasSize(22)));
+        mvc.perform(get("/api/sets/tab")).andExpect(jsonPath("$.items", hasSize(100)));
+        mvc.perform(get("/api/sets/pdz"))
+            .andExpect(jsonPath("$.items", hasSize(9)))
+            .andExpect(jsonPath("$.set.generated").value(true));
+        mvc.perform(get("/api/sets/zw")).andExpect(jsonPath("$.items", hasSize(16)));
+    }
+
+    @Test
+    void onlyAdminCanEditSets() throws Exception {
+        String body = "{\"topicId\":\"slowka\",\"name\":\"Kolory\",\"reverse\":false,\"text\":\"czerwony = red\\nzły wiersz\\nniebieski = blue\"}";
+        mvc.perform(put("/api/sets/kolory").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+            .andExpect(status().is3xxRedirection());
+        mvc.perform(put("/api/sets/kolory").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content(body))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.set.items").value(2))
+            .andExpect(jsonPath("$.errors", hasSize(1)));
+        mvc.perform(put("/api/sets/pdz").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"topicId\":\"podzielnosc\",\"name\":\"x\",\"text\":\"a = b\"}"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void goalProgressAndHome() throws Exception {
+        mvc.perform(get("/api/goals")).andExpect(status().is3xxRedirection());
+
+        String goal = "{\"areaId\":\"angielski\",\"name\":\"Sprawdzian: be\",\"setIds\":[\"be\"],\"need\":2,"
+            + "\"targets\":{\"masteredPct\":50,\"practiceDays\":1}}";
+        mvc.perform(post("/api/goals").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content(goal))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.poolSize").value(12))
+            .andExpect(jsonPath("$.achieved").value(false));
+
+        mvc.perform(post("/api/goals").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"areaId\":\"angielski\",\"name\":\"zły\",\"setIds\":[\"pdz\"]}"))
+            .andExpect(status().isBadRequest());
+
+        mvc.perform(get("/api/home"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$[0].areaId").value("angielski"))
+            .andExpect(jsonPath("$[0].app").value("angielski"));
+
+        String events = "[{\"id\":\"e1\",\"setId\":\"be\",\"itemKey\":\"I ___ happy.→am\",\"correct\":true},"
+            + "{\"id\":\"e2\",\"setId\":\"be\",\"itemKey\":\"I ___ happy.→am\",\"correct\":true},"
+            + "{\"id\":\"e3\",\"setId\":\"be\",\"itemKey\":\"I ___ happy.→am\",\"correct\":true},"
+            + "{\"id\":\"e4\",\"setId\":\"be\",\"itemKey\":\"He ___ tall.→is\",\"correct\":false}]";
+        mvc.perform(post("/api/events").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(events))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.added").value(4));
+        mvc.perform(post("/api/events").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(events))
+            .andExpect(jsonPath("$.added").value(0));
+
+        mvc.perform(get("/api/progress").param("set", "be"))
+            .andExpect(jsonPath("$[?(@.itemKey == 'I ___ happy.→am')].level", hasItem(3)))
+            .andExpect(jsonPath("$[?(@.itemKey == 'He ___ tall.→is')].level", hasItem(0)));
+
+        mvc.perform(get("/api/home"))
+            .andExpect(jsonPath("$[0].goal.metrics[?(@.id == 'opanowane')].value", hasItem(8)))
+            .andExpect(jsonPath("$[0].goal.metrics[?(@.id == 'dni')].met", hasItem(true)));
+
+        mvc.perform(get("/api/goals/1/items")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(12)));
+    }
+}
