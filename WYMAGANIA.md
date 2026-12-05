@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.4** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.5** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -37,7 +37,7 @@ Wersja: **0.4** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzi
 | [R-21](#r-21) | Nauka | Tryb „tylko moje błędy” | MUSI | E1 | zrobione |
 | [R-22](#r-22) | Motywacja | Ekran postępów | MUSI | E1 | zrobione |
 | [R-23](#r-23) | Platforma | Wiele modułów | MUSI | E2 | zatwierdzone |
-| [R-24](#r-24) | Platforma | Hosting na malince | MUSI | E2 | zatwierdzone |
+| [R-24](#r-24) | Platforma | Hosting w kontenerze Docker (laptop, potem malinka) | MUSI | E2 | zatwierdzone |
 | [R-25](#r-25) | Platforma | Wspólny postęp | MUSI | E2 | zatwierdzone |
 | [R-26](#r-26) | Platforma | Panel rodzica | POWINNA | E2 | zatwierdzone |
 | [R-27](#r-27) | Wymowa | Sprawdzanie wymowy (rozpoznawanie mowy) | POWINNA | E2 | zatwierdzone |
@@ -49,6 +49,7 @@ Wersja: **0.4** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzi
 | [R-33](#r-33) | Matematyka | Opanowanie materiału | MUSI | E1 | zrobione |
 | [R-34](#r-34) | Rodzic | Logowanie administratora i ustawienia ucznia | MUSI | E2 | propozycja |
 | [R-35](#r-35) | Rodzic | Tymczasowy tryb rodzica z PIN-em (bez serwera) | POWINNA | E1 | propozycja |
+| [R-36](#r-36) | Platforma | Praca bez serwera i synchronizacja | MUSI | E2 | propozycja |
 
 ## Szczegóły
 
@@ -418,18 +419,19 @@ Historia:
 
 ### R-24
 
-**Hosting na malince**
+**Hosting w kontenerze Docker (laptop, potem malinka)**
 
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
 - Status: zatwierdzone
 
-Aplikacja jest hostowana na Raspberry Pi w sieci domowej i dostępna z komputera, tabletu i telefonu bez instalacji.
+Serwer i aplikacje działają w kontenerze Docker w sieci domowej i są dostępne z komputera, tabletu i telefonu bez instalacji. Etap 1: kontener na laptopie rodzica. Docelowo: ten sam obraz na Raspberry Pi (obraz wieloarchitekturowy amd64 + arm64, uruchamiany przez docker compose).
 
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
 
 ### R-25
 
@@ -440,11 +442,12 @@ Historia:
 - Etap: E2
 - Status: zatwierdzone
 
-Postęp zapisuje się na malince, więc jest wspólny dla wszystkich urządzeń.
+Postęp zapisuje się na serwerze (kontener Docker, R-24), więc jest wspólny dla wszystkich urządzeń. Baza w wolumenie Dockera, żeby przetrwała aktualizację kontenera.
 
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
 
 ### R-26
 
@@ -455,11 +458,12 @@ Historia:
 - Etap: E2
 - Status: zatwierdzone
 
-Prosty panel rodzica na malince do wgrywania nowych wersji modułów i materiałów.
+Prosty panel rodzica na serwerze (R-24) do wgrywania nowych wersji modułów i materiałów.
 
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
 
 ### R-27
 
@@ -470,11 +474,12 @@ Historia:
 - Etap: E2
 - Status: zatwierdzone
 
-Dziecko mówi zdanie do mikrofonu, aplikacja sprawdza, czy zostało rozpoznane poprawnie (rozpoznawanie mowy w przeglądarce). Wymaga HTTPS na malince.
+Dziecko mówi zdanie do mikrofonu, aplikacja sprawdza, czy zostało rozpoznane poprawnie (rozpoznawanie mowy w przeglądarce). Wymaga HTTPS na serwerze (R-24).
 
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
 
 ### R-28
 
@@ -594,26 +599,46 @@ Do czasu uruchomienia malinki: edycja zestawów i ustawienia (powtórki, tryb, z
 Historia:
 - 2026-12-05: utworzone
 
+### R-36
+
+**Praca bez serwera i synchronizacja**
+
+- Obszar: Platforma
+- Priorytet: MUSI
+- Etap: E2
+- Status: propozycja
+
+Gdy serwer jest niedostępny (laptop wyłączony lub uśpiony), aplikacje działają dalej na ostatnio pobranym materiale i ustawieniach, a postęp zapisują lokalnie. Po ponownym połączeniu postęp jest wysyłany na serwer i scalany (bez utraty odpowiedzi z żadnego urządzenia).
+
+Historia:
+- 2026-12-05: utworzone (wynika z hostingu na laptopie, R-24)
+
 ## Analizy
 
 ### A-01
 
 **Co jest potrzebne do spełnienia R-34 (logowanie administratora)**
 
-1. **Dlaczego nie da się tego zrobić na obecnym hostingu.** GitHub Pages serwuje tylko pliki statyczne. Bez serwera hasło i ustawienia musiałyby leżeć w kodzie strony albo w przeglądarce, więc każdy mógłby je podejrzeć lub zmienić. Ustawienia nie dotarłyby też na inne urządzenia ucznia. Prawdziwe logowanie wymaga serwera, czyli malinki (R-24).
-2. **Serwer na malince:**
+1. **Dlaczego nie da się tego zrobić na obecnym hostingu.** GitHub Pages serwuje tylko pliki statyczne. Bez serwera hasło i ustawienia musiałyby leżeć w kodzie strony albo w przeglądarce, więc każdy mógłby je podejrzeć lub zmienić. Ustawienia nie dotarłyby też na inne urządzenia ucznia. Prawdziwe logowanie wymaga serwera (R-24): na początku kontener Docker na laptopie rodzica, docelowo malinka.
+2. **Serwer (kontener Docker):**
    - konta: administrator (rodzic) i uczeń; hasła przechowywane jako skrót (bcrypt/argon2), nigdy jawnie,
    - sesja w ciasteczku `HttpOnly` + `Secure`, wygasanie sesji, ograniczenie liczby prób logowania,
-   - HTTPS w sieci domowej (certyfikat np. przez Caddy z własnym CA albo Tailscale); i tak potrzebne dla mikrofonu (R-27),
+   - HTTPS w sieci domowej: drugi kontener z Caddy jako reverse proxy z własnym CA (`tls internal`); certyfikat główny trzeba raz zainstalować na urządzeniach ucznia; alternatywnie Tailscale; i tak potrzebne dla mikrofonu (R-27),
    - API: logowanie/wylogowanie, ustawienia ucznia (odczyt dla ucznia, zapis tylko dla admina), zestawy materiału (CRUD tylko admin), postęp (R-25),
    - baza: SQLite (jeden plik, łatwa kopia zapasowa).
 3. **Zmiany w aplikacjach:** aplikacje czytają ustawienia i zestawy z serwera zamiast z przeglądarki; edytor zestawów i ustawienia przenoszą się do panelu administratora; uczeń widzi tylko przypisany materiał. W trybie offline aplikacja używa ostatnio pobranej kopii.
 4. **Panel administratora (rozszerzenie R-26):** lista zestawów i modułów, przypisywanie do ucznia, liczba powtórek, rodzaj zadań, długość testu, termin sprawdzianu, podgląd postępów ucznia (łączy się z R-18).
 5. **Technologia serwera — decyzja: Java** (2026-12-05). Framework: **Spring Boot** (2026-12-05): Spring Security (logowanie, sesje, BCrypt), Spring Data JPA, Flyway (migracje bazy). Do pracy na Raspberry Pi: JDK 21 (ARM64), SQLite przez JDBC, uruchamianie jako usługa systemd.
-6. **Zależności i kolejność:** R-24 (hosting) → R-25 (postęp na serwerze) → R-34 + R-26 (logowanie i panel) → R-27 (wymowa, wymaga HTTPS).
+6. **Zależności i kolejność:** R-24 (hosting) → R-25 (postęp na serwerze) + R-36 (praca offline) → R-34 + R-26 (logowanie i panel) → R-27 (wymowa, wymaga HTTPS).
+8. **Hosting na laptopie — konsekwencje (decyzja 2026-12-05):**
+   - aplikacja działa tylko, gdy laptop jest włączony i nieuśpiony → stąd R-36 (praca bez serwera i synchronizacja),
+   - stały adres w sieci domowej: rezerwacja DHCP w routerze albo nazwa mDNS (np. `laptop.local`),
+   - port w zaporze laptopa otwarty tylko dla sieci domowej (nie publikować do internetu),
+   - przeniesienie na malinkę = ten sam `docker compose` + przeniesienie wolumenu z bazą.
 7. **Wariant przejściowy:** R-35 — PIN rodzica na urządzeniu, do zrobienia od razu na obecnej wersji.
 
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: decyzja: serwer w Javie
 - 2026-12-05: decyzja: Spring Boot
+- 2026-12-05: decyzja: hosting najpierw na laptopie w Dockerze; dodano punkt 8 i R-36
