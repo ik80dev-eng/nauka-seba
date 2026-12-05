@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.7** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.8** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -50,6 +50,7 @@ Wersja: **0.7** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzi
 | [R-34](#r-34) | Rodzic | Logowanie administratora i ustawienia ucznia | MUSI | E2 | zatwierdzone |
 | [R-35](#r-35) | Rodzic | Tymczasowy tryb rodzica z PIN-em (bez serwera) | POWINNA | E1 | zatwierdzone |
 | [R-36](#r-36) | Platforma | Praca bez serwera i synchronizacja | MUSI | E2 | zatwierdzone |
+| [R-37](#r-37) | Rodzic | Cel nauki i wskaźniki | MUSI | E2 | propozycja |
 
 ## Szczegóły
 
@@ -618,6 +619,27 @@ Historia:
 - 2026-12-05: utworzone (wynika z hostingu na laptopie, R-24)
 - 2026-12-05: zatwierdzone (v0.7)
 
+### R-37
+
+**Cel nauki i wskaźniki**
+
+- Obszar: Rodzic
+- Priorytet: MUSI
+- Etap: E2
+- Status: propozycja
+
+Rodzic ustawia dla bieżącego zakresu materiału **cel** i sprawdza, jak daleko do niego jest uczeń. Cel ma:
+- zakres: wybrane zestawy / cechy (bieżący materiał, z R-34),
+- ilość: ile pytań z zakresu ma być w puli (np. wszystkie albo 30 losowych),
+- wymagane przećwiczenie: ile razy każde pytanie ma być poprawnie powtórzone,
+- wskaźniki do osiągnięcia, np. odsetek pytań opanowanych (poziom ≥ 3), wynik testu (np. ≥ 90%), liczba dni ćwiczeń przed terminem, maksymalny odsetek błędów w ostatnim tygodniu,
+- termin (opcjonalnie, np. data sprawdzianu).
+
+Uczeń widzi pasek postępu do celu; rodzic w panelu widzi stan każdego wskaźnika (osiągnięty / brakuje X) i trend dzień po dniu. Po osiągnięciu celu aplikacja to pokazuje, a rodzic może ustawić następny. Rozszerza R-34 i R-18; zależy od R-25. Struktura danych: A-02.
+
+Historia:
+- 2026-12-05: utworzone
+
 ## Analizy
 
 ### A-01
@@ -660,3 +682,23 @@ Historia:
 - 2026-12-05: decyzja: hosting najpierw na laptopie w Dockerze; dodano punkt 8 i R-36
 - 2026-12-05: decyzja: HTTPS przez DuckDNS + Let's Encrypt + Traefik (zamiast Caddy z własnym CA)
 - 2026-12-05: laptop: Windows + Docker Desktop (punkt 9)
+
+### A-02
+
+**Struktura danych na serwerze (propozycja)**
+
+Dotyczy: R-23, R-25, R-34, R-36, R-37, R-18. Status: propozycja.
+
+1. **Obszary i tematy** — `obszar` (angielski, matematyka), `temat` (np. „czasownik be”, „cechy podzielności”).
+2. **Materiał** — `zestaw` (należy do tematu, nazwa, wersja) i `pytanie` (treść, odpowiedzi, błędne odpowiedzi, podpowiedź; dla modułów generowanych jak podzielność — reguła zamiast listy pytań). Materiał = „co w ogóle można ćwiczyć”.
+3. **Ustawienia ucznia** — aktywne zestawy, rodzaj zadań, liczba powtórek, długość testu. Ustawienia = „co uczeń ćwiczy teraz” (R-34).
+4. **Cel** — zakres, ilość, wymagane przećwiczenie, wskaźniki z progami, termin; status: aktywny / osiągnięty / zakończony (R-37).
+5. **Postęp** — dla każdej pary uczeń–pytanie: poziom 0–5, dobre, złe, ostatnio ćwiczone (R-19, R-25).
+6. **Sesje i testy** — data, tryb, liczba pytań, wynik; z nich liczone wskaźniki i trend (R-18, R-37).
+7. **Konta** — rodzic (administrator), uczeń; struktura od razu pozwala na więcej niż jednego ucznia.
+8. **Synchronizacja (R-36)** — każda zmiana postępu ma identyfikator i czas; aplikacja offline zbiera zmiany i wysyła je po powrocie serwera, serwer łączy je bez dublowania.
+
+Zasada: materiał oddzielony od ustawień i celu, więc ten sam zestaw można włączyć innemu uczniowi lub w innym celu bez kopiowania.
+
+Historia:
+- 2026-12-05: utworzone
