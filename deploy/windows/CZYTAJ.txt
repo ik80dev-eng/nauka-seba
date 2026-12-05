@@ -6,7 +6,7 @@
 3. Wejdź do folderu deploy\windows i kliknij dwukrotnie INSTALUJ.bat.
    Jeśli Windows pokaże „System Windows ochronił ten komputer”: „Więcej informacji” -> „Uruchom mimo to”.
 
-Na pulpicie pojawią się ikony: Angielski do skutku, Tabliczka mnożenia, English he, she, it.
+Na pulpicie pojawią się ikony: Angielski do skutku, Cechy podzielności, Tabliczka mnożenia, English he, she, it.
 Aplikacje otwierają się w okienku Microsoft Edge i działają bez internetu
 (naturalne głosy lektora Edge, np. Sonia, wymagają internetu).
 

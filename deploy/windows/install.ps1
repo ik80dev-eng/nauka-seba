@@ -26,6 +26,7 @@ if (-not $edge) { Write-Host '  Nie znalazłem Microsoft Edge. Zainstaluj go i u
 # Lista aplikacji: folder w apps/, nazwa skrótu, ikona
 $apps = @(
     @{ Dir = 'angielski'; Name = 'Angielski do skutku';  Icon = 'angielski.ico' },
+    @{ Dir = 'podzielnosc'; Name = 'Cechy podzielności'; Icon = 'podzielnosc.ico' },
     @{ Dir = 'tabliczka'; Name = 'Tabliczka mnożenia';   Icon = 'tabliczka.ico' },
     @{ Dir = 'he-she-it'; Name = 'English he, she, it';  Icon = 'english.ico' }
 )

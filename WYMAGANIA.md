@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.2** (2026-12-05) · implementacja E1: `apps/angielski/index.html` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.3** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -42,6 +42,11 @@ Wersja: **0.2** (2026-12-05) · implementacja E1: `apps/angielski/index.html` ·
 | [R-26](#r-26) | Platforma | Panel rodzica | POWINNA | E2 | zatwierdzone |
 | [R-27](#r-27) | Wymowa | Sprawdzanie wymowy (rozpoznawanie mowy) | POWINNA | E2 | zatwierdzone |
 | [R-28](#r-28) | Wymowa | Punktowa ocena wymowy | MOŻE | E3 | zatwierdzone |
+| [R-29](#r-29) | Matematyka | Moduł: cechy podzielności | MUSI | E1 | zrobione |
+| [R-30](#r-30) | Matematyka | Wyjaśnienie błędu | MUSI | E1 | zrobione |
+| [R-31](#r-31) | Matematyka | Tryb nauki | MUSI | E1 | zrobione |
+| [R-32](#r-32) | Matematyka | Tryb testu | MUSI | E1 | zrobione |
+| [R-33](#r-33) | Matematyka | Opanowanie materiału | MUSI | E1 | zrobione |
 
 ## Szczegóły
 
@@ -483,3 +488,78 @@ Ocena wymowy z punktami za dokładność i płynność (np. Azure Pronunciation 
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
+
+### R-29
+
+**Moduł: cechy podzielności**
+
+- Obszar: Matematyka
+- Priorytet: MUSI
+- Etap: E1
+- Status: zrobione
+
+Moduł do nauki cech podzielności przez 2, 3, 4, 5, 6, 9, 10, 25 i 100; trzy rodzaje zadań: „czy dzieli się?” (tak/nie), „która liczba dzieli się?”, „wstaw brakującą cyfrę”.
+
+Historia:
+- 2026-12-05: utworzone i zatwierdzone (v0.3)
+- 2026-12-05: zrobione w `apps/podzielnosc` — zadania generowane losowo; poprawność sprawdzona automatycznie na 39 000 pytań i wszystkich liczbach 10–2999
+
+### R-30
+
+**Wyjaśnienie błędu**
+
+- Obszar: Matematyka
+- Priorytet: MUSI
+- Etap: E1
+- Status: zrobione
+
+Po błędzie aplikacja wyjaśnia na konkretnej liczbie, dlaczego jest tak, a nie inaczej (np. suma cyfr, dwie ostatnie cyfry), a dziecko musi potwierdzić przeczytanie („Rozumiem, dalej”).
+
+Historia:
+- 2026-12-05: utworzone i zatwierdzone (v0.3)
+- 2026-12-05: zrobione w `apps/podzielnosc`
+
+### R-31
+
+**Tryb nauki**
+
+- Obszar: Matematyka
+- Priorytet: MUSI
+- Etap: E1
+- Status: zrobione
+
+Tryb nauki: przy pierwszym spotkaniu cechy pokazuje regułę z przykładem, ma przycisk „Przypomnij regułę”, natychmiastową informację zwrotną i trwa do skutku (każda wybrana cecha 3 razy z rzędu).
+
+Historia:
+- 2026-12-05: utworzone i zatwierdzone (v0.3)
+- 2026-12-05: zrobione w `apps/podzielnosc` — „do skutku” = 3 dobre odpowiedzi z rzędu dla każdej wybranej cechy
+
+### R-32
+
+**Tryb testu**
+
+- Obszar: Matematyka
+- Priorytet: MUSI
+- Etap: E1
+- Status: zrobione
+
+Tryb testu: 10/20/30 pytań z wybranych cech, bez podpowiedzi i bez informacji w trakcie; na końcu wynik w %, wynik dla każdej cechy i omówienie każdego błędu.
+
+Historia:
+- 2026-12-05: utworzone i zatwierdzone (v0.3)
+- 2026-12-05: zrobione w `apps/podzielnosc`
+
+### R-33
+
+**Opanowanie materiału**
+
+- Obszar: Matematyka
+- Priorytet: MUSI
+- Etap: E1
+- Status: zrobione
+
+Ekran startowy pokazuje, jaka część materiału jest opanowana: procent ogółem, poziom 0–5 każdej cechy i historię ostatnich testów.
+
+Historia:
+- 2026-12-05: utworzone i zatwierdzone (v0.3)
+- 2026-12-05: zrobione w `apps/podzielnosc` — opanowanie ogółem = suma poziomów / (9 cech × 5); cecha opanowana przy poziomie ≥ 3
