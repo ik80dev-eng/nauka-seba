@@ -609,9 +609,10 @@ Historia:
    - baza: SQLite (jeden plik, łatwa kopia zapasowa).
 3. **Zmiany w aplikacjach:** aplikacje czytają ustawienia i zestawy z serwera zamiast z przeglądarki; edytor zestawów i ustawienia przenoszą się do panelu administratora; uczeń widzi tylko przypisany materiał. W trybie offline aplikacja używa ostatnio pobranej kopii.
 4. **Panel administratora (rozszerzenie R-26):** lista zestawów i modułów, przypisywanie do ucznia, liczba powtórek, rodzaj zadań, długość testu, termin sprawdzianu, podgląd postępów ucznia (łączy się z R-18).
-5. **Technologia serwera — do decyzji:** Java (Spring Boot lub lżejszy Javalin) albo Python (FastAPI). Oba działają na Raspberry Pi 4/5.
+5. **Technologia serwera — decyzja: Java** (2026-12-05). Do wyboru framework: Spring Boot (pełny ekosystem: Spring Security, Spring Data, Flyway) albo Javalin (lekki, mniejsze zużycie pamięci na malince). Do pracy na Raspberry Pi: JDK 21 (ARM64), SQLite przez JDBC, uruchamianie jako usługa systemd.
 6. **Zależności i kolejność:** R-24 (hosting) → R-25 (postęp na serwerze) → R-34 + R-26 (logowanie i panel) → R-27 (wymowa, wymaga HTTPS).
 7. **Wariant przejściowy:** R-35 — PIN rodzica na urządzeniu, do zrobienia od razu na obecnej wersji.
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: decyzja: serwer w Javie
