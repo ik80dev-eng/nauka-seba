@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.8** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.9** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -51,6 +51,7 @@ Wersja: **0.8** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzi
 | [R-35](#r-35) | Rodzic | Tymczasowy tryb rodzica z PIN-em (bez serwera) | POWINNA | E1 | zatwierdzone |
 | [R-36](#r-36) | Platforma | Praca bez serwera i synchronizacja | MUSI | E2 | zatwierdzone |
 | [R-37](#r-37) | Rodzic | Cel nauki i wskaźniki | MUSI | E2 | propozycja |
+| [R-38](#r-38) | Uczeń | Ekran startowy tylko z bieżącym celem | MUSI | E2 | propozycja |
 
 ## Szczegóły
 
@@ -640,6 +641,25 @@ Uczeń widzi pasek postępu do celu; rodzic w panelu widzi stan każdego wskaźn
 Historia:
 - 2026-12-05: utworzone
 
+### R-38
+
+**Ekran startowy tylko z bieżącym celem**
+
+- Obszar: Uczeń
+- Priorytet: MUSI
+- Etap: E2
+- Status: propozycja
+
+Po wejściu do aplikacji uczeń od razu widzi **tylko to, co rodzic ustawił jako bieżące**, bez szukania i wybierania:
+- widoczne są wyłącznie aktywne obszary (np. angielski i matematyka; zwykle 1–2), pozostałe obszary, tematy i zestawy są ukryte,
+- każdy aktywny obszar to jedna duża karta: nazwa bieżącego celu, pasek postępu do celu (R-37) i jeden przycisk „Ćwicz”, który od razu uruchamia sesję w ustawionym zakresie i trybie,
+- przy jednym aktywnym obszarze sesję można zacząć jednym kliknięciem,
+- uczeń nie wybiera zestawów, trybu ani liczby powtórek (to ustawia rodzic, R-34); edytor i import materiału są tylko w panelu rodzica.
+Bez ustawionego celu aplikacja pokazuje komunikat „Poproś rodzica o ustawienie materiału”. Zależy od R-34, R-37; przy braku serwera działa na ostatnio pobranych ustawieniach (R-36).
+
+Historia:
+- 2026-12-05: utworzone
+
 ## Analizy
 
 ### A-01
@@ -692,7 +712,7 @@ Dotyczy: R-23, R-25, R-34, R-36, R-37, R-18. Status: propozycja.
 1. **Obszary i tematy** — `obszar` (angielski, matematyka), `temat` (np. „czasownik be”, „cechy podzielności”).
 2. **Materiał** — `zestaw` (należy do tematu, nazwa, wersja) i `pytanie` (treść, odpowiedzi, błędne odpowiedzi, podpowiedź; dla modułów generowanych jak podzielność — reguła zamiast listy pytań). Materiał = „co w ogóle można ćwiczyć”.
 3. **Ustawienia ucznia** — aktywne zestawy, rodzaj zadań, liczba powtórek, długość testu. Ustawienia = „co uczeń ćwiczy teraz” (R-34).
-4. **Cel** — zakres, ilość, wymagane przećwiczenie, wskaźniki z progami, termin; status: aktywny / osiągnięty / zakończony (R-37).
+4. **Cel** — obszar, zakres, ilość, wymagane przećwiczenie, wskaźniki z progami, termin; status: aktywny / osiągnięty / zakończony (R-37). Ekran ucznia pokazuje tylko obszary z aktywnym celem (R-38).
 5. **Postęp** — dla każdej pary uczeń–pytanie: poziom 0–5, dobre, złe, ostatnio ćwiczone (R-19, R-25).
 6. **Sesje i testy** — data, tryb, liczba pytań, wynik; z nich liczone wskaźniki i trend (R-18, R-37).
 7. **Konta** — rodzic (administrator), uczeń; struktura od razu pozwala na więcej niż jednego ucznia.
@@ -702,3 +722,4 @@ Zasada: materiał oddzielony od ustawień i celu, więc ten sam zestaw można w�
 
 Historia:
 - 2026-12-05: utworzone
+- 2026-12-05: punkt 4 — aktywny cel decyduje o tym, co widzi uczeń (R-38)
