@@ -4,6 +4,23 @@ Wynik: aplikacje pod adresem `https://<twoja-subdomena>.duckdns.org` w sieci dom
 z prawdziwym certyfikatem (Let's Encrypt), panel rodzica pod `/admin`.
 Wymagania: R-24, R-34; decyzje w `WYMAGANIA.md`, analiza A-01.
 
+## 0. Szybka próba na samym laptopie (bez DuckDNS)
+
+Potrzebne tylko **Docker Desktop** i **Git** (albo pobrany ZIP z GitHuba: *Code → Download ZIP*).
+Javy ani Mavena nie trzeba instalować — budowanie odbywa się w kontenerze.
+
+```powershell
+git clone https://github.com/ik80dev-eng/nauka-seba.git
+cd nauka-seba
+docker build -f server/Dockerfile -t nauka-server .
+docker run --rm -p 8080:8080 -e ADMIN_PASSWORD=dlugie-haslo-123 -e COOKIE_SECURE=false -v nauka-data:/data nauka-server
+```
+
+Pierwsze budowanie trwa kilka minut (pobieranie zależności). Potem w przeglądarce na laptopie:
+`http://localhost:8080` (start ucznia) i `http://localhost:8080/admin` (login `rodzic`, hasło jak wyżej).
+Zatrzymanie: Ctrl+C. Dane zostają w wolumenie `nauka-data`.
+To tylko próba: bez HTTPS, z innych urządzeń w domu nie zadziała mikrofon, a hasło idzie otwartym tekstem.
+
 ## 1. Jednorazowe przygotowanie
 
 1. **Stały adres laptopa w sieci domowej.** W panelu routera zrób rezerwację DHCP dla laptopa
