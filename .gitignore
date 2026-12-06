@@ -10,3 +10,4 @@ server/target/
 .idea/
 *.iml
 .vscode/
+server/obrazy/

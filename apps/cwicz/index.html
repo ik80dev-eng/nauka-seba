@@ -51,6 +51,19 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
 .map .w,.map .e{writing-mode:vertical-rl}
 .map .w{transform:rotate(180deg)}
 .map b{color:var(--red)}
+.pic{display:block;max-width:min(320px,80vw);max-height:240px;margin:4px auto 12px;border-radius:10px}
+.pic[src*="flagi/"]{border:1px solid var(--line);box-shadow:0 2px 6px #0002}
+.pic.sm,.swatch.sm{display:inline-block;vertical-align:middle;max-width:56px;max-height:40px;width:auto;height:auto;margin:2px 6px}
+.swatch{display:block;width:min(200px,60vw);height:110px;margin:4px auto 12px;border-radius:16px;border:2px solid var(--line)}
+.swatch.sm{width:36px;height:24px;border-radius:6px}
+.clocks{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 12px}
+.clocks .clock.sm{width:min(150px,38vw);margin:0}
+.clocks .arrow{font-size:32px;font-weight:800;color:var(--blu)}
+.eu{display:block;width:100%;max-width:520px;height:auto;margin:4px auto 12px;background:#d8ecf8;border-radius:12px}
+.eu path{fill:#f4f1e6;stroke:#9a9a8a;stroke-width:.6}
+.eu .ring{fill:none;stroke:none}
+.eu path.hit{fill:var(--red);stroke:#7a1010;stroke-width:1}
+.eu .ring.hit{stroke:var(--red);stroke-width:2.5}
 .say{display:flex;gap:10px;margin-top:12px}
 .say button{flex:1;background:var(--bg);box-shadow:0 4px 0 var(--line)}
 .say button.rec{background:var(--red);color:#fff}
@@ -162,11 +175,28 @@ function mapHtml(rows, small) {
   h += `<span class="e"><b>E</b> wschód</span><span class="s"><b>S</b> południe</span></div>`;
   return h;
 }
-/** Tekst pytania jako HTML: znaki ucieczki + rysunki (zegar, mapa). small = miniatura (lista do powtórki). */
+/* ---------- obrazki (R-43): [obraz flagi/pl.svg], [kolor #e53935], [zegary 8:15 9:40], [europa pl] ---------- */
+let EUROPA = "";   // mapa Europy (apps/obrazy/europa.svg), wczytywana raz, gdy któreś pytanie jej używa
+function euroHtml(code, small) {
+  if (small || !EUROPA) return `<span class="map sm" aria-hidden="true">🗺️</span>`;
+  return EUROPA.replaceAll(`data-c="${code}"`, `data-c="${code}" class="hit"`)
+    .replace(`class="ring" data-r="${code}"`, `class="ring hit" data-r="${code}"`);
+}
+const picHtml = (src, small) => `<img class="pic${small ? " sm" : ""}" src="../../obrazy/${src}" alt="obrazek">`;
+const colorHtml = (hex, small) => `<span class="swatch${small ? " sm" : ""}" style="background:${hex}" role="img" aria-label="kolor"></span>`;
+const clocksHtml = (a, b, small) => {
+  const c = t => { const [h, m] = t.split(":"); return clockSvg(+h, +m, true); };
+  return small ? c(a) + "→" + c(b) : `<div class="clocks">${c(a)}<span class="arrow">→</span>${c(b)}</div>`;
+};
+/** Tekst pytania jako HTML: znaki ucieczki + rysunki (zegar, mapa, obrazki). small = miniatura (lista do powtórki). */
 function qHtml(text, small) {
   return esc(text)
+    .replace(/\[zegary (\d{1,2}:\d{2}) (\d{1,2}:\d{2})\]\s*/g, (_, a, b) => clocksHtml(a, b, small))
     .replace(/\[zegar (\d{1,2}):(\d{2})\]\s*/g, (_, h, m) => clockSvg(+h, +m, small))
-    .replace(/\[mapa ([^\]]+)\]\s*/g, (_, rows) => mapHtml(rows, small));
+    .replace(/\[mapa ([^\]]+)\]\s*/g, (_, rows) => mapHtml(rows, small))
+    .replace(/\[obraz ([a-z0-9][a-z0-9._\/-]*)\]\s*/g, (_, src) => src.includes("..") ? "" : picHtml(src, small))
+    .replace(/\[kolor (#[0-9a-fA-F]{3,6})\]\s*/g, (_, hex) => colorHtml(hex, small))
+    .replace(/\[europa ([a-z]{2})\]\s*/g, (_, c) => euroHtml(c, small));
 }
 
 /* ---------- wymowa: czytanie na głos i mikrofon (R-27) ---------- */
@@ -189,7 +219,7 @@ function speak(t, onEnd) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let micDenied = false;
 const canListen = () => english && !!SR && window.isSecureContext && !micDenied;
-const plain = s => s.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+const plain = s => s.replace(/\[[^\]]*\]/g, "").replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
 /** Zdanie do przeczytania: pytanie z wstawioną odpowiedzią; słówka — angielska strona. */
 function sentence(it) {
   if (it.question.includes("___")) return plain(it.question.replace(/___/g, it.answers[0]));
@@ -327,6 +357,8 @@ async function init() {
     });
     $("title").textContent = goal.name + (mode === "test" ? " — test" : " — nauka");
     if (!items.length) { fail("Ten cel nie ma pytań. Poproś rodzica o sprawdzenie materiału."); return; }
+    if (items.some(it => it.question.includes("[europa ")))
+      EUROPA = await fetch("../../obrazy/europa.svg").then(r => r.ok ? r.text() : "").catch(() => "");
     // R-39: test dopiero po przejściu całego materiału w trybie nauki
     if (mode === "test" && learnedCount() < items.length) {
       fail(`Test odblokuje się, gdy przejdziesz cały materiał w trybie nauki. Poznane: ${learnedCount()} z ${items.length}.`,
@@ -444,7 +476,11 @@ function next() {
  *  godziny: 03:15 = 3.15 = 3:15. */
 const canon = s => norm(s).replace(/(\d)[\s\u00a0]+(?=\d{3}\b)/g, "$1").replace(/(\d),(?=\d)/g, "$1.");
 const clockOf = s => { const m = norm(s).match(/^0?(\d{1,2})\s*[:.]\s*(\d{2})$/); return m ? +m[1] + ":" + m[2] : null; };
-const sameAnswer = (a, v) => canon(a) === canon(v) || (a.includes(":") && clockOf(a) !== null && clockOf(a) === clockOf(v));
+const sameAnswer0 = (a, v) => canon(a) === canon(v) || (a.includes(":") && clockOf(a) !== null && clockOf(a) === clockOf(v));
+// bez polskich znaków też zaliczamy („Wlochy”), ale pokazujemy pisownię
+const bare = s => canon(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
+const sameAnswer = (a, v) => sameAnswer0(a, v) || bare(a) === bare(v);
+const spellNote = v => cur.answers.some(a => sameAnswer0(a, v)) ? "" : `<small>Pisze się: <b>${esc(cur.answers.find(a => bare(a) === bare(v)) || cur.answers[0])}</b></small>`;
 const isRight = v => cur.answers.some(a => sameAnswer(a, v));
 
 /**
@@ -478,7 +514,7 @@ function answer(v, btn) {
     if (btn) btn.classList.add(ok ? "good" : "badc");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb " + (ok ? "ok" : "no");
-    $("fb").innerHTML = ok ? "Dobrze!" : `Źle. Poprawnie: <b>${esc(cur.answers[0])}</b>`;
+    $("fb").innerHTML = ok ? "Dobrze!" + spellNote(v) : `Źle. Poprawnie: <b>${esc(cur.answers[0])}</b>`;
     $("fb").classList.remove("hide");
     lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer();
     return;
@@ -492,6 +528,7 @@ function answer(v, btn) {
     $("fb").innerHTML = G.streak.get(cur) >= G.need
       ? "Dobrze! To pytanie zaliczone ✓" + (nowLearned ? "<small>Poznane w trybie nauki.</small>" : "")
       : `Dobrze! (${G.streak.get(cur)} z ${G.need} pod rząd)`;
+    $("fb").innerHTML += spellNote(v);
     lockInputs(); renderStatus(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(G.streak.get(cur) >= G.need);
   } else {
     G.bad++; G.streak.set(cur, 0); G.wait.set(cur, 3);

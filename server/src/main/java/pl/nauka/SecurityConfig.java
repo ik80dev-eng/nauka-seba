@@ -41,6 +41,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/api/sets/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/goals/*/items").permitAll()
                 .requestMatchers("/api/goals", "/api/goals/**").hasRole("ADMIN")
+                .requestMatchers("/api/obrazy", "/api/obrazy/**").hasRole("ADMIN")
                 .anyRequest().permitAll())
             .formLogin(form -> form
                 .defaultSuccessUrl("/admin/index.html", true)

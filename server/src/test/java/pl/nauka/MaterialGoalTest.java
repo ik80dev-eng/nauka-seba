@@ -49,6 +49,13 @@ class MaterialGoalTest {
         mvc.perform(get("/api/sets/cz-zegar")).andExpect(jsonPath("$.items", hasSize(14)));
         mvc.perform(get("/api/sets/cz-kalendarz")).andExpect(jsonPath("$.items", hasSize(33)));
         mvc.perform(get("/api/sets/kr-mapa")).andExpect(jsonPath("$.items", hasSize(22)));
+        // obrazki: Europa (mapa, flagi), angielski z obrazków, zegary
+        mvc.perform(get("/api/sets/eu-mapa-wsch")).andExpect(jsonPath("$.items", hasSize(23)))
+            .andExpect(jsonPath("$.items[0].question").value("[europa pl] Jaki kraj jest zaznaczony na mapie?"));
+        mvc.perform(get("/api/sets/eu-flagi-zach")).andExpect(jsonPath("$.items", hasSize(23)));
+        mvc.perform(get("/api/sets/ob-przedmioty")).andExpect(jsonPath("$.set.topicId").value("obrazki"));
+        mvc.perform(get("/api/sets/ob-pory")).andExpect(jsonPath("$.items", hasSize(18)));
+        mvc.perform(get("/api/sets/cz-zegary")).andExpect(jsonPath("$.items", hasSize(18)));
     }
 
     @Autowired

@@ -56,6 +56,9 @@ Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-40](#r-40) | Matematyka | Zamiana jednostek | POWINNA | E2 | zrobione |
 | [R-41](#r-41) | Matematyka | Data i czas: zegar, upływ czasu, kalendarz | POWINNA | E2 | zrobione |
 | [R-42](#r-42) | Przyroda | Kierunki świata | POWINNA | E2 | zrobione |
+| [R-43](#r-43) | Rodzic | Obrazki i rysunki w pytaniach | POWINNA | E2 | zrobione |
+| [R-44](#r-44) | Przyroda | Europa: kraj na mapie i flagi | POWINNA | E2 | zrobione |
+| [R-45](#r-45) | Angielski | Słówka z obrazków: przedmioty, czynności, kolory, pory roku | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -749,6 +752,61 @@ Temat „Kierunki świata”, zestawy:
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „rozwiń dla Sebastiana tak, żeby mógł opanować dobrze kierunki świata, co gdzie jest”
+
+### R-43
+
+**Obrazki i rysunki w pytaniach**
+
+- Obszar: Rodzic (materiał), Uczeń (ćwiczenie)
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Pytanie może zawierać znacznik, który ćwiczenie zamienia na obrazek lub rysunek:
+- `[obraz nazwa.png]` — obrazek wgrany przez rodzica albo dołączony do aplikacji (`flagi/pl.svg`, `ang/1f4d6.svg`, katalog `apps/obrazy/`);
+- `[europa pl]` — mapa Europy z zaznaczonym krajem (małe kraje dodatkowo w kółku);
+- `[zegar 3:15]` — tarcza zegara, `[zegary 8:15 9:40]` — dwa zegary ze strzałką;
+- `[kolor #e53935]` — kolorowy prostokąt;
+- `[mapa …]` — plan 3×3 z kierunkami świata (R-42).
+
+Rodzic wgrywa obrazki w zakładce Materiał → Obrazki (PNG, JPG, GIF, WEBP, do 3 MB; serwer sprawdza zawartość pliku, nie przyjmuje SVG) i kopiuje znacznik do pytania. Obrazki leżą w `IMAGES_DIR` (w Dockerze `/data/obrazy`, razem z bazą — przetrwają aktualizację). Uczeń widzi obrazki bez logowania (`/obrazy/…`). Znaczniki nie są czytane na głos. Odpowiedź wpisana bez polskich znaków („Wlochy”) jest zaliczana, ćwiczenie pokazuje pisownię.
+
+Do zadań z czasem dodano zestaw „Zegary: ile minęło, która będzie” (dwa zegary, zegar + ile minut później).
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „niektóre pytania będą wymagały obrazka”, „do zadań z czasem będzie można dodać obrazy zegara”
+
+### R-44
+
+**Europa: kraj na mapie i flagi**
+
+- Obszar: Przyroda
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Temat „Europa: kraje na mapie i flagi”, 46 krajów w dwóch grupach (Zachodnia i Północna; Środkowa, Wschodnia i Bałkany):
+- Mapa — zaznaczony kontur kraju, pytanie „Jaki kraj jest zaznaczony na mapie?”, błędne odpowiedzi to sąsiedzi, podpowiedź — stolica.
+- Flagi — „Czyja to flaga?”, błędne odpowiedzi to podobne flagi (Polska/Monako, Rumunia/Mołdawia, Irlandia/Włochy, krzyże skandynawskie …), podpowiedź — opis flagi.
+
+Mapa: Natural Earth 1:50m (domena publiczna) przez world-atlas, rzut azymutalny równopolowy; Krym zaznaczony jako Ukraina. Flagi: flag-icons (MIT). Licencje: `apps/obrazy/LICENCJE.md`.
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „na mapie Europy będzie zaznaczony kontur danego kraju i Seba musi odpowiedzieć, jaki to kraj, dodatkowo test z flagami Europy”
+
+### R-45
+
+**Słówka z obrazków: przedmioty, czynności, kolory, pory roku**
+
+- Obszar: Angielski
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Temat „Słówka z obrazków”, zestawy: Things (What is it? It's a book.), Activities (What are you doing? I'm swimming.), Colours (prostokąt koloru i owoce/zwierzęta), Seasons (obrazki i opisy). Uczeń odpowiada słowem; „a book” i „book” są dobre, „grey/gray”, „autumn/fall”. Zdanie z odpowiedzią można odsłuchać i powiedzieć (R-27). Obrazki: Twemoji (CC-BY 4.0).
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „test z angielskiego, ale na podstawie obrazków: przedmioty, aktywności, kolory, pory roku”
 
 ## Analizy
 

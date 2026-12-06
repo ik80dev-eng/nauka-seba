@@ -18,6 +18,7 @@ COPY --from=build /build/target/nauka-server.jar app.jar
 COPY index.html /srv/static/index.html
 COPY apps /srv/static/apps
 ENV DB_PATH=/data/nauka.db
+ENV IMAGES_DIR=/data/obrazy
 USER nauka
 VOLUME /data
 EXPOSE 8080
