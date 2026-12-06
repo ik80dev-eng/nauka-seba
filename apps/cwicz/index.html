@@ -42,6 +42,12 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
 .say{display:flex;gap:10px;margin-top:12px}
 .say button{flex:1;background:var(--bg);box-shadow:0 4px 0 var(--line)}
 .say button.rec{background:var(--red);color:#fff}
+.saycount{margin-top:10px;font-size:17px;color:var(--soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.saycount b{color:var(--ink)}
+.saycount i{width:14px;height:14px;border-radius:50%;border:2px solid var(--blu)}
+.saycount i.on{background:var(--blu)}
+.go:disabled{opacity:.7;cursor:default}
+.go.skip{background:var(--line);color:var(--ink);box-shadow:0 4px 0 color-mix(in srgb,var(--line) 70%,#000);font-size:18px}
 .big{font-size:56px;font-weight:900;margin:4px 0}
 .hide{display:none!important}
 </style>
@@ -121,17 +127,20 @@ const vScore = v => (/natural/i.test(v.name) ? 100 : 0) + (/online/i.test(v.name
 function loadVoices() { try { voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a)); } catch (e) { voices = []; } }
 try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {}
 const canSpeak = () => english && !!window.speechSynthesis;
-function speak(t) {
-  if (!canSpeak() || !t) return;
+function speak(t, onEnd) {
+  if (!canSpeak() || !t) { if (onEnd) onEnd(); return; }
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t);
     if (voices[0]) { u.voice = voices[0]; u.lang = voices[0].lang; } else u.lang = "en-GB";
-    u.rate = 0.9; speechSynthesis.speak(u);
-  } catch (e) {}
+    u.rate = 0.9;
+    if (onEnd) { let done = false; u.onend = u.onerror = () => { if (!done) { done = true; onEnd(); } }; }
+    speechSynthesis.speak(u);
+  } catch (e) { if (onEnd) onEnd(); }
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const canListen = () => english && !!SR && window.isSecureContext;
+let micDenied = false;
+const canListen = () => english && !!SR && window.isSecureContext && !micDenied;
 const plain = s => s.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
 /** Zdanie do przeczytania: pytanie z wstawioną odpowiedzią; słówka — angielska strona. */
 function sentence(it) {
@@ -140,51 +149,120 @@ function sentence(it) {
 }
 const words = s => norm(s).replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
 let rec = null;
-function listen(target, btn, out) {
-  if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
+const stopListening = () => { if (rec) { try { rec.abort(); } catch (e) {} rec = null; } };
+/** Rozpoznane, jeśli któraś wersja z rozpoznawania zawiera całe zdanie (dodatkowe słowa wokół nie przeszkadzają). */
+const matches = (heard, target) => (" " + words(heard) + " ").includes(" " + words(target) + " ");
+/**
+ * Słucha jednej próby. onDone(wynik): "ok" | "bad" (usłyszano coś innego) | "silent" (nic) | "denied" (brak zgody na mikrofon) | "error".
+ * Przerwanie (abort) nie wywołuje onDone.
+ */
+function listen(target, btn, out, onDone) {
+  stopListening();
   try { speechSynthesis.cancel(); } catch (e) {}
   const r = new SR(); rec = r;
   r.lang = "en-GB"; r.interimResults = false; r.maxAlternatives = 5;
   btn.classList.add("rec"); btn.textContent = "🎤 Słucham…";
   out.className = "fb info"; out.textContent = "Powiedz po angielsku: " + target;
-  let got = false;
+  let res = null;
   r.onresult = e => {
-    got = true;
     const alts = Array.from(e.results[0]).map(a => a.transcript);
-    const ok = alts.some(a => words(a) === words(target));
+    const ok = alts.some(a => matches(a, target));
+    res = ok ? "ok" : "bad";
     out.className = "fb " + (ok ? "ok" : "no");
     out.innerHTML = ok ? "Świetna wymowa! ✓" : `Usłyszałem: „${esc(alts[0] || "")}”<small>Posłuchaj (🔊) i spróbuj jeszcze raz.</small>`;
   };
   r.onerror = e => {
-    got = true;
+    if (e.error === "aborted") { res = "aborted"; out.classList.add("hide"); return; }
     out.className = "fb no";
-    out.textContent = e.error === "not-allowed" || e.error === "service-not-allowed"
-      ? "Przeglądarka nie pozwala użyć mikrofonu. Zezwól na mikrofon dla tej strony."
-      : e.error === "no-speech" ? "Nic nie usłyszałem. Spróbuj jeszcze raz, trochę głośniej." : "Nie udało się rozpoznać mowy (" + e.error + ").";
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      micDenied = true; res = "denied";
+      out.textContent = "Przeglądarka nie pozwala użyć mikrofonu. Zezwól na mikrofon dla tej strony.";
+    } else if (e.error === "no-speech") {
+      res = "silent"; out.textContent = "Nic nie usłyszałem. Spróbuj jeszcze raz, trochę głośniej.";
+    } else { res = "error"; out.textContent = "Nie udało się rozpoznać mowy (" + e.error + ")."; }
   };
   r.onend = () => {
     btn.classList.remove("rec"); btn.textContent = "🎤 Powiedz";
-    if (!got) { out.className = "fb no"; out.textContent = "Nic nie usłyszałem. Spróbuj jeszcze raz."; }
+    if (!res) { res = "silent"; out.className = "fb no"; out.textContent = "Nic nie usłyszałem. Spróbuj jeszcze raz."; }
     if (rec === r) rec = null;
+    if (res !== "aborted" && onDone) onDone(res);
   };
   try { r.start(); } catch (e) { r.onend(); }
 }
-/** Przyciski 🔊 / 🎤 dla zdania; out = miejsce na wynik mikrofonu. */
-function sayButtons(box, it, out) {
+/** Wymóg wymowy z celu (sayTries = najwięcej prób; 0 = bez wymogu). Tylko tryb nauki, tylko angielski. */
+const sayTries = () => G && G.mode !== "test" && english ? Math.max(0, goal.sayTries || 0) : 0;
+let sayToken = 0;
+/**
+ * Pokazuje przyciski 🔊 / 🎤 dla zdania; out = miejsce na wynik mikrofonu, next = przycisk „Dalej”.
+ * opts.required — wymóg wymowy w tym miejscu (gdy cel go ma): „Dalej” zablokowane, dopóki zdanie nie zostanie
+ *   rozpoznane albo nie skończą się próby (wtedy uczeń idzie dalej — rozpoznawanie bywa zawodne).
+ * opts.recall — uczeń mówi najpierw sam, lektor czyta wzór dopiero po próbie (przywołanie z pamięci zamiast echa);
+ *   bez recall: najpierw lektor, potem mikrofon włącza się sam.
+ * Po nieudanej próbie lektor czyta wzór i mikrofon włącza się znowu.
+ */
+function sayButtons(box, it, out, next, nextLabel, opts = {}) {
+  const token = ++sayToken;
   box.innerHTML = "";
   out.classList.add("hide");
-  if (!canSpeak() && !canListen()) { box.classList.add("hide"); return; }
-  const t = sentence(it);
+  const t = sentence(it), max = opts.required ? sayTries() : 0;
+  const unlock = () => { next.disabled = false; next.textContent = nextLabel; next.classList.remove("skip"); };
+  unlock();
+  let mic = null;
   if (canSpeak()) {
     const b = document.createElement("button"); b.type = "button"; b.textContent = "🔊 Posłuchaj";
     b.onclick = () => speak(t); box.append(b);
   }
   if (canListen()) {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = "🎤 Powiedz";
-    b.onclick = () => listen(t, b, out); box.append(b);
+    mic = document.createElement("button"); mic.type = "button"; mic.textContent = "🎤 Powiedz";
+    box.append(mic);
   }
-  box.classList.remove("hide");
+  box.classList.toggle("hide", !box.children.length);
+  if (!max) {
+    if (mic) mic.onclick = () => listen(t, mic, out);
+    speak(t);
+    return;
+  }
+  G.sayAsked++;
+  const counter = document.createElement("div");
+  counter.className = "saycount"; counter.dataset.say = "1";
+  box.after(counter);
+  if (!mic) {
+    // wymóg ustawiony, ale tu nie da się słuchać (brak HTTPS / przeglądarka bez rozpoznawania mowy / brak zgody)
+    G.sayNoMic++;
+    counter.textContent = "Mikrofon niedostępny na tym urządzeniu — wymowa pominięta.";
+    speak(t);
+    return;
+  }
+  let tries = 0, done = false;
+  const show = () => {
+    counter.innerHTML = done ? "" : (opts.recall && !tries ? "Powiedz całe zdanie sam, zanim usłyszysz lektora" : "Powiedz zdanie na głos") + ` — próba <b>${Math.min(tries + 1, max)} z ${max}</b> ` +
+      Array.from({ length: max }, (_, i) => `<i class="${i < tries ? "on" : ""}"></i>`).join("");
+  };
+  const finish = (txt, cls) => {
+    done = true; unlock(); show();
+    if (txt) { counter.textContent = txt; counter.className = "saycount " + (cls || ""); }
+    next.focus();
+  };
+  const onDone = res => {
+    if (token !== sayToken || done) return;
+    if (res === "ok") { G.sayOk++; finish("Wymowa rozpoznana ✓ Możesz iść dalej."); if (opts.recall) speak(t); return; }
+    if (res === "denied") { G.sayNoMic++; finish("Bez mikrofonu nie sprawdzę wymowy — możesz iść dalej."); return; }
+    tries++;
+    if (tries >= max) { G.sayGaveUp++; finish(`Nie udało się rozpoznać w ${max} próbach — możesz iść dalej.`); return; }
+    show(); mic.focus();
+    // posłuchaj wzoru i spróbuj jeszcze raz
+    speak(t, () => { if (token === sayToken && !rec && !done) listen(t, mic, out, onDone); });
+  };
+  mic.onclick = () => { if (!done) listen(t, mic, out, onDone); else listen(t, mic, out); };
+  next.disabled = true; next.textContent = "Najpierw powiedz zdanie 🎤"; next.classList.add("skip");
+  show();
+  mic.focus();
+  if (opts.recall) listen(t, mic, out, onDone);
+  // po odsłuchu mikrofon włącza się sam — dziecko od razu powtarza
+  else speak(t, () => { if (token === sayToken && !rec && !done) listen(t, mic, out, onDone); });
 }
+/** Usuwa licznik z poprzedniego pytania. */
+const clearSay = box => { const c = box.nextElementSibling; if (c && c.dataset.say) c.remove(); };
 
 /* ---------- start ---------- */
 async function init() {
@@ -225,7 +303,7 @@ function start() {
     const round = fresh.length ? fresh.slice(0, ROUND) : items.slice().sort((a, b) => w(b) - w(a)).slice(0, Math.min(ROUND, items.length));
     G = { mode, round, need, streak: new Map(round.map(it => [it, 0])), wait: new Map(round.map(it => [it, 0])),
           intro: round.filter(it => !learned.has(k(it))), introAt: 0, introTotal: 0,
-          asked: 0, good: 0, bad: 0, newlyLearned: 0, mistakes: [], startedAt: new Date().toISOString(), last: null };
+          asked: 0, good: 0, bad: 0, newlyLearned: 0, sayAsked: 0, sayOk: 0, sayGaveUp: 0, sayNoMic: 0, mistakes: [], startedAt: new Date().toISOString(), last: null };
     G.introTotal = G.intro.length;
   }
   ["scrLoad", "scrEnd"].forEach(s => $(s).classList.add("hide"));
@@ -242,12 +320,12 @@ function showIntro() {
   const q = esc(it.question), a = `<span class="gap ok">${esc(it.answers[0])}</span>`;
   $("introQ").innerHTML = q.includes("___") ? q.replace(/___/g, a) : q + " → " + a;
   $("introHint").textContent = it.hint || "";
-  sayButtons($("introSay"), it, $("introFb"));
-  speak(sentence(it));
+  clearSay($("introSay"));
   $("introNext").focus();
+  sayButtons($("introSay"), it, $("introFb"), $("introNext"), "Rozumiem, dalej →", { required: true });
 }
 $("introNext").onclick = () => {
-  if (rec) { try { rec.abort(); } catch (e) {} }
+  stopListening(); sayToken++; clearSay($("introSay"));
   G.introAt++;
   if (G.introAt < G.intro.length) { showIntro(); return; }
   $("intro").classList.add("hide");
@@ -316,10 +394,12 @@ function next() {
 
 const isRight = v => cur.answers.some(a => norm(a) === norm(v));
 
-/** Po odpowiedzi: zdanie czytane na głos i przyciski 🔊 / 🎤. */
-function afterAnswer() {
-  speak(sentence(cur));
-  sayButtons($("quizSay"), cur, $("sayFb"));
+/**
+ * Po odpowiedzi: przyciski 🔊 / 🎤. required = wymóg wymowy w tym miejscu (po poprawieniu błędu
+ * i gdy pytanie zostaje zaliczone) — wtedy uczeń mówi najpierw sam, lektor czyta wzór po próbie.
+ */
+function afterAnswer(required) {
+  sayButtons($("quizSay"), cur, $("sayFb"), $("nextBtn"), "Dalej →", { required, recall: required });
 }
 
 function answer(v, btn) {
@@ -330,7 +410,7 @@ function answer(v, btn) {
     if (btn) btn.classList.add("good");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb ok"; $("fb").textContent = "Tak, teraz dobrze. Wróci jeszcze za chwilę.";
-    lockInputs(); afterAnswer(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
+    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(true);
     return;
   }
   // pierwsza próba: liczy się do postępu
@@ -347,7 +427,7 @@ function answer(v, btn) {
     $("fb").className = "fb " + (ok ? "ok" : "no");
     $("fb").innerHTML = ok ? "Dobrze!" : `Źle. Poprawnie: <b>${esc(cur.answers[0])}</b>`;
     $("fb").classList.remove("hide");
-    lockInputs(); afterAnswer(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
+    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer();
     return;
   }
   G.asked++;
@@ -359,7 +439,7 @@ function answer(v, btn) {
     $("fb").innerHTML = G.streak.get(cur) >= G.need
       ? "Dobrze! To pytanie zaliczone ✓" + (nowLearned ? "<small>Poznane w trybie nauki.</small>" : "")
       : `Dobrze! (${G.streak.get(cur)} z ${G.need} pod rząd)`;
-    lockInputs(); afterAnswer(); renderStatus(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
+    lockInputs(); renderStatus(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(G.streak.get(cur) >= G.need);
   } else {
     G.bad++; G.streak.set(cur, 0); G.wait.set(cur, 3);
     if (!G.mistakes.includes(cur)) G.mistakes.push(cur);
@@ -380,7 +460,7 @@ function lockInputs() {
 
 $("choices").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) answer(b.dataset.v, b); };
 $("typeForm").onsubmit = e => { e.preventDefault(); const v = $("typeIn").value; if (v.trim()) answer(v); };
-$("nextBtn").onclick = () => { if (rec) { try { rec.abort(); } catch (e) {} } next(); };
+$("nextBtn").onclick = () => { stopListening(); sayToken++; clearSay($("quizSay")); next(); };
 $("againBtn").onclick = () => start();
 $("homeBtn").onclick = () => { location.href = "../../"; };
 
@@ -401,7 +481,8 @@ function finish() {
     $("endTitle").textContent = all ? "Cały materiał poznany! 🎉" : g.bad === 0 ? "Runda bez pomyłki!" : "Runda zaliczona!";
     $("endScore").textContent = n + " / " + items.length;
     $("endInfo").textContent = `Poznane w trybie nauki: ${n} z ${items.length}` + (g.newlyLearned ? ` (w tej rundzie +${g.newlyLearned})` : "") +
-      `. Odpowiedzi: ${g.asked}, dobrych: ${g.good}, pomyłek: ${g.bad}.` + (all ? " Teraz możesz zrobić test." : "");
+      `. Odpowiedzi: ${g.asked}, dobrych: ${g.good}, pomyłek: ${g.bad}.` +
+      (g.sayAsked ? ` Wymowa: rozpoznane ${g.sayOk} z ${g.sayAsked} zdań` + (g.sayGaveUp ? `, po ${goal.sayTries} próbach dalej: ${g.sayGaveUp}` : "") + "." : "") + (all ? " Teraz możesz zrobić test." : "");
     if (all) { $("testBtn").href = goalLink(true); $("testBtn").classList.remove("hide"); $("againBtn").textContent = "Powtórka"; }
     else $("againBtn").textContent = "Następna runda";
   }

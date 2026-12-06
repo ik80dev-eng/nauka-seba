@@ -487,6 +487,7 @@ Historia:
 - 2026-12-05: zatwierdzone (v0.2)
 - 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
 - 2026-12-06: w toku — `apps/cwicz/`: zdanie czytane na głos (etap „Poznaj” i po odpowiedzi, przycisk 🔊) oraz przycisk 🎤 „Powiedz” (rozpoznawanie mowy w przeglądarce, porównanie z poprawnym zdaniem; nie wpływa na postęp). Mikrofon działa tylko przez HTTPS albo na `localhost`, w przeglądarkach z rozpoznawaniem mowy (Chrome, Edge); do sprawdzenia na tablecie po uruchomieniu HTTPS
+- 2026-12-06: na prośbę rodzica: **wymóg wymowy** — ustawienie celu „Wymagaj wymowy” z najwyższą liczbą prób (`sayTries`, 1–10, domyślnie 5; 0 = bez wymogu, jak dotąd tylko dobrowolny przycisk 🎤). Panel rodzica: przy tworzeniu celu i przy istniejącym celu. W trybie nauki wymóg działa tam, gdzie najwięcej daje: (1) etap „Poznaj” — najpierw lektor, potem uczeń powtarza; (2) po poprawieniu błędu i (3) gdy pytanie zostaje zaliczone (ostatnia z `need` dobrych odpowiedzi) — uczeń mówi najpierw sam, lektor czyta wzór dopiero po próbie (przywołanie z pamięci zamiast echa). Po pozostałych dobrych odpowiedziach 🎤 jest dobrowolne. Do rozpoznania „Dalej” jest zablokowane; licznik „próba X z N”; po nieudanej próbie lektor czyta wzór i mikrofon włącza się znowu. Próbą jest każde zakończone słuchanie (źle rozpoznane albo cisza). Po N nieudanych próbach „Dalej” się odblokowuje („Nie udało się rozpoznać w N próbach — możesz iść dalej”), bo rozpoznawanie bywa zawodne. Zdanie jest rozpoznane, gdy któraś wersja z rozpoznawania zawiera całe zdanie. Bez mikrofonu (brak HTTPS, przeglądarka bez rozpoznawania mowy, odmowa dostępu) wymóg jest pomijany z komunikatem. W teście wymogu nie ma. Koniec rundy: „Wymowa: rozpoznane X z Y zdań”
 
 ### R-28
 
@@ -761,3 +762,4 @@ Historia:
 - 2026-12-05: punkt 4 — aktywny cel decyduje o tym, co widzi uczeń (R-38)
 - 2026-12-05: zrealizowane w bazie (`server/src/main/resources/schema.sql`); materiał z aplikacji przeniesiony do bazy (`seed/materials.json`): angielski be, s, es, zwierzęta, Do/Does, Zrób pytanie, don't/doesn't, he/she/it; tabliczka 1–10; cechy podzielności
 - 2026-12-06: tabela `learned` — pytania poznane w trybie nauki (R-39)
+- 2026-12-06: kolumna `goal.say_tries` — wymóg wymowy, najwyższa liczba prób (R-27); w istniejącej bazie dodawana przy starcie serwera

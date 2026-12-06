@@ -77,6 +77,19 @@ class MaterialGoalTest {
                 .content("{\"areaId\":\"angielski\",\"name\":\"zły\",\"setIds\":[\"pdz\"]}"))
             .andExpect(status().isBadRequest());
 
+        // wymóg wymowy (R-27): domyślnie 0 = bez wymogu, rodzic zmienia maks. liczbę prób w istniejącym celu, zakres 0–10
+        mvc.perform(get("/api/home")).andExpect(jsonPath("$[0].goal.goal.sayTries").value(0));
+        mvc.perform(put("/api/goals/1/say").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"sayTries\":5}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.goal.sayTries").value(5));
+        mvc.perform(put("/api/goals/1/say").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"sayTries\":11}"))
+            .andExpect(status().isBadRequest());
+        mvc.perform(put("/api/goals/1/say").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"sayTries\":1}"))
+            .andExpect(status().is3xxRedirection());
+        mvc.perform(get("/api/home")).andExpect(jsonPath("$[0].goal.goal.sayTries").value(5));
+
         mvc.perform(get("/api/home"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$", hasSize(1)))
