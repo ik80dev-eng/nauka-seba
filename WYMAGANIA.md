@@ -65,6 +65,7 @@ Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-49](#r-49) | Uczeń | Imię ucznia | POWINNA | E2 | zrobione |
 | [R-50](#r-50) | Rodzic | Statystyki ucznia dla całego materiału | MUSI | E2 | zrobione |
 | [R-51](#r-51) | Platforma | Kilku uczniów | MUSI | E2 | zrobione |
+| [R-52](#r-52) | Logika | Zadania logiczne jak w testach Mensa | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -919,6 +920,38 @@ Każdy uczeń ma osobne cele (jeden bieżący cel na obszar — dla każdego ucz
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „zmieniłem imię na innego ucznia i nie ma podziału na różnych uczniów w aplikacji, należy to dorobić”
+
+### R-52
+
+**Zadania logiczne jak w testach Mensa**
+
+- Obszar: Logika (nowy obszar materiału)
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Obszar „Logika” z czterema tematami (aplikacja „Ćwicz”) i 7 zestawami, razem 139 zadań:
+- **Figury:** matryce 3×3 (23 zadania: liczba figur, kształt, wypełnienie, obroty strzałek) i ciągi figur „co dalej?” (12). Każda błędna odpowiedź różni się od dobrej jedną cechą.
+- **Liczby i litery:** ciągi liczbowe (24: arytmetyczne, mnożenie, kwadraty, sześciany, Fibonacci, liczby pierwsze, ciągi przeplatane) oraz ciągi liter i szyfry (14).
+- **Słowa:** analogie „A ma się do B tak jak C do …” (22) i „Co nie pasuje?” (20).
+- **Zagadki logiczne** (24): kolejność, wnioskowanie, „kto kłamie”, zadania z haczykiem (ślimak, skarpetki, maszyny).
+
+Każde zadanie ma podpowiedź z rozumowaniem, którą uczeń widzi po błędzie.
+
+Znaczniki rysowane w przeglądarce (bez plików obrazków):
+- `[matryca a b c / d e f / g h ?]` — matryca 3×3;
+- `[ciag a b c ?]` — ciąg figur;
+- `[figura kod]` — figura jako odpowiedź, wyświetlana w siatce 2×2.
+
+Kod figury to kształt, liczba i wypełnienie:
+- kształt: `o` koło, `s` kwadrat, `t` trójkąt, `d` romb, `x` gwiazdka;
+- liczba: od 1 do 4;
+- wypełnienie: `f` pełne, `e` puste, `h` szare.
+
+Na przykład `t3e` to trzy puste trójkąty, a `aNf` to pełna strzałka w górę (kierunki strzałek: `aN`, `aE`, `aS`, `aW`).
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „Dorzuć do apki materiał pozwalający ćwiczyć testy na inteligencję, logiczne itp., tematyka Mensa”
 
 ## Analizy
 

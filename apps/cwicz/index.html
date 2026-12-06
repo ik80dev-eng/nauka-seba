@@ -30,6 +30,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .choices.pics .choice{text-align:center;padding:10px}
 .optpic{display:inline-block;width:84px;height:84px;vertical-align:middle}
 .gap .optpic,b .optpic{width:44px;height:44px}
+.matrix{display:grid;gap:6px;width:min(300px,80vw);margin:4px auto 14px;padding:8px;border:2px solid var(--line);border-radius:14px}
+.matrix .cell,.figseq .cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.matrix .cell.ask,.figseq .cell.ask{border:2px dashed var(--blu)}
+.figseq{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 14px}
+.figseq .cell{width:min(64px,17vw)}
+.fig{width:100%;height:100%;color:var(--ink)}
+.optfig{display:inline-block;width:72px;height:72px;vertical-align:middle}
+.gap .optfig,b .optfig{width:40px;height:40px}
 .listen{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:4px 0 14px}
 .listen button{font-size:20px;padding:14px 20px;background:var(--blu);color:#fff;box-shadow:0 4px 0 #0b4c99}
 .listen button.slow{background:var(--bg);color:var(--ink);box-shadow:0 4px 0 var(--line)}
@@ -222,17 +230,61 @@ function playListen(it, rate, btn) {
   if (btn) btn.classList.add("playing");
   speak(t, () => btn && btn.classList.remove("playing"), rate);
 }
-/** Odpowiedź-obrazek: [ang 1f34e] (apps/obrazy/ang/…) albo [flaga pl]. */
-const PIC_OPT = /^\[(ang|flaga) ([a-z0-9-]+)\]$/;
+/* ---------- logika (R-52): figury, matryce 3×3, ciągi figur ----------
+ * Figura: kształt + liczba + wypełnienie, np. t3e = 3 puste trójkąty; strzałka: aN / aE / aS / aW (+ wypełnienie).
+ * Kształty: o koło, s kwadrat, t trójkąt, d romb, x gwiazdka; wypełnienie: f pełne, e puste, h szare. */
+function figSvg(code, cls) {
+  const m = String(code).match(/^(?:([ostdx])([1-4])|a([NESW]))([feh])?$/);
+  if (!m) return `<svg class="fig ${cls || ""}" viewBox="0 0 60 60"><text x="30" y="40" text-anchor="middle" font-size="30" font-weight="800" fill="var(--blu)">?</text></svg>`;
+  const fill = m[4] || "e";
+  const paint = fill === "f" ? `fill="currentColor"` : fill === "h" ? `fill="currentColor" fill-opacity=".3"` : `fill="none"`;
+  const st = `stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" ${paint}`;
+  if (m[3]) {
+    const rot = { N: 0, E: 90, S: 180, W: 270 }[m[3]];
+    return `<svg class="fig ${cls || ""}" viewBox="0 0 60 60"><path transform="rotate(${rot} 30 30)" ${fill === "e" ? st : st} d="M30 8 L46 28 L36 28 L36 52 L24 52 L24 28 L14 28 Z"/></svg>`;
+  }
+  const n = +m[2], r = n === 1 ? 17 : n === 2 ? 11 : 9.5;
+  const pos = { 1: [[30, 30]], 2: [[17, 30], [43, 30]], 3: [[30, 16], [17, 42], [43, 42]], 4: [[18, 18], [42, 18], [18, 42], [42, 42]] }[n];
+  const one = ([x, y]) => {
+    switch (m[1]) {
+      case "o": return `<circle cx="${x}" cy="${y}" r="${r}" ${st}/>`;
+      case "s": return `<rect x="${x - r * .85}" y="${y - r * .85}" width="${r * 1.7}" height="${r * 1.7}" ${st}/>`;
+      case "t": return `<path d="M${x} ${y - r} L${x + r} ${y + r * .8} L${x - r} ${y + r * .8} Z" ${st}/>`;
+      case "d": return `<path d="M${x} ${y - r} L${x + r} ${y} L${x} ${y + r} L${x - r} ${y} Z" ${st}/>`;
+      default: {
+        let d = "";
+        for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; d += (i ? "L" : "M") + (x + rr * Math.cos(a)).toFixed(1) + " " + (y + rr * Math.sin(a)).toFixed(1); }
+        return `<path d="${d}Z" ${st}/>`;
+      }
+    }
+  };
+  return `<svg class="fig ${cls || ""}" viewBox="0 0 60 60">${pos.map(one).join("")}</svg>`;
+}
+function matrixHtml(spec, small) {
+  if (small) return `<span aria-hidden="true">🧩</span> `;
+  const rows = spec.split("/").map(r => r.trim().split(/\s+/));
+  return `<div class="matrix" style="grid-template-columns:repeat(${rows[0].length},1fr)" role="img" aria-label="matryca figur">` +
+    rows.flat().map(c => `<span class="cell${c === "?" ? " ask" : ""}">${figSvg(c)}</span>`).join("") + `</div>`;
+}
+function seqHtml(spec, small) {
+  if (small) return `<span aria-hidden="true">🧩</span> `;
+  return `<div class="figseq" role="img" aria-label="ciąg figur">` + spec.trim().split(/\s+/).map(c => `<span class="cell${c === "?" ? " ask" : ""}">${figSvg(c)}</span>`).join("") + `</div>`;
+}
+/** Odpowiedź-obrazek: [ang 1f34e] (apps/obrazy/ang/…), [flaga pl] albo figura [figura t3e]. */
+const PIC_OPT = /^\[(ang|flaga|figura) ([A-Za-z0-9-]+)\]$/;
 const isPicOpt = o => PIC_OPT.test(o.trim());
 function optHtml(o) {
   const m = o.trim().match(PIC_OPT);
-  return m ? `<img class="optpic" src="../../obrazy/${m[1] === "ang" ? "ang" : "flagi"}/${m[2]}.svg" alt="obrazek">` : esc(o);
+  if (!m) return esc(o);
+  if (m[1] === "figura") return `<span class="optfig">${figSvg(m[2])}</span>`;
+  return `<img class="optpic" src="../../obrazy/${m[1] === "ang" ? "ang" : "flagi"}/${m[2]}.svg" alt="obrazek">`;
 }
 /** Tekst pytania jako HTML: znaki ucieczki + rysunki (zegar, mapa, obrazki). small = miniatura (lista do powtórki). */
 function qHtml(text, small) {
   return esc(text)
     .replace(/\[słuchaj ([^\]]+)\]\s*/g, (_, t) => listenHtml(t.trim(), small))
+    .replace(/\[matryca ([^\]]+)\]\s*/g, (_, m) => matrixHtml(m, small))
+    .replace(/\[ciag ([^\]]+)\]\s*/g, (_, m) => seqHtml(m, small))
     .replace(/\[zegary (\d{1,2}:\d{2}) (\d{1,2}:\d{2})\]\s*/g, (_, a, b) => clocksHtml(a, b, small))
     .replace(/\[zegar (\d{1,2}):(\d{2})\]\s*/g, (_, h, m) => clockSvg(+h, +m, small))
     .replace(/\[mapa ([^\]]+)\]\s*/g, (_, rows) => mapHtml(rows, small))

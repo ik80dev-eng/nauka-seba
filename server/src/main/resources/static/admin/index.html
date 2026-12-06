@@ -474,6 +474,9 @@ function prettyQ(q) {
     .replace(/\[zegar (\S+)\]\s*/g, "🕒 $1 ")
     .replace(/\[kolor (#[0-9a-fA-F]{3,6})\]\s*/g, (_, h) => `<span class="sw" style="background:${h}"></span> `)
     .replace(/\[mapa [^\]]*\]\s*/g, "🗺️ ")
+    .replace(/\[matryca [^\]]*\]\s*/g, "🧩 ")
+    .replace(/\[ciag [^\]]*\]\s*/g, "🧩 ")
+    .replace(/\[figura ([A-Za-z0-9]+)\]/g, "🔷 $1")
     .replace(/\[słuchaj ([^\]]*)\]\s*/g, (_, t) => `🎧 <i>${t.length > 70 ? t.slice(0, 70) + "…" : t}</i> `);
 }
 function tip(e, html) {

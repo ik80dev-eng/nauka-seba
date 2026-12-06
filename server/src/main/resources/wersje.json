@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "1.10.0",
+      "date": "2026-12-06",
+      "title": "Logika — zadania jak w testach Mensa",
+      "changes": [
+        "Nowy obszar „Logika”: 139 zadań w 7 zestawach",
+        "Matryce 3×3 i ciągi figur: co pasuje w miejsce znaku zapytania?",
+        "Ciągi liczbowe, ciągi liter i proste szyfry",
+        "Analogie i „Co nie pasuje?”",
+        "Zagadki logiczne z podpowiedzią, jak dojść do odpowiedzi"
+      ]
+    },
+    {
       "version": "1.9.0",
       "date": "2026-12-06",
       "title": "Kilku uczniów",
@@ -124,6 +136,7 @@
         "Test z wynikiem, odblokowany po przejściu całego materiału",
         "Angielski: lektor czyta zdanie, a uczeń mówi je do mikrofonu",
         "Rozumienie ze słuchu: słowa, zdania, dialogi i dłuższe teksty",
+        "Logika jak w testach Mensa: matryce, ciągi, analogie, zagadki",
         "Rysunki w pytaniach: mapa Europy, flagi, zegary, mapki z kierunkami, obrazki",
         "Działa też bez internetu — wyniki wyślą się później"
       ]

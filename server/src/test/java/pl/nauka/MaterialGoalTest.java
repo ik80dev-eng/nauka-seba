@@ -61,6 +61,13 @@ class MaterialGoalTest {
             .andExpect(jsonPath("$.items[0].answers[0]").value("[ang 1f34c]"));
         mvc.perform(get("/api/sets/sl-teksty")).andExpect(jsonPath("$.set.topicId").value("sluchanie"))
             .andExpect(jsonPath("$.items", hasSize(23)));
+        // logika (Mensa)
+        mvc.perform(get("/api/sets/lg-matryce")).andExpect(jsonPath("$.set.topicId").value("mensa-figury"))
+            .andExpect(jsonPath("$.items", hasSize(23)))
+            .andExpect(jsonPath("$.items[0].answers[0]").value("[figura s3e]"));
+        mvc.perform(get("/api/sets/lg-ciagi-liczb")).andExpect(jsonPath("$.items", hasSize(24)));
+        mvc.perform(get("/api/sets/lg-analogie")).andExpect(jsonPath("$.items", hasSize(22)));
+        mvc.perform(get("/api/sets/lg-zagadki")).andExpect(jsonPath("$.set.topicId").value("mensa-zagadki"));
     }
 
     @Autowired
