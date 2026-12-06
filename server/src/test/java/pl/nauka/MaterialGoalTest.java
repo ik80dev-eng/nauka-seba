@@ -43,6 +43,30 @@ class MaterialGoalTest {
             .andExpect(jsonPath("$.items", hasSize(9)))
             .andExpect(jsonPath("$.set.generated").value(true));
         mvc.perform(get("/api/sets/zw")).andExpect(jsonPath("$.items", hasSize(16)));
+        // zamiana jednostek, data i czas, kierunki świata
+        mvc.perform(get("/api/areas")).andExpect(jsonPath("$[*].id", hasItem("przyroda")));
+        mvc.perform(get("/api/sets/jd-dlugosc")).andExpect(jsonPath("$.items", hasSize(18)));
+        mvc.perform(get("/api/sets/cz-zegar")).andExpect(jsonPath("$.items", hasSize(14)));
+        mvc.perform(get("/api/sets/cz-kalendarz")).andExpect(jsonPath("$.items", hasSize(33)));
+        mvc.perform(get("/api/sets/kr-mapa")).andExpect(jsonPath("$.items", hasSize(22)));
+    }
+
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Autowired
+    pl.nauka.material.SeedLoader seed;
+
+    /** Istniejąca baza (np. na malince) dostaje nowe tematy z kolejnej wersji, a zmiany rodzica zostają. */
+    @Test
+    void seedAddsMissingTopicsToExistingDatabase() throws Exception {
+        jdbc.update("DELETE FROM item WHERE set_id LIKE 'kr-%'");
+        jdbc.update("DELETE FROM item_set WHERE id LIKE 'kr-%'");
+        jdbc.update("DELETE FROM topic WHERE id = 'kierunki'");
+        jdbc.update("UPDATE item_set SET name = 'zmienione przez rodzica' WHERE id = 'be'");
+        seed.run(null);
+        mvc.perform(get("/api/sets/kr-podstawy")).andExpect(status().isOk()).andExpect(jsonPath("$.set.topicId").value("kierunki"));
+        mvc.perform(get("/api/sets/be")).andExpect(jsonPath("$.set.name").value("zmienione przez rodzica"));
     }
 
     @Test

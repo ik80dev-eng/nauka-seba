@@ -39,6 +39,18 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
 .muted{color:var(--soft);font-size:16px}
 .tag{display:inline-block;background:var(--blu);color:#fff;font-size:14px;font-weight:800;border-radius:8px;padding:2px 10px;margin-bottom:6px}
 .hint{font-size:18px;color:var(--soft);margin:-8px 0 16px}
+.clock{display:block;width:min(220px,60vw);height:auto;margin:4px auto 12px}
+.clock.sm,.map.sm{width:70px;display:inline-block;vertical-align:middle;margin:2px 6px}
+.map{display:grid;grid-template-columns:auto repeat(3,1fr) auto;grid-template-rows:auto repeat(3,1fr) auto;align-items:center;justify-items:center;
+  gap:4px;width:min(320px,86vw);margin:4px auto 14px;font-size:14px;font-weight:700;color:var(--soft)}
+.map .cell{width:100%;aspect-ratio:1;border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:clamp(26px,8vw,36px);line-height:1;background:color-mix(in srgb,var(--grn) 8%,transparent)}
+.map .cell small{font-size:12px;font-weight:700;color:var(--ink);margin-top:3px}
+.map .n{grid-row:1;grid-column:2/5}.map .s{grid-row:5;grid-column:2/5}
+.map .w{grid-row:2/5;grid-column:1}.map .e{grid-row:2/5;grid-column:5}
+.map .w,.map .e{writing-mode:vertical-rl}
+.map .w{transform:rotate(180deg)}
+.map b{color:var(--red)}
 .say{display:flex;gap:10px;margin-top:12px}
 .say button{flex:1;background:var(--bg);box-shadow:0 4px 0 var(--line)}
 .say button.rec{background:var(--red);color:#fff}
@@ -120,6 +132,42 @@ const k = it => it.setId + "\u0000" + it.key;
 const goalLink = test => "./?goal=" + encodeURIComponent(goalId) + (test ? "&tryb=test" : "");
 
 function fail(msg, actHtml) { $("loadMsg").textContent = msg; $("loadAct").innerHTML = actHtml || ""; }
+
+/* ---------- rysunki w pytaniach: [zegar 3:15], [mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] ---------- */
+function clockSvg(h, m, small) {
+  const ang = d => (d - 90) * Math.PI / 180, P = (d, r) => [100 + r * Math.cos(ang(d)), 100 + r * Math.sin(ang(d))].map(v => v.toFixed(1));
+  let t = "";
+  for (let i = 0; i < 60; i++) {
+    const big = i % 5 === 0, [x1, y1] = P(i * 6, big ? 80 : 85), [x2, y2] = P(i * 6, 91);
+    t += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="${big ? 3 : 1}"/>`;
+  }
+  for (let n = 1; n <= 12; n++) { const [x, y] = P(n * 30, 67); t += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="currentColor">${n}</text>`; }
+  const [hx, hy] = P((h % 12) * 30 + m / 2, 44), [mx, my] = P(m * 6, 76);
+  return `<svg class="clock${small ? " sm" : ""}" viewBox="0 0 200 200" role="img" aria-label="zegar">
+    <circle cx="100" cy="100" r="95" fill="var(--card)" stroke="currentColor" stroke-width="5"/>${t}
+    <line x1="100" y1="100" x2="${hx}" y2="${hy}" stroke="var(--red)" stroke-width="9" stroke-linecap="round"/>
+    <line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="var(--blu)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="6" fill="currentColor"/></svg>`;
+}
+const PLACES = { "🏠": "dom", "🏫": "szkoła", "🌳": "park", "⛪": "kościół", "🏪": "sklep", "⚽": "boisko", "🦆": "staw", "📮": "poczta", "🏥": "szpital" };
+function mapHtml(rows, small) {
+  if (small) return `<span class="map sm" aria-hidden="true">🗺️</span>`;
+  const cells = rows.split("/").slice(0, 3).map(r => r.trim().split(/\s+/).slice(0, 3));
+  let h = `<div class="map" role="img" aria-label="mapa"><span class="n"><b>N</b> północ</span>`;
+  h += `<span class="w"><b>W</b> zachód</span>`;
+  cells.forEach((r, y) => r.forEach((c, x) => {
+    const at = `style="grid-row:${y + 2};grid-column:${x + 2}"`;
+    h += c === "·" ? `<span class="cell" ${at}></span>` : `<span class="cell" ${at}>${c}<small>${PLACES[c] || ""}</small></span>`;
+  }));
+  h += `<span class="e"><b>E</b> wschód</span><span class="s"><b>S</b> południe</span></div>`;
+  return h;
+}
+/** Tekst pytania jako HTML: znaki ucieczki + rysunki (zegar, mapa). small = miniatura (lista do powtórki). */
+function qHtml(text, small) {
+  return esc(text)
+    .replace(/\[zegar (\d{1,2}):(\d{2})\]\s*/g, (_, h, m) => clockSvg(+h, +m, small))
+    .replace(/\[mapa ([^\]]+)\]\s*/g, (_, rows) => mapHtml(rows, small));
+}
 
 /* ---------- wymowa: czytanie na głos i mikrofon (R-27) ---------- */
 let voices = [];
@@ -317,7 +365,7 @@ function showIntro() {
   $("quiz").classList.add("hide"); $("intro").classList.remove("hide");
   renderStatus();
   $("introCount").textContent = `nowe pytanie ${G.introAt + 1} z ${G.introTotal}`;
-  const q = esc(it.question), a = `<span class="gap ok">${esc(it.answers[0])}</span>`;
+  const q = qHtml(it.question), a = `<span class="gap ok">${esc(it.answers[0])}</span>`;
   $("introQ").innerHTML = q.includes("___") ? q.replace(/___/g, a) : q + " → " + a;
   $("introHint").textContent = it.hint || "";
   clearSay($("introSay"));
@@ -364,7 +412,7 @@ function renderStatus() {
 }
 
 function showQ(it, filled) {
-  const q = esc(it.question);
+  const q = qHtml(it.question);
   $("q").innerHTML = q.includes("___")
     ? q.replace(/___/g, filled ? `<span class="gap ok">${esc(filled)}</span>` : `<span class="gap">?</span>`)
     : q + (filled ? ` <span class="gap ok">${esc(filled)}</span>` : "");
@@ -392,7 +440,12 @@ function next() {
   }
 }
 
-const isRight = v => cur.answers.some(a => norm(a) === norm(v));
+/** Porównanie odpowiedzi: wielkość liter i końcowa kropka bez znaczenia; liczby: 2 500 = 2500, 1,5 = 1.5;
+ *  godziny: 03:15 = 3.15 = 3:15. */
+const canon = s => norm(s).replace(/(\d)[\s\u00a0]+(?=\d{3}\b)/g, "$1").replace(/(\d),(?=\d)/g, "$1.");
+const clockOf = s => { const m = norm(s).match(/^0?(\d{1,2})\s*[:.]\s*(\d{2})$/); return m ? +m[1] + ":" + m[2] : null; };
+const sameAnswer = (a, v) => canon(a) === canon(v) || (a.includes(":") && clockOf(a) !== null && clockOf(a) === clockOf(v));
+const isRight = v => cur.answers.some(a => sameAnswer(a, v));
 
 /**
  * Po odpowiedzi: przyciski 🔊 / 🎤. required = wymóg wymowy w tym miejscu (po poprawieniu błędu
@@ -487,7 +540,7 @@ function finish() {
     else $("againBtn").textContent = "Następna runda";
   }
   $("endMistakes").innerHTML = g.mistakes.length
-    ? "Do powtórki:<br>" + g.mistakes.map(m => `${esc(m.question)} → <b>${esc(m.answers[0])}</b>`).join("<br>") : "";
+    ? "Do powtórki:<br>" + g.mistakes.map(m => `${qHtml(m.question, true)} → <b>${esc(m.answers[0])}</b>`).join("<br>") : "";
   ($("testBtn").classList.contains("hide") ? $("againBtn") : $("testBtn")).focus();
 }
 

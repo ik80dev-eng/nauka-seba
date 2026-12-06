@@ -53,6 +53,9 @@ Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-37](#r-37) | Rodzic | Cel nauki i wskaźniki | MUSI | E2 | zatwierdzone |
 | [R-38](#r-38) | Uczeń | Ekran startowy tylko z bieżącym celem | MUSI | E2 | zatwierdzone |
 | [R-39](#r-39) | Uczeń | Najpierw cały materiał w trybie nauki, potem test | MUSI | E2 | zrobione |
+| [R-40](#r-40) | Matematyka | Zamiana jednostek | POWINNA | E2 | zrobione |
+| [R-41](#r-41) | Matematyka | Data i czas: zegar, upływ czasu, kalendarz | POWINNA | E2 | zrobione |
+| [R-42](#r-42) | Przyroda | Kierunki świata | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -697,6 +700,56 @@ Historia:
 - 2026-12-06: utworzone na prośbę rodzica: „najpierw tryb nauki całości, potem ocena, czy cały materiał jest pokryty, dopiero potem test”
 - 2026-12-06: zrobione w `apps/cwicz/` i `apps/podzielnosc/`; serwer: zdarzenie odpowiedzi z polem `learned`, `GET /api/progress` zwraca `learned`, cel zwraca `learned` i `testUnlocked`
 
+### R-40
+
+**Zamiana jednostek**
+
+- Obszar: Matematyka
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Temat „Zamiana jednostek” (ćwiczenie w `apps/cwicz/`), zestawy: długość (mm, cm, dm, m, km), masa (g, dag, kg, t), czas (s, min, h, doba), mieszane i pieniądze (np. 2 m 35 cm, 3 zł 50 gr). Pytanie „1 m to ___ cm”, podpowiedź z zależnością między jednostkami, błędne odpowiedzi typowe dla pomyłki o zero (×10, :10). Odpowiedź liczbowa może być wpisana ze spacją lub kropką (2 500 = 2500, 1.5 = 1,5).
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica
+
+### R-41
+
+**Data i czas: zegar, upływ czasu, kalendarz**
+
+- Obszar: Matematyka
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Temat „Data i czas”, zestawy:
+- Zegar — tarcza zegara rysowana w pytaniu (`[zegar 3:15]` w tekście pytania), „Która godzina?”; dobra odpowiedź w zapisie 12- i 24-godzinnym, błędne: pomylona mała wskazówka, odwrócone minuty, zamienione wskazówki.
+- Godziny — „wpół do”, „kwadrans po”, „za pięć”, zegar 24-godzinny, północ i południe.
+- Upływ czasu — ile minut od–do, o której się skończy / zaczęło, przez północ; typowy błąd „odejmowania jak liczb” (9:40 − 8:15 = 125) jako błędna odpowiedź.
+- Kalendarz — jutro, pojutrze, wczoraj, przedwczoraj, za tydzień; daty na przełomie miesięcy, liczba dni w miesiącu, ile dni od–do.
+Godzina może być wpisana jako 3:15, 03:15 albo 3.15.
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica
+
+### R-42
+
+**Kierunki świata**
+
+- Obszar: Przyroda (nowy obszar — cel z kierunków może być bieżący równolegle z celem z matematyki, R-38)
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Temat „Kierunki świata”, zestawy:
+- Podstawy — północ na mapie u góry, Słońce (wschód, zachód, południe), kompas, kierunki przeciwne, skróty N/S/E/W i pośrednie (NE, NW, SE, SW), co mam po prawej / lewej / za plecami, skręty w prawo i w lewo.
+- Na mapie: X jest na ___ od Y — mapka 3×3 z obiektami (dom, szkoła, park, …) i różą kierunków (`[mapa …]` w tekście pytania), 8 kierunków; można wpisać nazwę albo skrót.
+- Na mapie: co jest na ___ od Y?
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „rozwiń dla Sebastiana tak, żeby mógł opanować dobrze kierunki świata, co gdzie jest”
+
 ## Analizy
 
 ### A-01
@@ -762,4 +815,5 @@ Historia:
 - 2026-12-05: punkt 4 — aktywny cel decyduje o tym, co widzi uczeń (R-38)
 - 2026-12-05: zrealizowane w bazie (`server/src/main/resources/schema.sql`); materiał z aplikacji przeniesiony do bazy (`seed/materials.json`): angielski be, s, es, zwierzęta, Do/Does, Zrób pytanie, don't/doesn't, he/she/it; tabliczka 1–10; cechy podzielności
 - 2026-12-06: tabela `learned` — pytania poznane w trybie nauki (R-39)
+- 2026-12-06: materiał startowy dokładany przy każdym starcie serwera — brakujące obszary, tematy i zestawy trafiają też do istniejącej bazy, zmiany rodzica zostają (R-40, R-41, R-42)
 - 2026-12-06: kolumna `goal.say_tries` — wymóg wymowy, najwyższa liczba prób (R-27); w istniejącej bazie dodawana przy starcie serwera

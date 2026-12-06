@@ -1,187 +1,286 @@
 {
- "areas": [
-  {
-   "id": "angielski",
-   "name": "Angielski"
-  },
-  {
-   "id": "matematyka",
-   "name": "Matematyka"
-  }
- ],
- "topics": [
-  {
-   "id": "czasowniki",
-   "area": "angielski",
-   "name": "Czasowniki i gramatyka",
-   "app": "angielski"
-  },
-  {
-   "id": "slowka",
-   "area": "angielski",
-   "name": "Słówka",
-   "app": "angielski"
-  },
-  {
-   "id": "podzielnosc",
-   "area": "matematyka",
-   "name": "Cechy podzielności",
-   "app": "podzielnosc"
-  },
-  {
-   "id": "tabliczka",
-   "area": "matematyka",
-   "name": "Tabliczka mnożenia",
-   "app": "tabliczka"
-  }
- ],
- "sets": [
-  {
-   "id": "be",
-   "topic": "czasowniki",
-   "name": "to be: am / is / are",
-   "reverse": false,
-   "text": "I ___ happy. = am | is, are ; ja jestem szczęśliwy\nYou ___ my friend. = are | am, is ; ty jesteś moim przyjacielem\nHe ___ tall. = is | am, are ; on jest wysoki\nShe ___ at school. = is | am, are ; ona jest w szkole\nIt ___ a cat. = is | am, are ; to jest kot\nWe ___ hungry. = are | am, is ; my jesteśmy głodni\nThey ___ at home. = are | am, is ; oni są w domu\nMy dad ___ tired. = is | am, are ; mój tata jest zmęczony\nTom and Anna ___ in the garden. = are | am, is ; Tom i Anna są w ogrodzie\nMy friends ___ nice. = are | am, is ; moi przyjaciele są mili\nI ___ ten years old. = am | is, are ; mam dziesięć lat\nMy cat ___ grey. = is | am, are ; mój kot jest szary"
-  },
-  {
-   "id": "s",
-   "topic": "czasowniki",
-   "name": "play czy plays? (he, she, it)",
-   "reverse": false,
-   "text": "He ___ football. (play) = plays | play ; on gra w piłkę\nI ___ pizza. (like) = like | likes ; lubię pizzę\nShe ___ books. (read) = reads | read ; ona czyta książki\nWe ___ apples. (eat) = eat | eats ; jemy jabłka\nMy dad ___ coffee. (drink) = drinks | drink ; mój tata pije kawę\nThey ___ on Sundays. (swim) = swim | swims ; oni pływają w niedziele\nAnna ___ songs. (sing) = sings | sing ; Anna śpiewa piosenki\nYou ___ a bike. (ride) = ride | rides ; jeździsz na rowerze\nMy cat ___ a lot. (sleep) = sleeps | sleep ; mój kot dużo śpi\nTom and Anna ___ bread. (buy) = buy | buys ; Tom i Anna kupują chleb"
-  },
-  {
-   "id": "es",
-   "topic": "czasowniki",
-   "name": "Końcówki: -s, -es, -ies",
-   "reverse": false,
-   "text": "He ___ TV. (watch) = watches | watchs, watchies ; on ogląda telewizję\nShe ___ to school. (go) = goes | gos, goies ; ona chodzi do szkoły\nMy mum ___ the car. (wash) = washes | washs, washies ; mama myje samochód\nHe ___ his homework. (do) = does | dos, doies ; on odrabia lekcje\nMy dad ___ bikes. (fix) = fixes | fixs, fixies ; tata naprawia rowery\nThe cat ___ the ball. (catch) = catches | catchs, catchies ; kot łapie piłkę\nShe ___ English. (teach) = teaches | teachs, teachies ; ona uczy angielskiego\nHe ___ a kite. (fly) = flies | flys, flyes ; on puszcza latawiec\nAnna ___ English. (study) = studies | studys, studyes ; Anna uczy się angielskiego\nThe baby ___ at night. (cry) = cries | crys, cryes ; dziecko płacze w nocy\nHe ___ a bag. (carry) = carries | carrys, carryes ; on nosi torbę\nShe ___ football. (play) = plays | plaies, playes ; ona gra w piłkę\nHe ___ bread. (buy) = buys | buies, buyes ; on kupuje chleb\nShe ___ a cat. (have) = has | haves, have ; ona ma kota"
-  },
-  {
-   "id": "zw",
-   "topic": "slowka",
-   "name": "Przykład: słówka — zwierzęta",
-   "reverse": true,
-   "text": "kot = cat\npies = dog\nkoń = horse\nptak = bird\nryba = fish\nmysz = mouse\nkrólik = rabbit\nkrowa = cow"
-  },
-  {
-   "id": "dodoes",
-   "topic": "czasowniki",
-   "name": "Do czy Does?",
-   "reverse": false,
-   "text": "___ you like pizza? = Do | Does ; czy lubisz pizzę?\n___ he play football? = Does | Do ; czy on gra w piłkę?\n___ she read books? = Does | Do ; czy ona czyta książki?\n___ they swim on Sundays? = Do | Does ; czy oni pływają w niedziele?\n___ your cat sleep a lot? = Does | Do ; czy twój kot dużo śpi?\n___ we have English today? = Do | Does ; czy mamy dziś angielski?\n___ Anna sing songs? = Does | Do ; czy Anna śpiewa piosenki?\n___ I know you? = Do | Does ; czy ja cię znam?\n___ your dad drink coffee? = Does | Do ; czy twój tata pije kawę?\n___ Tom and Anna ride bikes? = Do | Does ; czy Tom i Anna jeżdżą na rowerach?\n___ it rain in April? = Does | Do ; czy w kwietniu pada deszcz?\n___ your friends play games? = Do | Does ; czy twoi przyjaciele grają w gry?"
-  },
-  {
-   "id": "pytania",
-   "topic": "czasowniki",
-   "name": "Zrób pytanie (Do / Does)",
-   "reverse": false,
-   "text": "He plays football. → ? = Does he play football? | Does he plays football?, Do he play football? ; pytanie o on: Does + play bez -s\nYou like pizza. → ? = Do you like pizza? | Does you like pizza?, Do you likes pizza?\nShe reads books. → ? = Does she read books? | Does she reads books?, Do she read books? ; po Does bez -s\nThey swim on Sundays. → ? = Do they swim on Sundays? | Does they swim on Sundays?\nMy cat sleeps a lot. → ? = Does my cat sleep a lot? | Does my cat sleeps a lot?, Do my cat sleep a lot?\nWe have a dog. → ? = Do we have a dog? | Does we have a dog?, Do we has a dog?\nShe has a sister. → ? = Does she have a sister? | Does she has a sister?, Do she have a sister? ; has → have po Does\nHe watches TV. → ? = Does he watch TV? | Does he watches TV?, Do he watch TV?\nAnna goes to school. → ? = Does Anna go to school? | Does Anna goes to school?, Do Anna go to school?\nThey study English. → ? = Do they study English? | Does they study English?, Do they studies English?"
-  },
-  {
-   "id": "dont",
-   "topic": "czasowniki",
-   "name": "don't czy doesn't?",
-   "reverse": false,
-   "text": "I ___ like milk. = don't | doesn't ; nie lubię mleka\nHe ___ play tennis. = doesn't | don't ; on nie gra w tenisa\nShe ___ eat meat. = doesn't | don't ; ona nie je mięsa\nWe ___ go to school on Sunday. = don't | doesn't ; nie chodzimy do szkoły w niedzielę\nThey ___ watch TV. = don't | doesn't ; oni nie oglądają telewizji\nMy cat ___ like water. = doesn't | don't ; mój kot nie lubi wody\nYou ___ have a bike. = don't | doesn't ; nie masz roweru\nMy dad ___ drink coffee. = doesn't | don't ; tata nie pije kawy\nTom and Anna ___ swim. = don't | doesn't ; Tom i Anna nie pływają\nIt ___ rain in summer. = doesn't | don't ; latem nie pada\nHe ___ ___ football. (play) = doesn't play | don't play, doesn't plays ; po doesn't bez -s\nShe ___ ___ TV. (watch) = doesn't watch | doesn't watches, don't watch ; po doesn't bez -es"
-  },
-  {
-   "id": "hsi",
-   "topic": "czasowniki",
-   "name": "he, she, it: końcówka czasownika",
-   "reverse": false,
-   "app": "he-she-it",
-   "text": "He ___ football. (play) = plays | play ; grać w piłkę\nHe ___ pizza. (like) = likes | like ; lubić pizzę\nHe ___ books. (read) = reads | read ; czytać książki\nHe ___ apples. (eat) = eats | eat ; jeść jabłka\nHe ___ milk. (drink) = drinks | drink ; pić mleko\nHe ___ on Sundays. (swim) = swims | swim ; pływać w niedziele\nHe ___ a bike. (ride) = rides | ride ; jeździć na rowerze\nHe ___ a lot. (sleep) = sleeps | sleep ; dużo spać\nHe ___ songs. (sing) = sings | sing ; śpiewać piosenki\nHe ___ bread. (buy) = buys | buy ; kupować chleb\nHe ___ TV. (watch) = watches | watch ; oglądać telewizję\nHe ___ to school. (go) = goes | go ; chodzić do szkoły\nHe ___ homework. (do) = does | do ; odrabiać lekcje\nHe ___ the car. (wash) = washes | wash ; myć samochód\nHe ___ bikes. (fix) = fixes | fix ; naprawiać rowery\nHe ___ the ball. (catch) = catches | catch ; łapać piłkę\nHe ___ English. (teach) = teaches | teach ; uczyć angielskiego\nHe ___ a kite. (fly) = flies | fly ; puszczać latawca\nHe ___ English. (study) = studies | study ; uczyć się angielskiego\nHe ___ at night. (cry) = cries | cry ; płakać w nocy\nHe ___ a bag. (carry) = carries | carry ; nosić torbę\nHe ___ the room. (tidy) = tidies | tidy ; sprzątać pokój"
-  },
-  {
-   "id": "tab",
-   "topic": "tabliczka",
-   "name": "Tabliczka mnożenia 1–10",
-   "reverse": false,
-   "app": "tabliczka",
-   "text": "1 × 1 = 1\n1 × 2 = 2\n1 × 3 = 3\n1 × 4 = 4\n1 × 5 = 5\n1 × 6 = 6\n1 × 7 = 7\n1 × 8 = 8\n1 × 9 = 9\n1 × 10 = 10\n2 × 1 = 2\n2 × 2 = 4\n2 × 3 = 6\n2 × 4 = 8\n2 × 5 = 10\n2 × 6 = 12\n2 × 7 = 14\n2 × 8 = 16\n2 × 9 = 18\n2 × 10 = 20\n3 × 1 = 3\n3 × 2 = 6\n3 × 3 = 9\n3 × 4 = 12\n3 × 5 = 15\n3 × 6 = 18\n3 × 7 = 21\n3 × 8 = 24\n3 × 9 = 27\n3 × 10 = 30\n4 × 1 = 4\n4 × 2 = 8\n4 × 3 = 12\n4 × 4 = 16\n4 × 5 = 20\n4 × 6 = 24\n4 × 7 = 28\n4 × 8 = 32\n4 × 9 = 36\n4 × 10 = 40\n5 × 1 = 5\n5 × 2 = 10\n5 × 3 = 15\n5 × 4 = 20\n5 × 5 = 25\n5 × 6 = 30\n5 × 7 = 35\n5 × 8 = 40\n5 × 9 = 45\n5 × 10 = 50\n6 × 1 = 6\n6 × 2 = 12\n6 × 3 = 18\n6 × 4 = 24\n6 × 5 = 30\n6 × 6 = 36\n6 × 7 = 42\n6 × 8 = 48\n6 × 9 = 54\n6 × 10 = 60\n7 × 1 = 7\n7 × 2 = 14\n7 × 3 = 21\n7 × 4 = 28\n7 × 5 = 35\n7 × 6 = 42\n7 × 7 = 49\n7 × 8 = 56\n7 × 9 = 63\n7 × 10 = 70\n8 × 1 = 8\n8 × 2 = 16\n8 × 3 = 24\n8 × 4 = 32\n8 × 5 = 40\n8 × 6 = 48\n8 × 7 = 56\n8 × 8 = 64\n8 × 9 = 72\n8 × 10 = 80\n9 × 1 = 9\n9 × 2 = 18\n9 × 3 = 27\n9 × 4 = 36\n9 × 5 = 45\n9 × 6 = 54\n9 × 7 = 63\n9 × 8 = 72\n9 × 9 = 81\n9 × 10 = 90\n10 × 1 = 10\n10 × 2 = 20\n10 × 3 = 30\n10 × 4 = 40\n10 × 5 = 50\n10 × 6 = 60\n10 × 7 = 70\n10 × 8 = 80\n10 × 9 = 90\n10 × 10 = 100"
-  }
- ],
- "generated": [
-  {
-   "id": "pdz",
-   "topic": "podzielnosc",
-   "name": "Cechy podzielności: 2, 3, 4, 5, 6, 9, 10, 25, 100",
-   "app": "podzielnosc",
-   "items": [
+  "areas": [
     {
-     "key": "2",
-     "question": "Podzielność przez 2",
-     "answers": [
-      "Liczba dzieli się przez 2, gdy jej ostatnia cyfra jest parzysta: 0, 2, 4, 6 lub 8."
-     ],
-     "hint": "348 → ostatnia cyfra 8 jest parzysta ✓"
+      "id": "angielski",
+      "name": "Angielski"
     },
     {
-     "key": "3",
-     "question": "Podzielność przez 3",
-     "answers": [
-      "Liczba dzieli się przez 3, gdy suma jej cyfr dzieli się przez 3."
-     ],
-     "hint": "471 → 4 + 7 + 1 = 12, a 12 dzieli się przez 3 ✓"
+      "id": "matematyka",
+      "name": "Matematyka"
     },
     {
-     "key": "4",
-     "question": "Podzielność przez 4",
-     "answers": [
-      "Liczba dzieli się przez 4, gdy liczba utworzona z dwóch ostatnich cyfr dzieli się przez 4."
-     ],
-     "hint": "1536 → 36 : 4 = 9 ✓"
-    },
-    {
-     "key": "5",
-     "question": "Podzielność przez 5",
-     "answers": [
-      "Liczba dzieli się przez 5, gdy jej ostatnia cyfra to 0 lub 5."
-     ],
-     "hint": "1235 → ostatnia cyfra 5 ✓"
-    },
-    {
-     "key": "6",
-     "question": "Podzielność przez 6",
-     "answers": [
-      "Liczba dzieli się przez 6, gdy dzieli się jednocześnie przez 2 i przez 3."
-     ],
-     "hint": "1242 → parzysta ✓ i 1 + 2 + 4 + 2 = 9 dzieli się przez 3 ✓"
-    },
-    {
-     "key": "9",
-     "question": "Podzielność przez 9",
-     "answers": [
-      "Liczba dzieli się przez 9, gdy suma jej cyfr dzieli się przez 9."
-     ],
-     "hint": "3672 → 3 + 6 + 7 + 2 = 18, a 18 dzieli się przez 9 ✓"
-    },
-    {
-     "key": "10",
-     "question": "Podzielność przez 10",
-     "answers": [
-      "Liczba dzieli się przez 10, gdy jej ostatnia cyfra to 0."
-     ],
-     "hint": "2470 → kończy się zerem ✓"
-    },
-    {
-     "key": "25",
-     "question": "Podzielność przez 25",
-     "answers": [
-      "Liczba dzieli się przez 25, gdy jej dwie ostatnie cyfry to 00, 25, 50 lub 75."
-     ],
-     "hint": "1375 → końcówka 75 ✓"
-    },
-    {
-     "key": "100",
-     "question": "Podzielność przez 100",
-     "answers": [
-      "Liczba dzieli się przez 100, gdy kończy się dwoma zerami."
-     ],
-     "hint": "4300 → końcówka 00 ✓"
+      "id": "przyroda",
+      "name": "Przyroda"
     }
-   ]
-  }
- ]
+  ],
+  "topics": [
+    {
+      "id": "czasowniki",
+      "area": "angielski",
+      "name": "Czasowniki i gramatyka",
+      "app": "angielski"
+    },
+    {
+      "id": "slowka",
+      "area": "angielski",
+      "name": "Słówka",
+      "app": "angielski"
+    },
+    {
+      "id": "podzielnosc",
+      "area": "matematyka",
+      "name": "Cechy podzielności",
+      "app": "podzielnosc"
+    },
+    {
+      "id": "tabliczka",
+      "area": "matematyka",
+      "name": "Tabliczka mnożenia",
+      "app": "tabliczka"
+    },
+    {
+      "id": "jednostki",
+      "area": "matematyka",
+      "name": "Zamiana jednostek",
+      "app": "cwicz"
+    },
+    {
+      "id": "czas",
+      "area": "matematyka",
+      "name": "Data i czas",
+      "app": "cwicz"
+    },
+    {
+      "id": "kierunki",
+      "area": "przyroda",
+      "name": "Kierunki świata",
+      "app": "cwicz"
+    }
+  ],
+  "sets": [
+    {
+      "id": "be",
+      "topic": "czasowniki",
+      "name": "to be: am / is / are",
+      "reverse": false,
+      "text": "I ___ happy. = am | is, are ; ja jestem szczęśliwy\nYou ___ my friend. = are | am, is ; ty jesteś moim przyjacielem\nHe ___ tall. = is | am, are ; on jest wysoki\nShe ___ at school. = is | am, are ; ona jest w szkole\nIt ___ a cat. = is | am, are ; to jest kot\nWe ___ hungry. = are | am, is ; my jesteśmy głodni\nThey ___ at home. = are | am, is ; oni są w domu\nMy dad ___ tired. = is | am, are ; mój tata jest zmęczony\nTom and Anna ___ in the garden. = are | am, is ; Tom i Anna są w ogrodzie\nMy friends ___ nice. = are | am, is ; moi przyjaciele są mili\nI ___ ten years old. = am | is, are ; mam dziesięć lat\nMy cat ___ grey. = is | am, are ; mój kot jest szary"
+    },
+    {
+      "id": "s",
+      "topic": "czasowniki",
+      "name": "play czy plays? (he, she, it)",
+      "reverse": false,
+      "text": "He ___ football. (play) = plays | play ; on gra w piłkę\nI ___ pizza. (like) = like | likes ; lubię pizzę\nShe ___ books. (read) = reads | read ; ona czyta książki\nWe ___ apples. (eat) = eat | eats ; jemy jabłka\nMy dad ___ coffee. (drink) = drinks | drink ; mój tata pije kawę\nThey ___ on Sundays. (swim) = swim | swims ; oni pływają w niedziele\nAnna ___ songs. (sing) = sings | sing ; Anna śpiewa piosenki\nYou ___ a bike. (ride) = ride | rides ; jeździsz na rowerze\nMy cat ___ a lot. (sleep) = sleeps | sleep ; mój kot dużo śpi\nTom and Anna ___ bread. (buy) = buy | buys ; Tom i Anna kupują chleb"
+    },
+    {
+      "id": "es",
+      "topic": "czasowniki",
+      "name": "Końcówki: -s, -es, -ies",
+      "reverse": false,
+      "text": "He ___ TV. (watch) = watches | watchs, watchies ; on ogląda telewizję\nShe ___ to school. (go) = goes | gos, goies ; ona chodzi do szkoły\nMy mum ___ the car. (wash) = washes | washs, washies ; mama myje samochód\nHe ___ his homework. (do) = does | dos, doies ; on odrabia lekcje\nMy dad ___ bikes. (fix) = fixes | fixs, fixies ; tata naprawia rowery\nThe cat ___ the ball. (catch) = catches | catchs, catchies ; kot łapie piłkę\nShe ___ English. (teach) = teaches | teachs, teachies ; ona uczy angielskiego\nHe ___ a kite. (fly) = flies | flys, flyes ; on puszcza latawiec\nAnna ___ English. (study) = studies | studys, studyes ; Anna uczy się angielskiego\nThe baby ___ at night. (cry) = cries | crys, cryes ; dziecko płacze w nocy\nHe ___ a bag. (carry) = carries | carrys, carryes ; on nosi torbę\nShe ___ football. (play) = plays | plaies, playes ; ona gra w piłkę\nHe ___ bread. (buy) = buys | buies, buyes ; on kupuje chleb\nShe ___ a cat. (have) = has | haves, have ; ona ma kota"
+    },
+    {
+      "id": "zw",
+      "topic": "slowka",
+      "name": "Przykład: słówka — zwierzęta",
+      "reverse": true,
+      "text": "kot = cat\npies = dog\nkoń = horse\nptak = bird\nryba = fish\nmysz = mouse\nkrólik = rabbit\nkrowa = cow"
+    },
+    {
+      "id": "dodoes",
+      "topic": "czasowniki",
+      "name": "Do czy Does?",
+      "reverse": false,
+      "text": "___ you like pizza? = Do | Does ; czy lubisz pizzę?\n___ he play football? = Does | Do ; czy on gra w piłkę?\n___ she read books? = Does | Do ; czy ona czyta książki?\n___ they swim on Sundays? = Do | Does ; czy oni pływają w niedziele?\n___ your cat sleep a lot? = Does | Do ; czy twój kot dużo śpi?\n___ we have English today? = Do | Does ; czy mamy dziś angielski?\n___ Anna sing songs? = Does | Do ; czy Anna śpiewa piosenki?\n___ I know you? = Do | Does ; czy ja cię znam?\n___ your dad drink coffee? = Does | Do ; czy twój tata pije kawę?\n___ Tom and Anna ride bikes? = Do | Does ; czy Tom i Anna jeżdżą na rowerach?\n___ it rain in April? = Does | Do ; czy w kwietniu pada deszcz?\n___ your friends play games? = Do | Does ; czy twoi przyjaciele grają w gry?"
+    },
+    {
+      "id": "pytania",
+      "topic": "czasowniki",
+      "name": "Zrób pytanie (Do / Does)",
+      "reverse": false,
+      "text": "He plays football. → ? = Does he play football? | Does he plays football?, Do he play football? ; pytanie o on: Does + play bez -s\nYou like pizza. → ? = Do you like pizza? | Does you like pizza?, Do you likes pizza?\nShe reads books. → ? = Does she read books? | Does she reads books?, Do she read books? ; po Does bez -s\nThey swim on Sundays. → ? = Do they swim on Sundays? | Does they swim on Sundays?\nMy cat sleeps a lot. → ? = Does my cat sleep a lot? | Does my cat sleeps a lot?, Do my cat sleep a lot?\nWe have a dog. → ? = Do we have a dog? | Does we have a dog?, Do we has a dog?\nShe has a sister. → ? = Does she have a sister? | Does she has a sister?, Do she have a sister? ; has → have po Does\nHe watches TV. → ? = Does he watch TV? | Does he watches TV?, Do he watch TV?\nAnna goes to school. → ? = Does Anna go to school? | Does Anna goes to school?, Do Anna go to school?\nThey study English. → ? = Do they study English? | Does they study English?, Do they studies English?"
+    },
+    {
+      "id": "dont",
+      "topic": "czasowniki",
+      "name": "don't czy doesn't?",
+      "reverse": false,
+      "text": "I ___ like milk. = don't | doesn't ; nie lubię mleka\nHe ___ play tennis. = doesn't | don't ; on nie gra w tenisa\nShe ___ eat meat. = doesn't | don't ; ona nie je mięsa\nWe ___ go to school on Sunday. = don't | doesn't ; nie chodzimy do szkoły w niedzielę\nThey ___ watch TV. = don't | doesn't ; oni nie oglądają telewizji\nMy cat ___ like water. = doesn't | don't ; mój kot nie lubi wody\nYou ___ have a bike. = don't | doesn't ; nie masz roweru\nMy dad ___ drink coffee. = doesn't | don't ; tata nie pije kawy\nTom and Anna ___ swim. = don't | doesn't ; Tom i Anna nie pływają\nIt ___ rain in summer. = doesn't | don't ; latem nie pada\nHe ___ ___ football. (play) = doesn't play | don't play, doesn't plays ; po doesn't bez -s\nShe ___ ___ TV. (watch) = doesn't watch | doesn't watches, don't watch ; po doesn't bez -es"
+    },
+    {
+      "id": "hsi",
+      "topic": "czasowniki",
+      "name": "he, she, it: końcówka czasownika",
+      "reverse": false,
+      "app": "he-she-it",
+      "text": "He ___ football. (play) = plays | play ; grać w piłkę\nHe ___ pizza. (like) = likes | like ; lubić pizzę\nHe ___ books. (read) = reads | read ; czytać książki\nHe ___ apples. (eat) = eats | eat ; jeść jabłka\nHe ___ milk. (drink) = drinks | drink ; pić mleko\nHe ___ on Sundays. (swim) = swims | swim ; pływać w niedziele\nHe ___ a bike. (ride) = rides | ride ; jeździć na rowerze\nHe ___ a lot. (sleep) = sleeps | sleep ; dużo spać\nHe ___ songs. (sing) = sings | sing ; śpiewać piosenki\nHe ___ bread. (buy) = buys | buy ; kupować chleb\nHe ___ TV. (watch) = watches | watch ; oglądać telewizję\nHe ___ to school. (go) = goes | go ; chodzić do szkoły\nHe ___ homework. (do) = does | do ; odrabiać lekcje\nHe ___ the car. (wash) = washes | wash ; myć samochód\nHe ___ bikes. (fix) = fixes | fix ; naprawiać rowery\nHe ___ the ball. (catch) = catches | catch ; łapać piłkę\nHe ___ English. (teach) = teaches | teach ; uczyć angielskiego\nHe ___ a kite. (fly) = flies | fly ; puszczać latawca\nHe ___ English. (study) = studies | study ; uczyć się angielskiego\nHe ___ at night. (cry) = cries | cry ; płakać w nocy\nHe ___ a bag. (carry) = carries | carry ; nosić torbę\nHe ___ the room. (tidy) = tidies | tidy ; sprzątać pokój"
+    },
+    {
+      "id": "tab",
+      "topic": "tabliczka",
+      "name": "Tabliczka mnożenia 1–10",
+      "reverse": false,
+      "app": "tabliczka",
+      "text": "1 × 1 = 1\n1 × 2 = 2\n1 × 3 = 3\n1 × 4 = 4\n1 × 5 = 5\n1 × 6 = 6\n1 × 7 = 7\n1 × 8 = 8\n1 × 9 = 9\n1 × 10 = 10\n2 × 1 = 2\n2 × 2 = 4\n2 × 3 = 6\n2 × 4 = 8\n2 × 5 = 10\n2 × 6 = 12\n2 × 7 = 14\n2 × 8 = 16\n2 × 9 = 18\n2 × 10 = 20\n3 × 1 = 3\n3 × 2 = 6\n3 × 3 = 9\n3 × 4 = 12\n3 × 5 = 15\n3 × 6 = 18\n3 × 7 = 21\n3 × 8 = 24\n3 × 9 = 27\n3 × 10 = 30\n4 × 1 = 4\n4 × 2 = 8\n4 × 3 = 12\n4 × 4 = 16\n4 × 5 = 20\n4 × 6 = 24\n4 × 7 = 28\n4 × 8 = 32\n4 × 9 = 36\n4 × 10 = 40\n5 × 1 = 5\n5 × 2 = 10\n5 × 3 = 15\n5 × 4 = 20\n5 × 5 = 25\n5 × 6 = 30\n5 × 7 = 35\n5 × 8 = 40\n5 × 9 = 45\n5 × 10 = 50\n6 × 1 = 6\n6 × 2 = 12\n6 × 3 = 18\n6 × 4 = 24\n6 × 5 = 30\n6 × 6 = 36\n6 × 7 = 42\n6 × 8 = 48\n6 × 9 = 54\n6 × 10 = 60\n7 × 1 = 7\n7 × 2 = 14\n7 × 3 = 21\n7 × 4 = 28\n7 × 5 = 35\n7 × 6 = 42\n7 × 7 = 49\n7 × 8 = 56\n7 × 9 = 63\n7 × 10 = 70\n8 × 1 = 8\n8 × 2 = 16\n8 × 3 = 24\n8 × 4 = 32\n8 × 5 = 40\n8 × 6 = 48\n8 × 7 = 56\n8 × 8 = 64\n8 × 9 = 72\n8 × 10 = 80\n9 × 1 = 9\n9 × 2 = 18\n9 × 3 = 27\n9 × 4 = 36\n9 × 5 = 45\n9 × 6 = 54\n9 × 7 = 63\n9 × 8 = 72\n9 × 9 = 81\n9 × 10 = 90\n10 × 1 = 10\n10 × 2 = 20\n10 × 3 = 30\n10 × 4 = 40\n10 × 5 = 50\n10 × 6 = 60\n10 × 7 = 70\n10 × 8 = 80\n10 × 9 = 90\n10 × 10 = 100"
+    },
+    {
+      "id": "jd-dlugosc",
+      "topic": "jednostki",
+      "name": "Długość: mm, cm, dm, m, km",
+      "reverse": false,
+      "text": "1 cm to ___ mm = 10 | 100, 1, 1000 ; 1 cm to 10 mm\n3 cm to ___ mm = 30 | 300, 3, 3000 ; 1 cm to 10 mm\n1 dm to ___ cm = 10 | 100, 1, 1000 ; 1 dm to 10 cm\n4 dm to ___ cm = 40 | 400, 4, 4000 ; 1 dm to 10 cm\n1 m to ___ cm = 100 | 1000, 10, 10000 ; 1 m to 100 cm\n2 m to ___ cm = 200 | 2000, 20, 20000 ; 1 m to 100 cm\n1 m to ___ dm = 10 | 100, 1, 1000 ; 1 m to 10 dm\n5 m to ___ dm = 50 | 500, 5, 5000 ; 1 m to 10 dm\n1 km to ___ m = 1000 | 10000, 100, 100000 ; 1 km to 1000 m\n3 km to ___ m = 3000 | 30000, 300, 300000 ; 1 km to 1000 m\n1 m to ___ mm = 1000 | 10000, 100, 100000 ; 1 m to 1000 mm\n50 mm to ___ cm = 5 | 50, 500 ; 1 cm to 10 mm\n300 cm to ___ m = 3 | 30, 300 ; 1 m to 100 cm\n4000 m to ___ km = 4 | 40, 400 ; 1 km to 1000 m\n70 cm to ___ dm = 7 | 70, 700 ; 1 dm to 10 cm\n0,5 m to ___ cm = 50 | 500, 5, 5000 ; 1 m to 100 cm\n1,5 km to ___ m = 1500 | 15000, 150, 150000 ; 1 km to 1000 m\n2 dm to ___ mm = 200 | 2000, 20, 20000 ; 1 dm to 100 mm"
+    },
+    {
+      "id": "jd-masa",
+      "topic": "jednostki",
+      "name": "Masa: g, dag, kg, t",
+      "reverse": false,
+      "text": "1 dag to ___ g = 10 | 100, 1, 1000 ; 1 dag to 10 g\n5 dag to ___ g = 50 | 500, 5, 5000 ; 1 dag to 10 g\n1 kg to ___ dag = 100 | 1000, 10, 10000 ; 1 kg to 100 dag\n3 kg to ___ dag = 300 | 3000, 30, 30000 ; 1 kg to 100 dag\n1 kg to ___ g = 1000 | 10000, 100, 100000 ; 1 kg to 1000 g\n2 kg to ___ g = 2000 | 20000, 200, 200000 ; 1 kg to 1000 g\n1 t to ___ kg = 1000 | 10000, 100, 100000 ; 1 t to 1000 kg\n4 t to ___ kg = 4000 | 40000, 400, 400000 ; 1 t to 1000 kg\n60 g to ___ dag = 6 | 60, 600 ; 1 dag to 10 g\n500 dag to ___ kg = 5 | 50, 500 ; 1 kg to 100 dag\n3000 g to ___ kg = 3 | 30, 300 ; 1 kg to 1000 g\n2000 kg to ___ t = 2 | 20, 200 ; 1 t to 1000 kg\n0,5 kg to ___ g = 500 | 5000, 50, 50000 ; 1 kg to 1000 g\n2,5 kg to ___ g = 2500 | 25000, 250, 250000 ; 1 kg to 1000 g"
+    },
+    {
+      "id": "jd-czas",
+      "topic": "jednostki",
+      "name": "Czas: s, min, h, doba",
+      "reverse": false,
+      "text": "1 min to ___ s = 60 | 600, 6, 6000 ; 1 min to 60 s\n2 min to ___ s = 120 | 1200, 12, 12000 ; 1 min to 60 s\n1 h to ___ min = 60 | 600, 6, 6000 ; 1 h to 60 min\n3 h to ___ min = 180 | 1800, 18, 18000 ; 1 h to 60 min\n1 doba to ___ h = 24 | 240, 2400 ; 1 doba to 24 h\n2 doby to ___ h = 48 | 480, 4800 ; 1 doba to 24 h\n120 s to ___ min = 2 | 20, 200 ; 1 min to 60 s\n180 min to ___ h = 3 | 30, 300 ; 1 h to 60 min\n48 h to ___ dób = 2 | 20, 200 ; 1 doba to 24 h\n0,5 h to ___ min = 30 | 300, 3, 3000 ; 1 h to 60 min\n1,5 h to ___ min = 90 | 900, 9, 9000 ; 1 h to 60 min\n1 h to ___ s = 3600 | 36000, 360, 360000 ; 1 h to 3600 s\n90 s to ___ min = 1,5 | 15, 150 ; 1 min to 60 s"
+    },
+    {
+      "id": "jd-mieszane",
+      "topic": "jednostki",
+      "name": "Mieszane i pieniądze (np. 2 m 35 cm, 3 zł 50 gr)",
+      "reverse": false,
+      "text": "2 m 35 cm to ___ cm = 235 | 2350, 23500 ; 2 m = 200 cm, 200 + 35\n1 m 5 cm to ___ cm = 105 | 1050, 10500 ; 1 m = 100 cm, 100 + 5\n3 cm 4 mm to ___ mm = 34 | 340, 3400 ; 3 cm = 30 mm, 30 + 4\n1 km 250 m to ___ m = 1250 | 12500, 125, 125000 ; 1 km = 1000 m, 1000 + 250\n4 dm 2 cm to ___ cm = 42 | 420, 4200 ; 4 dm = 40 cm, 40 + 2\n2 kg 30 dag to ___ dag = 230 | 2300, 23, 23000 ; 2 kg = 200 dag, 200 + 30\n1 kg 200 g to ___ g = 1200 | 12000, 120, 120000 ; 1 kg = 1000 g, 1000 + 200\n3 dag 5 g to ___ g = 35 | 350, 3500 ; 3 dag = 30 g, 30 + 5\n2 t 500 kg to ___ kg = 2500 | 25000, 250, 250000 ; 2 t = 2000 kg, 2000 + 500\n1 h 15 min to ___ min = 75 | 750, 7500 ; 1 h = 60 min, 60 + 15\n2 min 10 s to ___ s = 130 | 1300, 13, 13000 ; 2 min = 120 s, 120 + 10\n1 doba 6 h to ___ h = 30 | 300, 3, 3000 ; 1 doba = 24 h, 24 + 6\n3 zł 50 gr to ___ gr = 350 | 3500, 35, 35000 ; 1 zł to 100 gr, 300 + 50\n1 zł 5 gr to ___ gr = 105 | 1050, 10500 ; 1 zł to 100 gr, 100 + 5\n250 gr to ___ zł = 2,5 | 25, 250 ; 1 zł to 100 gr\n700 gr to ___ zł = 7 | 70, 700 ; 1 zł to 100 gr"
+    },
+    {
+      "id": "cz-zegar",
+      "topic": "czas",
+      "name": "Zegar: która godzina?",
+      "reverse": false,
+      "text": "[zegar 3:00] Która godzina? = 3:00 / 15:00 | 12:15, 4:00, 2:00 ; duża wskazówka na 12 — pełna godzina\n[zegar 6:30] Która godzina? = 6:30 / 18:30 | 7:30, 5:30 ; duża wskazówka na 6 → 30 min; mała wskazówka minęła 6\n[zegar 9:15] Która godzina? = 9:15 / 21:15 | 10:15, 9:45, 8:15 ; duża wskazówka na 3 → 15 min; mała wskazówka minęła 9\n[zegar 12:45] Która godzina? = 12:45 | 1:45, 12:15, 11:45 ; duża wskazówka na 9 → 45 min; mała wskazówka minęła 12\n[zegar 7:20] Która godzina? = 7:20 / 19:20 | 8:20, 7:40, 6:20 ; duża wskazówka na 4 → 20 min; mała wskazówka minęła 7\n[zegar 10:50] Która godzina? = 10:50 / 22:50 | 11:50, 10:10, 9:50 ; duża wskazówka na 10 → 50 min; mała wskazówka minęła 10\n[zegar 4:05] Która godzina? = 4:05 / 16:05 | 5:05, 4:55, 3:05 ; duża wskazówka na 1 → 5 min; mała wskazówka minęła 4\n[zegar 1:35] Która godzina? = 1:35 / 13:35 | 2:35, 1:25, 12:35 ; duża wskazówka na 7 → 35 min; mała wskazówka minęła 1\n[zegar 11:40] Która godzina? = 11:40 / 23:40 | 12:40, 11:20, 10:40 ; duża wskazówka na 8 → 40 min; mała wskazówka minęła 11\n[zegar 2:10] Która godzina? = 2:10 / 14:10 | 3:10, 2:50, 1:10 ; duża wskazówka na 2 → 10 min; mała wskazówka minęła 2\n[zegar 8:25] Która godzina? = 8:25 / 20:25 | 9:25, 8:35, 7:25 ; duża wskazówka na 5 → 25 min; mała wskazówka minęła 8\n[zegar 5:55] Która godzina? = 5:55 / 17:55 | 6:55, 5:05, 4:55 ; duża wskazówka na 11 → 55 min; mała wskazówka minęła 5\n[zegar 6:00] Która godzina? = 6:00 / 18:00 | 12:30, 7:00, 5:00 ; duża wskazówka na 12 — pełna godzina\n[zegar 12:30] Która godzina? = 12:30 | 1:30, 11:30 ; duża wskazówka na 6 → 30 min; mała wskazówka minęła 12"
+    },
+    {
+      "id": "cz-godziny",
+      "topic": "czas",
+      "name": "Godziny: wpół do, kwadrans, zegar 24-godzinny",
+      "reverse": false,
+      "text": "Wpół do czwartej to ___ = 3:30 / 15:30 | 4:30, 3:00 ; wpół do czwartej = pół godziny przed czwartą\nWpół do ósmej to ___ = 7:30 / 19:30 | 8:30, 7:00 ; wpół do ósmej = pół godziny przed ósmą\nKwadrans po ósmej to ___ = 8:15 / 20:15 | 8:45, 7:15 ; kwadrans = 15 minut, po ósmej = 8 + 15 min\nZa kwadrans dziewiąta to ___ = 8:45 / 20:45 | 9:15, 9:45 ; 15 minut przed dziewiątą\nZa pięć dwunasta to ___ = 11:55 / 23:55 | 12:05, 12:55 ; 5 minut przed dwunastą\nDziesięć po siódmej to ___ = 7:10 / 19:10 | 7:50, 6:10 ; 7 + 10 minut\nZa dwadzieścia trzecia to ___ = 2:40 / 14:40 | 3:20, 3:40 ; 20 minut przed trzecią\n17:00 to godzina ___ po południu = 5 / piąta | 7, 3 ; 17 − 12 = 5\n21:00 to godzina ___ wieczorem = 9 / dziewiąta | 11, 8 ; 21 − 12 = 9\n14:30 to wpół do ___ po południu = trzeciej / 3 | drugiej, czwartej ; 14:30 = 2:30, pół godziny przed trzecią\nÓsma wieczorem na zegarze 24-godzinnym to ___ = 20:00 | 8:00, 18:00 ; 8 + 12 = 20\nSzósta rano na zegarze 24-godzinnym to ___ = 6:00 / 06:00 | 18:00, 16:00 ; rano — bez dodawania 12\nTrzecia po południu na zegarze 24-godzinnym to ___ = 15:00 | 13:00, 3:00 ; 3 + 12 = 15\nPółnoc na zegarze 24-godzinnym to ___ = 0:00 / 00:00 / 24:00 | 12:00 ; północ = koniec i początek doby\nPołudnie na zegarze 24-godzinnym to ___ = 12:00 | 0:00, 24:00 ; południe = środek dnia\nIle minut ma kwadrans? ___ = 15 | 25, 30 ; kwadrans = ćwierć godziny\nIle minut ma pół godziny? ___ = 30 | 50, 15 ; 60 : 2"
+    },
+    {
+      "id": "cz-uplyw",
+      "topic": "czas",
+      "name": "Upływ czasu: ile minut, o której",
+      "reverse": false,
+      "text": "Od 8:15 do 9:40 mija ___ min = 85 | 125, 95, 75 ; do pełnej godziny i dalej: 8:15 → 9:00 → 9:40\nOd 7:50 do 8:20 mija ___ min = 30 | 70, 40, 20 ; do pełnej godziny i dalej: 7:50 → 8:00 → 8:20\nOd 10:45 do 11:30 mija ___ min = 45 | 85, 55, 35 ; do pełnej godziny i dalej: 10:45 → 11:00 → 11:30\nOd 14:40 do 16:05 mija ___ min = 85 | 165, 95, 75 ; do pełnej godziny i dalej: 14:40 → 15:00 → 16:05\nOd 12:20 do 13:05 mija ___ min = 45 | 85, 55, 35 ; do pełnej godziny i dalej: 12:20 → 13:00 → 13:05\nLekcja zaczyna się o 8:00 i trwa 45 min. Kończy się o ___ = 8:45 | 9:45, 8:15, 8:55 ; 8:00 + 45 min\nFilm zaczyna się o 18:30 i trwa 1 h 45 min. Kończy się o ___ = 20:15 | 21:15, 19:45, 18:75 ; 18:30 + 1 h 45 min\nMecz zaczyna się o 17:00 i trwa 90 min. Kończy się o ___ = 18:30 | 19:30, 18:00, 18:40 ; 17:00 + 1 h 30 min\nWycieczka rowerowa zaczyna się o 9:40 i trwa 35 min. Kończy się o ___ = 10:15 | 11:15, 9:45, 9:75 ; 9:40 + 35 min\nPrzerwa trwa 10 min i kończy się o 9:55. Zaczęła się o ___ = 9:45 | 10:05, 9:50 ; 9:55 − 10 min\nJest 11:50. Za 25 min będzie ___ = 12:15 | 11:75, 12:25 ; 11:50 + 10 min = 12:00, + 15 min\nJest 15:10. 40 min temu była ___ = 14:30 | 14:70, 15:50 ; 15:10 − 10 min = 15:00, − 30 min\nOd 21:00 do 7:00 rano mija ___ h = 10 | 14, 8 ; 21 → 24 to 3 h, 0 → 7 to 7 h\nSeba zasypia o 21:30 i wstaje o 7:00. Śpi ___ = 9 h 30 min / 9 h 30 / 570 min | 10 h 30 min, 8 h 30 min ; 21:30 → 24:00 to 2 h 30 min, plus 7 h\nOd 22:30 do 6:30 rano mija ___ h = 8 | 16, 9 ; 22:30 → 0:30 to 2 h, potem 6 h"
+    },
+    {
+      "id": "cz-kalendarz",
+      "topic": "czas",
+      "name": "Kalendarz: jutro, pojutrze, ile dni",
+      "reverse": false,
+      "text": "Dziś jest poniedziałek. Jutro będzie ___ = wtorek | środa, poniedziałek, niedziela ; jutro = 1 dzień później\nDziś jest poniedziałek. Pojutrze będzie ___ = środa | czwartek, wtorek, sobota ; pojutrze = 2 dni później\nDziś jest piątek. Jutro będzie ___ = sobota | niedziela, piątek, czwartek ; jutro = 1 dzień później\nDziś jest sobota. Pojutrze będzie ___ = poniedziałek | wtorek, niedziela, czwartek ; pojutrze = 2 dni później\nDziś jest środa. Wczoraj był dzień: ___ = wtorek | środa, poniedziałek, czwartek ; wczoraj = 1 dzień wcześniej\nDziś jest poniedziałek. Przedwczoraj był dzień: ___ = sobota | niedziela, piątek, środa ; przedwczoraj = 2 dni wcześniej\nDziś jest niedziela. Jutro będzie ___ = poniedziałek | wtorek, niedziela, sobota ; jutro = 1 dzień później\nDziś jest środa. Za 3 dni będzie ___ = sobota | niedziela, piątek ; policz dni po kolei\nDziś jest piątek. Za tydzień będzie ___ = piątek | sobota, czwartek ; tydzień ma 7 dni\nDziś jest czwartek. 3 dni temu był dzień: ___ = poniedziałek | wtorek, niedziela ; policz dni po kolei\nWczoraj był piątek. Jutro będzie ___ = niedziela | sobota, poniedziałek ; dziś jest sobota\nPojutrze będzie środa. Dziś jest ___ = poniedziałek | wtorek, piątek ; 2 dni przed środą\nDziś jest 30 kwietnia. Jutro będzie ___ = 1 maja | 31 kwietnia, 1 kwietnia ; kwiecień ma 30 dni\nDziś jest 31 grudnia. Jutro będzie ___ = 1 stycznia | 32 grudnia, 1 grudnia ; grudzień ma 31 dni\nDziś jest 28 lutego (rok nie jest przestępny). Pojutrze będzie ___ = 2 marca | 30 lutego, 1 marca ; luty ma 28 dni\nDziś jest 30 czerwca. Pojutrze będzie ___ = 2 lipca | 32 czerwca, 1 lipca ; czerwiec ma 30 dni\nDziś jest 1 marca (rok nie jest przestępny). Wczoraj był ___ = 28 lutego | 30 lutego, 31 lutego ; luty ma 28 dni\nIle dni ma kwiecień? ___ = 30 | 31, 28 ; knykcie: miesiąc na knykciu ma 31 dni\nIle dni ma maj? ___ = 31 | 30, 28 ; knykcie: miesiąc na knykciu ma 31 dni\nIle dni ma wrzesień? ___ = 30 | 31, 28 ; knykcie: miesiąc na knykciu ma 31 dni\nIle dni ma listopad? ___ = 30 | 31, 28 ; knykcie: miesiąc na knykciu ma 31 dni\nIle dni ma lipiec? ___ = 31 | 30, 28 ; knykcie: miesiąc na knykciu ma 31 dni\nIle dni ma luty w roku, który nie jest przestępny? ___ = 28 | 29, 30 ; w roku przestępnym 29\nIle dni mija od 3 maja do 10 maja? ___ = 7 | 8, 6 ; policz, ile razy przejdziesz do następnego dnia\nIle dni mija od 25 marca do 2 kwietnia? ___ = 8 | 9, 7 ; policz, ile razy przejdziesz do następnego dnia\nIle dni mija od 20 grudnia do 24 grudnia? ___ = 4 | 5, 3 ; policz, ile razy przejdziesz do następnego dnia\nIle dni mija od 28 stycznia do 3 lutego? ___ = 6 | 7, 5 ; policz, ile razy przejdziesz do następnego dnia\nIle dni ma tydzień? ___ = 7 | 5, 10\nIle tygodni to 21 dni? ___ = 3 | 2, 4 ; 21 : 7\nIle miesięcy ma rok? ___ = 12 | 10, 4\nJaki miesiąc jest po październiku? ___ = listopad | wrzesień, grudzień\nTeraz jest listopad. Za 3 miesiące będzie ___ = luty | styczeń, marzec ; listopad → grudzień → styczeń → luty\nTeraz jest marzec. 2 miesiące temu był ___ = styczeń | luty, maj ; marzec → luty → styczeń"
+    },
+    {
+      "id": "kr-podstawy",
+      "topic": "kierunki",
+      "name": "Kierunki: kompas, Słońce, prawa i lewa ręka",
+      "reverse": false,
+      "text": "Na mapie północ jest zwykle na ___ = górze / u góry | dole, prawo ; na mapie: góra = północ\nNa mapie południe jest na ___ = dole / u dołu | górze, lewo ; przeciwnie do północy\nNa mapie wschód jest po ___ stronie = prawej | lewej ; N u góry → E po prawej\nNa mapie zachód jest po ___ stronie = lewej | prawej ; N u góry → W po lewej\nSłońce wschodzi na ___ = wschodzie | zachodzie, północy ; wschód — tam słońce wschodzi\nSłońce zachodzi na ___ = zachodzie | wschodzie, południu ; zachód — tam słońce zachodzi\nW Polsce w południe Słońce jest na ___ = południu | północy, wschodzie ; stąd nazwa: południe\nIgła kompasu wskazuje ___ = północ | południe, wschód ; czerwony koniec igły → północ\nPrzeciwny kierunek do północy to ___ = południe | wschód, zachód\nPrzeciwny kierunek do wschodu to ___ = zachód | północ, południe\nSkrót N oznacza ___ = północ | południe, zachód ; N = North\nSkrót S oznacza ___ = południe | północ, wschód ; S = South\nSkrót E oznacza ___ = wschód | zachód, północ ; E = East\nSkrót W oznacza ___ = zachód | wschód, południe ; W = West\nKierunek między północą a wschodem to ___ = północny wschód | północny zachód, południowy wschód ; NE\nKierunek między południem a zachodem to ___ = południowy zachód | południowy wschód, północny zachód ; SW\nSkrót NW oznacza ___ = północny zachód | północny wschód, południowy zachód ; N + W\nSkrót SE oznacza ___ = południowy wschód | południowy zachód, północny wschód ; S + E\nStoisz twarzą na północ. Po prawej ręce masz ___ = wschód | zachód, południe ; zgodnie ze wskazówkami zegara: N → E → S → W\nStoisz twarzą na wschód. Po prawej ręce masz ___ = południe | północ, zachód ; zgodnie ze wskazówkami zegara: N → E → S → W\nStoisz twarzą na południe. Po prawej ręce masz ___ = zachód | wschód, północ ; zgodnie ze wskazówkami zegara: N → E → S → W\nStoisz twarzą na zachód. Po prawej ręce masz ___ = północ | południe, wschód ; zgodnie ze wskazówkami zegara: N → E → S → W\nStoisz twarzą na północ. Po lewej ręce masz ___ = zachód | wschód, południe ; w lewo = przeciwnie do wskazówek zegara\nStoisz twarzą na północ. Za plecami masz ___ = południe | wschód, zachód ; za plecami = kierunek przeciwny\nStoisz twarzą na wschód. Po lewej ręce masz ___ = północ | południe, zachód ; w lewo = przeciwnie do wskazówek zegara\nStoisz twarzą na wschód. Za plecami masz ___ = zachód | południe, północ ; za plecami = kierunek przeciwny\nIdziesz na północ i skręcasz w prawo. Teraz idziesz na ___ = wschód | zachód, południe ; w prawo: N → E → S → W\nIdziesz na zachód i skręcasz w lewo. Teraz idziesz na ___ = południe | północ, wschód ; w lewo: N → W → S → E\nIdziesz na południe i skręcasz w prawo. Teraz idziesz na ___ = zachód | wschód, północ ; w prawo: N → E → S → W\nIdziesz na wschód i skręcasz w lewo. Teraz idziesz na ___ = północ | południe, zachód ; w lewo: N → W → S → E\nIdziesz na zachód i zawracasz. Teraz idziesz na ___ = wschód | północ, zachód ; zawrócić = iść w przeciwną stronę"
+    },
+    {
+      "id": "kr-mapa",
+      "topic": "kierunki",
+      "name": "Na mapie: X jest na ___ od Y",
+      "reverse": false,
+      "text": "[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Szkoła jest na ___ od domu = północny zachód / NW | południowy wschód, północny wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Park jest na ___ od domu = północny wschód / NE | południowy zachód, północny zachód, wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Kościół jest na ___ od domu = południowy zachód / SW | północny wschód, południowy wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Sklep jest na ___ od domu = południowy wschód / SE | północny zachód, południowy zachód, wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Szkoła jest na ___ od sklepu = północny zachód / NW | południowy wschód, północny wschód, zachód ; patrz od drugiego obiektu\n[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Boisko jest na ___ od domu = północny zachód / NW | południowy wschód, północny wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Staw jest na ___ od domu = północ / N | południe, północny wschód, północny zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Poczta jest na ___ od domu = zachód / W | wschód, północny zachód, południowy zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Szkoła jest na ___ od domu = wschód / E | zachód, północny wschód, południowy wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Szpital jest na ___ od domu = południowy wschód / SE | północny zachód, południowy zachód, wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Boisko jest na ___ od szpitala = północny zachód / NW | południowy wschód, północny wschód, zachód ; patrz od drugiego obiektu\n[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Sklep jest na ___ od szkoły = północ / N | południe, północny wschód, północny zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Park jest na ___ od szkoły = zachód / W | wschód, północny zachód, południowy zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Boisko jest na ___ od szkoły = wschód / E | zachód, północny wschód, południowy wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Dom jest na ___ od szkoły = południowy zachód / SW | północny wschód, południowy wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Kościół jest na ___ od szkoły = południowy wschód / SE | północny zachód, południowy zachód, wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Sklep jest na ___ od kościoła = północny zachód / NW | południowy wschód, północny wschód, zachód ; patrz od drugiego obiektu\n[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Staw jest na ___ od parku = północny zachód / NW | południowy wschód, północny wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Poczta jest na ___ od parku = północny wschód / NE | południowy zachód, północny zachód, wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Szpital jest na ___ od parku = południowy zachód / SW | północny wschód, południowy wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Dom jest na ___ od parku = południe / S | północ, południowy wschód, południowy zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W\n[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Staw jest na ___ od domu = północny zachód / NW | południowy wschód, północny wschód, zachód ; patrz od drugiego obiektu"
+    },
+    {
+      "id": "kr-co",
+      "topic": "kierunki",
+      "name": "Na mapie: co jest na ___ od Y?",
+      "reverse": false,
+      "text": "[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Co jest na północny zachód od domu? ___ = szkoła | park, kościół, sklep ; od domu idź w stronę: północny zachód\n[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Co jest na północny wschód od domu? ___ = park | szkoła, kościół, sklep ; od domu idź w stronę: północny wschód\n[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Co jest na południowy zachód od domu? ___ = kościół | szkoła, park, sklep ; od domu idź w stronę: południowy zachód\n[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Co jest na południowy wschód od domu? ___ = sklep | szkoła, park, kościół ; od domu idź w stronę: południowy wschód\n[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Co jest na północny zachód od domu? ___ = boisko | staw, poczta, szkoła ; od domu idź w stronę: północny zachód\n[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Co jest na północ od domu? ___ = staw | boisko, poczta, szkoła ; od domu idź w stronę: północ\n[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Co jest na zachód od domu? ___ = poczta | boisko, staw, szkoła ; od domu idź w stronę: zachód\n[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Co jest na wschód od domu? ___ = szkoła | boisko, staw, poczta ; od domu idź w stronę: wschód\n[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Co jest na południowy wschód od domu? ___ = szpital | boisko, staw, poczta ; od domu idź w stronę: południowy wschód\n[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Co jest na północ od szkoły? ___ = sklep | park, boisko, dom ; od szkoły idź w stronę: północ\n[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Co jest na zachód od szkoły? ___ = park | sklep, boisko, dom ; od szkoły idź w stronę: zachód\n[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Co jest na wschód od szkoły? ___ = boisko | sklep, park, dom ; od szkoły idź w stronę: wschód\n[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Co jest na południowy zachód od szkoły? ___ = dom | sklep, park, boisko ; od szkoły idź w stronę: południowy zachód\n[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Co jest na południowy wschód od szkoły? ___ = kościół | sklep, park, boisko ; od szkoły idź w stronę: południowy wschód\n[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Co jest na północny zachód od parku? ___ = staw | poczta, szpital, dom ; od parku idź w stronę: północny zachód\n[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Co jest na północny wschód od parku? ___ = poczta | staw, szpital, dom ; od parku idź w stronę: północny wschód\n[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Co jest na południowy zachód od parku? ___ = szpital | staw, poczta, dom ; od parku idź w stronę: południowy zachód\n[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Co jest na południe od parku? ___ = dom | staw, poczta, szpital ; od parku idź w stronę: południe"
+    }
+  ],
+  "generated": [
+    {
+      "id": "pdz",
+      "topic": "podzielnosc",
+      "name": "Cechy podzielności: 2, 3, 4, 5, 6, 9, 10, 25, 100",
+      "app": "podzielnosc",
+      "items": [
+        {
+          "key": "2",
+          "question": "Podzielność przez 2",
+          "answers": [
+            "Liczba dzieli się przez 2, gdy jej ostatnia cyfra jest parzysta: 0, 2, 4, 6 lub 8."
+          ],
+          "hint": "348 → ostatnia cyfra 8 jest parzysta ✓"
+        },
+        {
+          "key": "3",
+          "question": "Podzielność przez 3",
+          "answers": [
+            "Liczba dzieli się przez 3, gdy suma jej cyfr dzieli się przez 3."
+          ],
+          "hint": "471 → 4 + 7 + 1 = 12, a 12 dzieli się przez 3 ✓"
+        },
+        {
+          "key": "4",
+          "question": "Podzielność przez 4",
+          "answers": [
+            "Liczba dzieli się przez 4, gdy liczba utworzona z dwóch ostatnich cyfr dzieli się przez 4."
+          ],
+          "hint": "1536 → 36 : 4 = 9 ✓"
+        },
+        {
+          "key": "5",
+          "question": "Podzielność przez 5",
+          "answers": [
+            "Liczba dzieli się przez 5, gdy jej ostatnia cyfra to 0 lub 5."
+          ],
+          "hint": "1235 → ostatnia cyfra 5 ✓"
+        },
+        {
+          "key": "6",
+          "question": "Podzielność przez 6",
+          "answers": [
+            "Liczba dzieli się przez 6, gdy dzieli się jednocześnie przez 2 i przez 3."
+          ],
+          "hint": "1242 → parzysta ✓ i 1 + 2 + 4 + 2 = 9 dzieli się przez 3 ✓"
+        },
+        {
+          "key": "9",
+          "question": "Podzielność przez 9",
+          "answers": [
+            "Liczba dzieli się przez 9, gdy suma jej cyfr dzieli się przez 9."
+          ],
+          "hint": "3672 → 3 + 6 + 7 + 2 = 18, a 18 dzieli się przez 9 ✓"
+        },
+        {
+          "key": "10",
+          "question": "Podzielność przez 10",
+          "answers": [
+            "Liczba dzieli się przez 10, gdy jej ostatnia cyfra to 0."
+          ],
+          "hint": "2470 → kończy się zerem ✓"
+        },
+        {
+          "key": "25",
+          "question": "Podzielność przez 25",
+          "answers": [
+            "Liczba dzieli się przez 25, gdy jej dwie ostatnie cyfry to 00, 25, 50 lub 75."
+          ],
+          "hint": "1375 → końcówka 75 ✓"
+        },
+        {
+          "key": "100",
+          "question": "Podzielność przez 100",
+          "answers": [
+            "Liczba dzieli się przez 100, gdy kończy się dwoma zerami."
+          ],
+          "hint": "4300 → końcówka 00 ✓"
+        }
+      ]
+    }
+  ]
 }

@@ -15,9 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Przy pierwszym uruchomieniu (pusta baza) wczytuje materiał, który był już w aplikacjach:
- * zestawy angielskiego, he/she/it, tabliczkę mnożenia i cechy podzielności (seed/materials.json),
- * oraz tworzy konto ucznia. Istniejących danych nie nadpisuje.
+ * Przy starcie wczytuje materiał startowy (seed/materials.json): angielski, he/she/it, tabliczka, podzielność,
+ * zamiana jednostek, data i czas, kierunki świata — tylko obszary, tematy i zestawy, których w bazie jeszcze nie ma,
+ * więc nowe tematy trafiają też do istniejącej bazy. Tworzy konto ucznia. Istniejących danych nie nadpisuje.
  */
 @Component
 public class SeedLoader implements ApplicationRunner {
@@ -41,37 +41,55 @@ public class SeedLoader implements ApplicationRunner {
         if (students == null || students == 0) {
             jdbc.update("INSERT INTO student(id, name) VALUES (1, 'Uczeń')");
         }
-        Integer areas = jdbc.queryForObject("SELECT COUNT(*) FROM area", Integer.class);
-        if (areas != null && areas > 0) return;
-
         JsonNode root;
         try (InputStream in = new ClassPathResource("seed/materials.json").getInputStream()) {
             root = mapper.readTree(in);
         }
+        // Tylko brakujące obszary, tematy i zestawy: pusta baza dostaje cały materiał, istniejąca — nowe tematy
+        // z kolejnych wersji aplikacji; zmian rodzica w istniejących zestawach nie nadpisujemy.
         int sort = 0;
-        for (JsonNode a : root.path("areas")) material.upsertArea(a.path("id").asText(), a.path("name").asText(), sort++);
+        for (JsonNode a : root.path("areas")) {
+            if (!exists("area", a.path("id").asText())) material.upsertArea(a.path("id").asText(), a.path("name").asText(), sort);
+            sort++;
+        }
         sort = 0;
         for (JsonNode t : root.path("topics")) {
-            material.upsertTopic(t.path("id").asText(), t.path("area").asText(), t.path("name").asText(), t.path("app").asText(), sort++);
+            if (!exists("topic", t.path("id").asText())) {
+                material.upsertTopic(t.path("id").asText(), t.path("area").asText(), t.path("name").asText(), t.path("app").asText(), sort);
+            }
+            sort++;
         }
         sort = 0;
         int sets = 0;
         for (JsonNode s : root.path("sets")) {
-            SetParser.Result r = material.saveTextSet(s.path("id").asText(), s.path("topic").asText(), s.path("name").asText(),
-                s.path("reverse").asBoolean(false), s.path("text").asText(), sort++);
-            if (!r.errors().isEmpty()) log.warn("Zestaw {}: {} błędnych linii", s.path("id").asText(), r.errors().size());
-            sets++;
+            String id = s.path("id").asText();
+            if (!exists("item_set", id)) {
+                SetParser.Result r = material.saveTextSet(id, s.path("topic").asText(), s.path("name").asText(),
+                    s.path("reverse").asBoolean(false), s.path("text").asText(), sort);
+                if (!r.errors().isEmpty()) log.warn("Zestaw {}: {} błędnych linii", id, r.errors().size());
+                sets++;
+            }
+            sort++;
         }
         for (JsonNode g : root.path("generated")) {
-            List<MaterialService.ItemDto> items = new ArrayList<>();
-            for (JsonNode i : g.path("items")) {
-                items.add(new MaterialService.ItemDto(i.path("key").asText(), i.path("question").asText(),
-                    texts(i.path("answers")), texts(i.path("wrong")), i.path("hint").asText(""), false));
+            String id = g.path("id").asText();
+            if (!exists("item_set", id)) {
+                List<MaterialService.ItemDto> items = new ArrayList<>();
+                for (JsonNode i : g.path("items")) {
+                    items.add(new MaterialService.ItemDto(i.path("key").asText(), i.path("question").asText(),
+                        texts(i.path("answers")), texts(i.path("wrong")), i.path("hint").asText(""), false));
+                }
+                material.saveGeneratedSet(id, g.path("topic").asText(), g.path("name").asText(), items, sort);
+                sets++;
             }
-            material.saveGeneratedSet(g.path("id").asText(), g.path("topic").asText(), g.path("name").asText(), items, sort++);
-            sets++;
+            sort++;
         }
-        log.info("Wczytano materiał startowy: {} zestawów", sets);
+        if (sets > 0) log.info("Wczytano materiał startowy: {} zestawów", sets);
+    }
+
+    private boolean exists(String table, String id) {
+        Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM " + table + " WHERE id = ?", Integer.class, id);
+        return n != null && n > 0;
     }
 
     /** Kolumny dodane po pierwszym wydaniu: schema.sql tworzy tylko nowe tabele, więc istniejącą bazę uzupełniamy tutaj. */

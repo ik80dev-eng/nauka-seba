@@ -37,4 +37,16 @@ class SetParserTest {
         assertEquals(2, r.errors().size());
         assertEquals(4, r.errors().get(0).line());
     }
+
+    /** Każdy zestaw z materiału startowego parsuje się bez błędów (np. „=” w pytaniu rozbiłoby linię). */
+    @Test
+    void seedSetsParseWithoutErrors() throws Exception {
+        com.fasterxml.jackson.databind.JsonNode root = new com.fasterxml.jackson.databind.ObjectMapper()
+            .readTree(getClass().getResourceAsStream("/seed/materials.json"));
+        for (com.fasterxml.jackson.databind.JsonNode s : root.path("sets")) {
+            SetParser.Result r = SetParser.parse(s.path("text").asText(), s.path("reverse").asBoolean(false));
+            assertEquals(List.of(), r.errors(), "zestaw " + s.path("id").asText());
+            assertTrue(r.items().stream().allMatch(it -> !it.wrong().contains(it.answers().get(0))), "zestaw " + s.path("id").asText());
+        }
+    }
 }
