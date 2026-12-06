@@ -63,6 +63,7 @@ Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-47](#r-47) | Rodzic | Wyszukiwarka celów | POWINNA | E2 | zrobione |
 | [R-48](#r-48) | Platforma | Wersja, „Co nowego” i lista funkcji | POWINNA | E2 | zrobione |
 | [R-49](#r-49) | Uczeń | Imię ucznia | POWINNA | E2 | zrobione |
+| [R-50](#r-50) | Rodzic | Statystyki ucznia dla całego materiału | MUSI | E2 | zrobione |
 
 ## Szczegóły
 
@@ -877,6 +878,27 @@ Przed rozpoczęciem nauki ekran startowy pyta „Jak masz na imię?” (dopóki 
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „uczeń przed rozpoczęciem nauki mógłby podawać swoje imię”
+
+### R-50
+
+**Statystyki ucznia dla całego materiału**
+
+- Obszar: Rodzic
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Każda odpowiedź ucznia jest zapisywana na serwerze (zdarzenie z czasem, poziom pytania 0–5, poznanie w trybie nauki, sesje i testy — R-36, R-39). Panel rodzica, zakładka „Statystyki” (`GET /api/stats?student=N`, tylko rodzic; wybór ucznia, gdy jest ich kilku):
+- Kafelki: opanowane i przećwiczone pytania z całego materiału, odpowiedzi i skuteczność w 7 dni, dni z nauką w 30 dni, ostatnia nauka; liczba zestawów w każdym stanie (kliknięcie filtruje tabelę).
+- Wykres „Aktywność — ostatnie 30 dni”: słupki dobrych i błędnych odpowiedzi dzień po dniu (czas polski), szczegóły po najechaniu.
+- Tabela „Opanowanie materiału”: obszar → temat → zestaw, pasek (opanowane / w trakcie / nie ćwiczone), skuteczność, błędy w 7 dni, ostatnia nauka, stan zestawu. Filtr: ćwiczone (domyślnie), wszystko, do powtórki, odświeżyć, opanowane, nie ćwiczone.
+- Stan zestawu: **opanowany** — ≥ 80% pytań na poziomie ≥ 3 i ≤ 20% błędów w ostatnim tygodniu; **warto odświeżyć** — opanowany, ale nie ćwiczony od 21 dni; **do powtórki** — ćwiczony, ale nie spełnia progu; **nie ćwiczony**. Obszar i temat pokazują, ile zestawów jest w każdym stanie.
+- „Pytania do powtórki”: do 40 pytań z błędami poniżej poziomu 3, najsłabsze na górze (pytanie z miniaturą obrazka, dobra odpowiedź, zestaw, błędy/dobre, poziom).
+- „Testy”: ostatnie 15 testów z wynikiem.
+Liczone są tylko pytania, które są teraz w materiale (po edycji zestawu stare pytania nie zaniżają wyniku). Kolory stanu zawsze z ikoną i podpisem.
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „rejestrowanie statystyk dla każdego ucznia per cały materiał, wyraźne tabele/wykresy w panelu rodzica, który materiał już jest dobrze opanowany, a który należy jeszcze powtarzać”
 
 ## Analizy
 

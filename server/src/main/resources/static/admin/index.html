@@ -51,6 +51,50 @@ td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:6px}
 @media (max-width:640px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
 .goal mark{background:#FFE58A;color:inherit;border-radius:3px}
+/* R-50: statystyki — kolory stanu (zawsze z ikoną i podpisem) */
+:root{--s-good:#0aac23;--s-warn:#fbb315;--s-bad:#dc3c3d;--s-none:light-dark(#E3E9F1,#2D4170)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile .k{font-size:14px;color:var(--soft)}
+.tile .v{font-size:30px;font-weight:800;line-height:1.15}
+.tile .v small{font-size:16px;color:var(--soft);font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;cursor:pointer;background:transparent;min-height:0;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft);margin:6px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart svg{display:block;width:100%;height:auto}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart text{fill:var(--soft);font-size:11px}
+.chart .hit{fill:transparent;cursor:default}
+.chart .hit:hover{fill:var(--line);fill-opacity:.45}
+.tip{position:fixed;z-index:10;background:var(--ink);color:var(--card);border-radius:8px;padding:6px 10px;font-size:14px;pointer-events:none;max-width:260px}
+.filters2 button{min-height:36px;padding:4px 12px;font-size:15px}
+.filters2 button[aria-pressed=true]{background:var(--blu);color:#fff}
+.tablewrap{overflow-x:auto}
+table.mtab{min-width:640px}
+.mtab td,.mtab th{vertical-align:middle}
+.mtab td:first-child{min-width:210px}
+.mtab{font-size:15px}
+.mtab td,.mtab th{padding-left:6px;padding-right:6px}
+.mix{white-space:nowrap;font-size:14px;font-weight:600}
+.mix span{margin-right:6px}
+.mtab tr.area td{font-weight:800;font-size:17px;background:var(--bg);border-top:2px solid var(--line)}
+.mtab tr.topic td{font-weight:700}
+.mtab tr.set td:first-child{padding-left:26px}
+.mtab tr.topic td:first-child{padding-left:12px}
+.seg{display:flex;gap:2px;height:14px;width:100%;min-width:90px;border-radius:4px;overflow:hidden;background:var(--card)}
+.seg i{display:block;height:100%}
+.segwrap{display:flex;align-items:center;gap:8px}
+.segwrap b{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.st{display:inline-block;white-space:nowrap;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700}
+.st.opanowany{background:color-mix(in srgb,var(--s-good) 18%,transparent)}
+.st.do-powtorki{background:color-mix(in srgb,var(--s-warn) 28%,transparent)}
+.st.odswiezyc{background:color-mix(in srgb,#1F7AE0 18%,transparent)}
+.st.nierozpoczety{background:var(--s-none)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lvl{letter-spacing:1px;white-space:nowrap}
+.qimg{height:26px;vertical-align:middle;border-radius:3px}
+.sw{display:inline-block;width:18px;height:14px;border-radius:3px;border:1px solid var(--line);vertical-align:middle}
 .setlist button{display:block;width:100%;text-align:left;background:transparent;border:1px solid var(--line);margin:4px 0;font-weight:500}
 .msg{font-weight:700}
 .ok{color:var(--grn)}.err{color:var(--red)}
@@ -63,6 +107,7 @@ td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
     <h1>Panel rodzica <small class="soft" id="appVer" style="font-size:14px;font-weight:500"></small></h1>
     <nav>
       <button data-tab="goals" aria-pressed="true">Cele</button>
+      <button data-tab="stats" aria-pressed="false">Statystyki</button>
       <button data-tab="material" aria-pressed="false">Materiał</button>
       <button id="logout" class="warn">Wyloguj</button>
     </nav>
@@ -117,6 +162,47 @@ td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
   </div>
 
   <!-- Materiał: zestawy w formacie importu (R-01, R-02) -->
+  <!-- R-50: statystyki ucznia dla całego materiału -->
+  <div id="tab-stats" class="hide">
+    <section class="card">
+      <div class="row" style="margin-top:0;justify-content:space-between">
+        <h2 style="margin:0" id="stTitle">Statystyki</h2>
+        <div class="row" style="margin:0"><select id="stStudent" class="hide" aria-label="Uczeń"></select><button id="stRefresh">↻ Odśwież</button></div>
+      </div>
+      <div class="tiles" id="stTiles"></div>
+      <div class="pills" id="stPills"></div>
+    </section>
+    <section class="card">
+      <h2>Aktywność — ostatnie 30 dni</h2>
+      <div class="legend"><span><i style="background:var(--s-good)"></i>dobre odpowiedzi</span><span><i style="background:var(--s-bad)"></i>błędne odpowiedzi</span></div>
+      <div id="stAct" class="chart"></div>
+    </section>
+    <section class="card">
+      <h2>Opanowanie materiału</h2>
+      <p class="soft" style="margin-top:0">Zestaw jest <b>opanowany</b>, gdy co najmniej 80% pytań jest na poziomie 3 z 5 (kilka dobrych odpowiedzi pod rząd) i w ostatnim tygodniu było najwyżej 20% błędów. Opanowany, ale nie ćwiczony od 3 tygodni — <b>warto odświeżyć</b>.</p>
+      <div class="row filters2" id="stFilter">
+        <button data-f="cwiczone" aria-pressed="true">Ćwiczone</button>
+        <button data-f="" aria-pressed="false">Wszystko</button>
+        <button data-f="do-powtorki" aria-pressed="false">🔁 Do powtórki</button>
+        <button data-f="odswiezyc" aria-pressed="false">⏰ Odświeżyć</button>
+        <button data-f="opanowany" aria-pressed="false">✅ Opanowane</button>
+        <button data-f="nierozpoczety" aria-pressed="false">⬜ Nierozpoczęte</button>
+      </div>
+      <div class="legend"><span><i style="background:var(--s-good)"></i>opanowane</span><span><i style="background:var(--s-warn)"></i>w trakcie nauki</span><span><i style="background:var(--s-none)"></i>jeszcze nie ćwiczone</span></div>
+      <div class="tablewrap"><table class="mtab" id="stTable"></table></div>
+    </section>
+    <section class="card">
+      <h2>Pytania do powtórki</h2>
+      <p class="soft" style="margin-top:0">Pytania z błędami, które nie są jeszcze opanowane — najsłabsze na górze.</p>
+      <div class="tablewrap" id="stWeak"></div>
+    </section>
+    <section class="card">
+      <h2>Testy</h2>
+      <div class="tablewrap" id="stTests"></div>
+    </section>
+    <div id="tip" class="tip hide" role="tooltip"></div>
+  </div>
+
   <div id="tab-material" class="hide">
     <section class="card">
       <h2>Zestawy</h2>
@@ -188,7 +274,8 @@ let tree = [];
 /* ---------- zakładki ---------- */
 document.querySelectorAll("nav [data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav [data-tab]").forEach(x => x.setAttribute("aria-pressed", x === b));
-  ["goals", "material"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
+  ["goals", "stats", "material"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
+  if (b.dataset.tab === "stats") loadStats();
 });
 
 /* ---------- formularz celu ---------- */
@@ -356,6 +443,144 @@ $("logout").onclick = async () => {
 };
 loadTree().then(loadGoals).catch(e => { $("goalList").innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 loadImages().catch(e => msg("imgMsg", e.message, false));
+
+/* ---------- statystyki (R-50) ---------- */
+const ST = { opanowany: ["✅", "opanowane"], "do-powtorki": ["🔁", "do powtórki"], odswiezyc: ["⏰", "warto odświeżyć"], nierozpoczety: ["⬜", "nie ćwiczone"] };
+let stats = null, stFilter = "cwiczone";
+const ago = iso => {
+  if (!iso) return "—";
+  const d = Math.floor((Date.now() - new Date(iso)) / 864e5);
+  return d <= 0 ? "dziś" : d === 1 ? "wczoraj" : d + " dni temu";
+};
+const plDay = iso => { const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString("pl-PL", { weekday: "short", day: "numeric", month: "numeric" }); };
+const pctOrDash = v => v == null ? "—" : v + "%";
+/** Treść pytania czytelnie: znaczniki obrazków jako miniatury / opisy. */
+function prettyQ(q) {
+  return esc(q)
+    .replace(/\[obraz ([a-z0-9][a-z0-9._\/-]*)\]\s*/g, (_, p) => p.includes("..") ? "" : `<img class="qimg" src="/obrazy/${p}" alt=""> `)
+    .replace(/\[ang ([a-z0-9-]+)\]/g, (_, c) => `<img class="qimg" src="/obrazy/ang/${c}.svg" alt="">`)
+    .replace(/\[flaga ([a-z]{2})\]/g, (_, c) => `<img class="qimg" src="/obrazy/flagi/${c}.svg" alt="">`)
+    .replace(/\[europa ([a-z]{2})\]\s*/g, (_, c) => `🗺️ <b>${c.toUpperCase()}</b> `)
+    .replace(/\[zegary (\S+) (\S+)\]\s*/g, "🕒 $1 → $2 ")
+    .replace(/\[zegar (\S+)\]\s*/g, "🕒 $1 ")
+    .replace(/\[kolor (#[0-9a-fA-F]{3,6})\]\s*/g, (_, h) => `<span class="sw" style="background:${h}"></span> `)
+    .replace(/\[mapa [^\]]*\]\s*/g, "🗺️ ")
+    .replace(/\[słuchaj ([^\]]*)\]\s*/g, (_, t) => `🎧 <i>${t.length > 70 ? t.slice(0, 70) + "…" : t}</i> `);
+}
+function tip(e, html) {
+  const t = $("tip"); if (!html) { t.classList.add("hide"); return; }
+  t.innerHTML = html; t.classList.remove("hide");
+  const x = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8), y = e.clientY - t.offsetHeight - 12;
+  t.style.left = x + "px"; t.style.top = (y < 8 ? e.clientY + 18 : y) + "px";
+}
+async function loadStats() {
+  try {
+    const students = await api("GET", "/api/stats/students");
+    const sel = $("stStudent"), cur = sel.value || "1";
+    sel.innerHTML = students.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+    sel.value = cur; sel.classList.toggle("hide", students.length < 2);
+    stats = await api("GET", "/api/stats?student=" + encodeURIComponent(sel.value));
+    renderStats();
+  } catch (e) { $("stTiles").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+$("stRefresh").onclick = loadStats; $("stStudent").onchange = loadStats;
+$("stFilter").onclick = e => {
+  const b = e.target.closest("button[data-f]"); if (!b) return;
+  stFilter = b.dataset.f;
+  $("stFilter").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderTable();
+};
+$("stPills").onclick = e => { const p = e.target.closest("[data-f]"); if (p) $("stFilter").querySelector(`[data-f="${p.dataset.f}"]`).click(); };
+function renderStats() {
+  const s = stats.summary;
+  $("stTitle").textContent = "Statystyki: " + stats.studentName;
+  $("stTiles").innerHTML = [
+    ["Opanowane pytania", `${s.mastered} <small>z ${s.items} (${s.masteredPct}%)</small>`],
+    ["Przećwiczone pytania", `${s.practiced} <small>z ${s.items}</small>`],
+    ["Odpowiedzi w 7 dni", `${s.answers7}`],
+    ["Skuteczność w 7 dni", pctOrDash(s.accuracy7)],
+    ["Dni z nauką (30 dni)", `${s.activeDays30} <small>z 30</small>`],
+    ["Ostatnia nauka", ago(s.lastAt)]
+  ].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  $("stPills").innerHTML = Object.entries(s.setsByStatus).map(([k, n]) =>
+    `<button class="pill" data-f="${k}" title="Pokaż w tabeli">${ST[k][0]} ${ST[k][1]}: <b>${n}</b> ${n === 1 ? "zestaw" : n > 1 && n < 5 ? "zestawy" : "zestawów"}</button>`).join("");
+  renderActivity(); renderTable(); renderWeak(); renderTests();
+}
+function renderActivity() {
+  const days = stats.activity, W = 720, H = 190, L = 34, B = 24, T = 10, n = days.length, bw = (W - L) / n;
+  const max = Math.max(4, ...days.map(d => d.correct + d.wrong));
+  const step = max <= 10 ? 2 : max <= 25 ? 5 : max <= 60 ? 10 : Math.ceil(max / 5 / 10) * 10, top = Math.ceil(max / step) * step;
+  const y = v => T + (H - T - B) * (1 - v / top);
+  let g = "";
+  for (let v = 0; v <= top; v += step) g += `<line class="grid" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  days.forEach((d, i) => {
+    const x = L + i * bw + 2, w = bw - 4, c = d.correct, b = d.wrong;
+    if (c) g += `<path d="${bar(x, y(c), w, y(0) - y(c), !b)}" fill="var(--s-good)"/>`;
+    if (b) g += `<path d="${bar(x, y(c + b), w, y(c) - y(c + b) - (c ? 2 : 0), true)}" fill="var(--s-bad)"/>`;
+    if ((n - 1 - i) % 7 === 0) g += `<text x="${i === n - 1 ? W : x + w / 2}" y="${H - 6}" text-anchor="${i === n - 1 ? "end" : "middle"}">${i === n - 1 ? "dziś" : plDay(d.date)}</text>`;
+    g += `<rect class="hit" x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" data-i="${i}"/>`;
+  });
+  $("stAct").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Odpowiedzi dzień po dniu, ostatnie 30 dni">${g}</svg>`;
+  $("stAct").onmousemove = e => {
+    const r = e.target.closest(".hit"); if (!r) { tip(e); return; }
+    const d = days[+r.dataset.i], all = d.correct + d.wrong;
+    tip(e, `<b>${plDay(d.date)}</b><br>${all ? `dobre: ${d.correct} · błędne: ${d.wrong}<br>skuteczność: ${Math.round(100 * d.correct / all)}%` : "bez nauki"}`);
+  };
+  $("stAct").onmouseleave = e => tip(e);
+}
+/** Słupek z zaokrąglonym górnym końcem (4px), płaski u podstawy. */
+function bar(x, y, w, h, roundTop) {
+  if (h <= 0) return "";
+  const r = roundTop ? Math.min(4, h, w / 2) : 0;
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function segHtml(nd) {
+  const c = nd.counts, todo = c.items - c.practiced, wip = c.practiced - c.mastered;
+  const t = `opanowane: ${c.mastered} · w trakcie: ${wip} · nie ćwiczone: ${todo} (z ${c.items})`;
+  return `<div class="segwrap" data-tip="${esc(t)}"><div class="seg">${c.mastered ? `<i style="flex:${c.mastered};background:var(--s-good)"></i>` : ""}${wip ? `<i style="flex:${wip};background:var(--s-warn)"></i>` : ""}${todo ? `<i style="flex:${todo};background:var(--s-none)"></i>` : ""}</div><b>${nd.masteredPct}%</b></div>`;
+}
+/** Obszar / temat: ile zestawów w każdym stanie (bez jednego, mylącego stanu dla całości). */
+function mix(nd) {
+  const sets = nd.children.flatMap(c => c.children.length ? c.children : [c]), cnt = {};
+  sets.forEach(x => cnt[x.status] = (cnt[x.status] || 0) + 1);
+  return `<span class="mix">` + Object.keys(ST).filter(k => cnt[k]).map(k => `<span title="${ST[k][1]}: ${cnt[k]}">${ST[k][0]} ${cnt[k]}</span>`).join(" ") + `</span>`;
+}
+function renderTable() {
+  const row = (nd, cls) => `<tr class="${cls}"><td>${esc(nd.name)} <span class="soft" style="font-weight:400">· ${nd.counts.items} pyt.</span></td><td>${segHtml(nd)}</td>
+    <td class="num">${pctOrDash(nd.accuracyPct)}</td><td class="num">${nd.counts.answers7 ? `${nd.errorPct7d}% <span class="soft">(${nd.counts.errors7}/${nd.counts.answers7})</span>` : "—"}</td>
+    <td class="num">${nd.daysSince == null ? "—" : ago(nd.counts.lastAt)}</td><td>${cls === "set" ? `<span class="st ${nd.status}">${ST[nd.status][0]} ${ST[nd.status][1]}</span>` : mix(nd)}</td></tr>`;
+  let h = `<tr><th>Materiał</th><th style="min-width:150px">Opanowanie</th><th>Skuteczność</th><th>Błędy w 7 dni</th><th>Ostatnio</th><th>Stan</th></tr>`, shown = 0;
+  for (const a of stats.areas) {
+    let ah = "";
+    for (const t of a.children) {
+      const sets = t.children.filter(x => !stFilter || x.status === stFilter || (stFilter === "cwiczone" && x.status !== "nierozpoczety"));
+      if (!sets.length) continue;
+      shown += sets.length;
+      ah += row(t, "topic") + sets.map(x => row(x, "set")).join("");
+    }
+    if (ah) h += row(a, "area") + ah;
+  }
+  $("stTable").innerHTML = shown ? h : `<tr><td class="soft">Brak zestawów w tym stanie.</td></tr>`;
+}
+$("stTable").onmousemove = e => { const s = e.target.closest("[data-tip]"); tip(e, s && esc(s.dataset.tip)); };
+$("stTable").onmouseleave = e => tip(e);
+function renderWeak() {
+  const w = stats.weak;
+  $("stWeak").innerHTML = !w.length ? `<p class="soft">Nie ma pytań z błędami do powtórki 👍</p>` :
+    `<table><tr><th>Pytanie</th><th>Dobra odpowiedź</th><th>Zestaw</th><th>Błędy / dobre</th><th>Poziom</th><th>Ostatnio</th></tr>` +
+    w.map(x => `<tr><td>${prettyQ(x.question)}</td><td><b>${prettyQ(x.answer)}</b></td><td class="soft">${esc(x.setName)}</td>
+      <td class="num"><span class="err">${x.bad}</span> / ${x.ok}</td>
+      <td class="lvl" title="poziom ${x.level} z 5">${"●".repeat(x.level)}${"○".repeat(5 - x.level)}</td><td class="num">${ago(x.lastAt)}</td></tr>`).join("") + `</table>`;
+}
+function renderTests() {
+  const t = stats.tests;
+  $("stTests").innerHTML = !t.length ? `<p class="soft">Nie było jeszcze testów. Test odblokowuje się po przejściu całego materiału celu w trybie nauki.</p>` :
+    `<table><tr><th>Kiedy</th><th>Zestawy</th><th style="min-width:180px">Wynik</th></tr>` +
+    t.map(x => `<tr><td class="num">${new Date(x.endedAt).toLocaleString("pl-PL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
+      <td>${x.setNames.map(esc).join(", ")}</td>
+      <td><div class="segwrap"><div class="seg"><i style="flex:${x.correct};background:${x.pct >= 90 ? "var(--s-good)" : x.pct >= 70 ? "var(--s-warn)" : "var(--s-bad)"}"></i>${x.questions - x.correct ? `<i style="flex:${x.questions - x.correct};background:var(--s-none)"></i>` : ""}</div><b>${x.pct}%</b></div>
+      <span class="soft">${x.correct} z ${x.questions} · ${x.pct >= 90 ? "✅ świetnie" : x.pct >= 70 ? "🙂 dobrze" : "🔁 do poprawy"}</span></td></tr>`).join("") + `</table>`;
+}
 
 /* ---------- imię ucznia (R-49) i wersja (R-48) ---------- */
 async function loadStudent() {

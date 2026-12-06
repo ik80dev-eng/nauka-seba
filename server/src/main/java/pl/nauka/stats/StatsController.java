@@ -1,0 +1,38 @@
+package pl.nauka.stats;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Panel rodzica (R-50), tylko rodzic:
+ * GET /api/stats?student=1  — statystyki ucznia dla całego materiału
+ * GET /api/stats/students   — lista uczniów do wyboru
+ */
+@RestController
+@RequestMapping("/api/stats")
+public class StatsController {
+
+    private final StatsService stats;
+    private final JdbcTemplate jdbc;
+
+    public StatsController(StatsService stats, JdbcTemplate jdbc) {
+        this.stats = stats;
+        this.jdbc = jdbc;
+    }
+
+    @GetMapping
+    public StatsService.Stats get(@RequestParam(name = "student", defaultValue = "1") long student) {
+        return stats.stats(student);
+    }
+
+    @GetMapping("/students")
+    public List<Map<String, Object>> students() {
+        return jdbc.queryForList("SELECT id, name FROM student ORDER BY id");
+    }
+}

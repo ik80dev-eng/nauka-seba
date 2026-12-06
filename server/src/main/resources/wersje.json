@@ -1,7 +1,20 @@
 {
   "versions": [
     {
-      "version": "1.7.0", "date": "2026-12-06", "title": "Imię ucznia i „Co nowego”",
+      "version": "1.8.0",
+      "date": "2026-12-06",
+      "title": "Statystyki dla rodzica",
+      "changes": [
+        "Panel rodzica: nowa zakładka „Statystyki” dla całego materiału",
+        "Każdy zestaw z paskiem opanowania i stanem: opanowane, do powtórki, warto odświeżyć, nie ćwiczone",
+        "Wykres aktywności z ostatnich 30 dni: dobre i błędne odpowiedzi dzień po dniu",
+        "Lista najsłabszych pytań do powtórki i wyniki testów"
+      ]
+    },
+    {
+      "version": "1.7.0",
+      "date": "2026-12-06",
+      "title": "Imię ucznia i „Co nowego”",
       "changes": [
         "Uczeń podaje swoje imię przy pierwszym uruchomieniu — aplikacja wita go po imieniu i chwali na koniec rundy",
         "Na ekranie startowym widać numer wersji, a po aktualizacji jednorazowo pokazuje się „Co nowego”",
@@ -10,7 +23,9 @@
       ]
     },
     {
-      "version": "1.6.0", "date": "2026-12-06", "title": "Rozumienie ze słuchu",
+      "version": "1.6.0",
+      "date": "2026-12-06",
+      "title": "Rozumienie ze słuchu",
       "changes": [
         "Nowy temat w angielskim: rozumienie ze słuchu — lektor czyta tekst, uczeń wybiera słowo, zdanie albo obrazek",
         "Od pojedynczych słów, przez krótkie zdania i dialogi, po dłuższe teksty z kilkoma pytaniami",
@@ -19,7 +34,9 @@
       ]
     },
     {
-      "version": "1.5.0", "date": "2026-12-06", "title": "Obrazki w pytaniach",
+      "version": "1.5.0",
+      "date": "2026-12-06",
+      "title": "Obrazki w pytaniach",
       "changes": [
         "Mapa Europy z zaznaczonym krajem — „Jaki to kraj?” (46 krajów)",
         "Flagi Europy z podobnymi flagami do wyboru",
@@ -30,7 +47,9 @@
       ]
     },
     {
-      "version": "1.4.0", "date": "2026-12-06", "title": "Nowe tematy: jednostki, czas, kierunki",
+      "version": "1.4.0",
+      "date": "2026-12-06",
+      "title": "Nowe tematy: jednostki, czas, kierunki",
       "changes": [
         "Matematyka: zamiana jednostek (długość, masa, czas, pieniądze)",
         "Matematyka: data i czas — zegar, godziny, upływ czasu, kalendarz",
@@ -38,14 +57,18 @@
       ]
     },
     {
-      "version": "1.3.0", "date": "2026-12-06", "title": "Wymóg wymowy",
+      "version": "1.3.0",
+      "date": "2026-12-06",
+      "title": "Wymóg wymowy",
       "changes": [
         "Rodzic może wymagać wymowy: uczeń mówi zdanie do mikrofonu, najwyżej N prób, potem może iść dalej",
         "Serwer działa na 32-bitowej malince (Java 17)"
       ]
     },
     {
-      "version": "1.2.0", "date": "2026-12-06", "title": "Nauka do skutku i test",
+      "version": "1.2.0",
+      "date": "2026-12-06",
+      "title": "Nauka do skutku i test",
       "changes": [
         "Etap „Poznaj”: nowe pytanie najpierw z odpowiedzią i wymową",
         "Każde pytanie trzeba zaliczyć kilka razy pod rząd; błędne wracają szybciej",
@@ -54,7 +77,9 @@
       ]
     },
     {
-      "version": "1.1.0", "date": "2026-12-05", "title": "Serwer, cele i panel rodzica",
+      "version": "1.1.0",
+      "date": "2026-12-05",
+      "title": "Serwer, cele i panel rodzica",
       "changes": [
         "Serwer z bazą danych w Dockerze, logowanie rodzica, HTTPS",
         "Panel rodzica: cele nauki ze wskaźnikami i terminem, edycja zestawów pytań",
@@ -63,7 +88,9 @@
       ]
     },
     {
-      "version": "1.0.0", "date": "2026-12-05", "title": "Pierwsze aplikacje",
+      "version": "1.0.0",
+      "date": "2026-12-05",
+      "title": "Pierwsze aplikacje",
       "changes": [
         "Angielski do skutku — zestawy na sprawdzian",
         "Cechy podzielności z wyjaśnieniami i testem",
@@ -74,7 +101,8 @@
   ],
   "features": [
     {
-      "group": "Dla ucznia", "icon": "🎒",
+      "group": "Dla ucznia",
+      "icon": "🎒",
       "items": [
         "Ekran startowy z bieżącymi celami i paskiem postępu",
         "Nauka do skutku: każde pytanie trzeba zaliczyć kilka razy pod rząd",
@@ -88,10 +116,12 @@
       ]
     },
     {
-      "group": "Dla rodzica", "icon": "🧑‍🏫",
+      "group": "Dla rodzica",
+      "icon": "🧑‍🏫",
       "items": [
         "Cele nauki: zakres materiału, liczba powtórek, wskaźniki i termin",
         "Postęp do celu: opanowane pytania, wynik testu, dni z ćwiczeniami, błędy",
+        "Statystyki całego materiału: co opanowane, co powtórzyć, aktywność i testy",
         "Wyszukiwarka celów z filtrem stanu i obszaru",
         "Własne zestawy pytań w prostym formacie tekstowym",
         "Wgrywanie obrazków do pytań",
@@ -100,7 +130,8 @@
       ]
     },
     {
-      "group": "Technika", "icon": "⚙️",
+      "group": "Technika",
+      "icon": "⚙️",
       "items": [
         "Serwer Spring Boot z bazą SQLite w Dockerze — laptop albo Raspberry Pi",
         "HTTPS przez DuckDNS i Let's Encrypt albo nginx",
