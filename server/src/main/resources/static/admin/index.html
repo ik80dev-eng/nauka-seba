@@ -167,6 +167,7 @@ async function loadGoals() {
         <div class="soft">${esc(areaName(g.areaId))} · zestawy: ${esc(g.setIds.join(", "))} · pytań: ${v.poolSize} · powtórki: ${g.need}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
         <div class="bar"><i style="width:${v.progressPct}%"></i></div>
         <div><b>${v.progressPct}%</b> drogi do celu${v.achieved ? ' — <b class="ok">cel osiągnięty 🎉</b>' : ""}</div>
+        <div class="soft">Poznane w trybie nauki: <b>${v.learned || 0} z ${v.poolSize}</b> · test ${v.testUnlocked ? "odblokowany 🔓" : "zablokowany 🔒 (najpierw cały materiał w nauce)"}</div>
         <table><tr><th>Wskaźnik</th><th>Teraz</th><th>Cel</th><th></th></tr>${v.metrics.map(m =>
           `<tr><td>${esc(m.label)}</td><td>${m.value == null ? "—" : m.value + m.unit}</td><td>${m.id === "bledy" ? "≤ " : "≥ "}${m.target}${m.unit}</td><td>${m.met ? "✅" : ""}</td></tr>`).join("")}</table>
         <div class="row">${g.status !== "aktywny" ? `<button data-st="aktywny" data-id="${g.id}">Ustaw jako bieżący</button>` : ""}

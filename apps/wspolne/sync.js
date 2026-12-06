@@ -73,9 +73,12 @@
   }
   function schedule(ms) { clearTimeout(timer); timer = setTimeout(flush, ms); }
 
-  function answer(setId, itemKey, correct) {
+  // learned: ta odpowiedź zamknęła serię dobrych pod rząd w trybie nauki (R-39)
+  function answer(setId, itemKey, correct, learned) {
     const q = load(QUEUE, { events: [], sessions: [] });
-    q.events.push({ id: uid(), setId, itemKey, correct: !!correct, at: new Date().toISOString() });
+    const e = { id: uid(), setId, itemKey, correct: !!correct, at: new Date().toISOString() };
+    if (learned) e.learned = true;
+    q.events.push(e);
     store(QUEUE, q);
     schedule(1500);
   }

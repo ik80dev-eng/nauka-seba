@@ -31,7 +31,7 @@ public class GoalController {
     static final long STUDENT = 1;
     private static final Set<String> STATUSES = Set.of("aktywny", "osiągnięty", "zakończony");
 
-    public record PoolItem(String setId, String key, String question, List<String> answers, List<String> wrong, String hint) {}
+    public record PoolItem(String setId, String key, String question, List<String> answers, List<String> wrong, String hint, boolean reversed) {}
 
     private final GoalService goals;
     private final MaterialService material;
@@ -58,7 +58,7 @@ public class GoalController {
         return g.setIds().stream()
             .flatMap(setId -> material.items(List.of(setId)).stream()
                 .filter(i -> pool.contains(setId + "\u0000" + i.key()))
-                .map(i -> new PoolItem(setId, i.key(), i.question(), i.answers(), i.wrong(), i.hint())))
+                .map(i -> new PoolItem(setId, i.key(), i.question(), i.answers(), i.wrong(), i.hint(), i.reversed())))
             .toList();
     }
 

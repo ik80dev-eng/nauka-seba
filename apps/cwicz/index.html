@@ -15,28 +15,33 @@ main{max-width:640px;margin:0 auto}
 .card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 5px 0 var(--line);margin-bottom:14px}
 .bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--grn);transition:width .4s}
+.bar.learn i{background:var(--blu)}
 .q{font-size:clamp(24px,6vw,32px);font-weight:800;line-height:1.3;margin:6px 0 18px;overflow-wrap:anywhere}
 .gap{display:inline-block;min-width:3.2em;border-bottom:4px solid var(--blu);color:var(--blu);text-align:center}
 .gap.ok{color:var(--grn);border-color:var(--grn)}
 .choices{display:grid;gap:10px}
 button{font:inherit;font-weight:800;border:0;border-radius:16px;cursor:pointer;min-height:56px;padding:10px 16px;color:inherit;background:var(--line)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
 .choice{background:var(--bg);box-shadow:0 4px 0 var(--line);text-align:left}
 .choice.good{background:var(--grn);color:#fff}
 .choice.badc{background:var(--red);color:#fff}
 .choice:disabled{opacity:.45;cursor:default}
 .choice.good:disabled{opacity:1}
-.go{background:var(--grn);color:#fff;box-shadow:0 4px 0 #1d7a35;width:100%;font-size:22px}
-.row{display:flex;gap:10px}
+.go{background:var(--grn);color:#fff;box-shadow:0 4px 0 #1d7a35;width:100%;font-size:22px;display:block;text-align:center;text-decoration:none;border-radius:16px;padding:12px 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
 input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px solid var(--line);background:transparent;color:inherit;padding:10px 14px;min-height:56px}
 .fb{margin-top:14px;padding:14px 16px;border-radius:14px;font-weight:700}
 .fb.ok{background:color-mix(in srgb,var(--grn) 18%,transparent)}
 .fb.no{background:color-mix(in srgb,var(--red) 16%,transparent)}
+.fb.info{background:color-mix(in srgb,var(--blu) 14%,transparent)}
 .fb small{display:block;font-weight:500;color:var(--soft)}
 .muted{color:var(--soft);font-size:16px}
-.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}
-.dots i.on{background:var(--grn)}
+.tag{display:inline-block;background:var(--blu);color:#fff;font-size:14px;font-weight:800;border-radius:8px;padding:2px 10px;margin-bottom:6px}
+.hint{font-size:18px;color:var(--soft);margin:-8px 0 16px}
+.say{display:flex;gap:10px;margin-top:12px}
+.say button{flex:1;background:var(--bg);box-shadow:0 4px 0 var(--line)}
+.say button.rec{background:var(--red);color:#fff}
 .big{font-size:56px;font-weight:900;margin:4px 0}
 .hide{display:none!important}
 </style>
@@ -45,21 +50,36 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
 <main>
   <div class="top"><a href="../../" aria-label="Wróć na start">← Start</a><h1 id="title">Ćwiczenie</h1></div>
 
-  <div class="card" id="scrLoad"><p id="loadMsg">Wczytuję materiał…</p></div>
+  <div class="card" id="scrLoad"><p id="loadMsg">Wczytuję materiał…</p><div id="loadAct"></div></div>
 
   <div id="scrPlay" class="hide">
     <div class="card">
       <div class="muted" id="status"></div>
       <div class="bar" style="margin-top:8px"><i id="roundBar" style="width:0"></i></div>
+      <div class="muted" id="learnStatus" style="margin-top:10px"></div>
+      <div class="bar learn hide" id="learnBarBox" style="margin-top:6px;height:10px"><i id="learnBar" style="width:0"></i></div>
     </div>
-    <div class="card">
+
+    <!-- R-39: etap „Poznaj” — nowe pytanie najpierw pokazane z odpowiedzią i wymową -->
+    <div class="card hide" id="intro">
+      <span class="tag">Poznaj</span> <span class="muted" id="introCount"></span>
+      <div class="q" id="introQ"></div>
+      <div class="hint" id="introHint"></div>
+      <div class="say" id="introSay"></div>
+      <div id="introFb" class="fb hide" aria-live="polite"></div>
+      <button id="introNext" class="go" style="margin-top:14px">Rozumiem, dalej →</button>
+    </div>
+
+    <div class="card hide" id="quiz">
       <div class="q" id="q"></div>
       <div class="choices" id="choices"></div>
       <form id="typeForm" class="row hide" autocomplete="off">
         <input id="typeIn" aria-label="Twoja odpowiedź" autocapitalize="off" spellcheck="false">
-        <button class="go" style="width:auto">OK</button>
+        <button class="go" style="width:auto;flex:0 0 auto">OK</button>
       </form>
       <div id="fb" class="fb hide" aria-live="polite"></div>
+      <div class="say hide" id="quizSay"></div>
+      <div id="sayFb" class="fb hide" aria-live="polite"></div>
       <button id="nextBtn" class="go hide" style="margin-top:14px">Dalej →</button>
     </div>
   </div>
@@ -71,6 +91,7 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
     <div id="endMistakes" class="muted"></div>
     <div class="row" style="margin-top:14px">
       <button class="go" id="againBtn">Jeszcze raz</button>
+      <a class="go hide" id="testBtn" href="#">Zrób test</a>
       <button id="homeBtn">Start</button>
     </div>
   </div>
@@ -88,25 +109,109 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 const goalId = S && S.param("goal");
 const mode = S && S.param("tryb") === "test" ? "test" : "nauka";
-let goal = null, items = [], lv = {}, G = null, cur = null;
+let goal = null, card = null, items = [], lv = {}, learned = new Set(), G = null, cur = null, english = false;
 const k = it => it.setId + "\u0000" + it.key;
+const goalLink = test => "./?goal=" + encodeURIComponent(goalId) + (test ? "&tryb=test" : "");
 
-function fail(msg) { $("loadMsg").textContent = msg; }
+function fail(msg, actHtml) { $("loadMsg").textContent = msg; $("loadAct").innerHTML = actHtml || ""; }
 
+/* ---------- wymowa: czytanie na głos i mikrofon (R-27) ---------- */
+let voices = [];
+const vScore = v => (/natural/i.test(v.name) ? 100 : 0) + (/online/i.test(v.name) ? 60 : 0) + (/google/i.test(v.name) ? 50 : 0) + (/^en[-_]GB/i.test(v.lang) ? 8 : /^en[-_]US/i.test(v.lang) ? 5 : 0);
+function loadVoices() { try { voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a)); } catch (e) { voices = []; } }
+try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {}
+const canSpeak = () => english && !!window.speechSynthesis;
+function speak(t) {
+  if (!canSpeak() || !t) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    if (voices[0]) { u.voice = voices[0]; u.lang = voices[0].lang; } else u.lang = "en-GB";
+    u.rate = 0.9; speechSynthesis.speak(u);
+  } catch (e) {}
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const canListen = () => english && !!SR && window.isSecureContext;
+const plain = s => s.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+/** Zdanie do przeczytania: pytanie z wstawioną odpowiedzią; słówka — angielska strona. */
+function sentence(it) {
+  if (it.question.includes("___")) return plain(it.question.replace(/___/g, it.answers[0]));
+  return it.reversed ? plain(it.question) : plain(it.answers[0]);
+}
+const words = s => norm(s).replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
+let rec = null;
+function listen(target, btn, out) {
+  if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const r = new SR(); rec = r;
+  r.lang = "en-GB"; r.interimResults = false; r.maxAlternatives = 5;
+  btn.classList.add("rec"); btn.textContent = "🎤 Słucham…";
+  out.className = "fb info"; out.textContent = "Powiedz po angielsku: " + target;
+  let got = false;
+  r.onresult = e => {
+    got = true;
+    const alts = Array.from(e.results[0]).map(a => a.transcript);
+    const ok = alts.some(a => words(a) === words(target));
+    out.className = "fb " + (ok ? "ok" : "no");
+    out.innerHTML = ok ? "Świetna wymowa! ✓" : `Usłyszałem: „${esc(alts[0] || "")}”<small>Posłuchaj (🔊) i spróbuj jeszcze raz.</small>`;
+  };
+  r.onerror = e => {
+    got = true;
+    out.className = "fb no";
+    out.textContent = e.error === "not-allowed" || e.error === "service-not-allowed"
+      ? "Przeglądarka nie pozwala użyć mikrofonu. Zezwól na mikrofon dla tej strony."
+      : e.error === "no-speech" ? "Nic nie usłyszałem. Spróbuj jeszcze raz, trochę głośniej." : "Nie udało się rozpoznać mowy (" + e.error + ").";
+  };
+  r.onend = () => {
+    btn.classList.remove("rec"); btn.textContent = "🎤 Powiedz";
+    if (!got) { out.className = "fb no"; out.textContent = "Nic nie usłyszałem. Spróbuj jeszcze raz."; }
+    if (rec === r) rec = null;
+  };
+  try { r.start(); } catch (e) { r.onend(); }
+}
+/** Przyciski 🔊 / 🎤 dla zdania; out = miejsce na wynik mikrofonu. */
+function sayButtons(box, it, out) {
+  box.innerHTML = "";
+  out.classList.add("hide");
+  if (!canSpeak() && !canListen()) { box.classList.add("hide"); return; }
+  const t = sentence(it);
+  if (canSpeak()) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "🔊 Posłuchaj";
+    b.onclick = () => speak(t); box.append(b);
+  }
+  if (canListen()) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "🎤 Powiedz";
+    b.onclick = () => listen(t, b, out); box.append(b);
+  }
+  box.classList.remove("hide");
+}
+
+/* ---------- start ---------- */
 async function init() {
   if (!S || !S.isServer || !goalId) { fail("To ćwiczenie działa z serwera. Wróć na start."); return; }
   try {
     const [home, its, prog] = await Promise.all([
       S.getJSON("api/home"), S.getJSON("api/goals/" + goalId + "/items"), S.getJSON("api/progress").catch(() => ({ data: [] }))]);
-    const card = home.data.find(c => String(c.goal.goal.id) === String(goalId));
+    card = home.data.find(c => String(c.goal.goal.id) === String(goalId));
     if (!card) { fail("Ten cel nie jest już aktywny. Wróć na start."); return; }
-    goal = card.goal.goal; items = its.data;
-    prog.data.forEach(p => { lv[p.setId + "\u0000" + p.itemKey] = { l: p.level, err: "" }; });
-    $("title").textContent = goal.name;
+    goal = card.goal.goal; items = its.data; english = card.areaId === "angielski";
+    prog.data.forEach(p => {
+      lv[p.setId + "\u0000" + p.itemKey] = { l: p.level, err: "" };
+      if (p.learned) learned.add(p.setId + "\u0000" + p.itemKey);
+    });
+    $("title").textContent = goal.name + (mode === "test" ? " — test" : " — nauka");
     if (!items.length) { fail("Ten cel nie ma pytań. Poproś rodzica o sprawdzenie materiału."); return; }
+    // R-39: test dopiero po przejściu całego materiału w trybie nauki
+    if (mode === "test" && learnedCount() < items.length) {
+      fail(`Test odblokuje się, gdy przejdziesz cały materiał w trybie nauki. Poznane: ${learnedCount()} z ${items.length}.`,
+        `<a class="go" href="${goalLink(false)}">Ćwicz w trybie nauki</a>`);
+      return;
+    }
     start();
   } catch (e) { fail("Nie mogę połączyć się z serwerem, a materiał nie był jeszcze pobrany. Spróbuj za chwilę."); }
 }
+
+const learnedCount = () => items.filter(it => learned.has(k(it))).length;
 
 function start() {
   const need = Math.max(1, goal.need || 3);
@@ -114,16 +219,42 @@ function start() {
     const plan = shuffle(items).slice(0, Math.min(TEST_LEN, items.length));
     G = { mode, plan, i: 0, good: 0, total: plan.length, mistakes: [], startedAt: new Date().toISOString() };
   } else {
+    // R-39: najpierw pytania jeszcze niepoznane, po kolei; gdy wszystko poznane — powtórka najsłabszych
+    const fresh = items.filter(it => !learned.has(k(it)));
     const w = it => { const s = lv[k(it)] || { l: 0 }; return (MAXL + 1 - s.l) + (s.err === today() ? 3 : 0) + Math.random() * 2; };
-    const round = items.slice().sort((a, b) => w(b) - w(a)).slice(0, Math.min(ROUND, items.length));
+    const round = fresh.length ? fresh.slice(0, ROUND) : items.slice().sort((a, b) => w(b) - w(a)).slice(0, Math.min(ROUND, items.length));
     G = { mode, round, need, streak: new Map(round.map(it => [it, 0])), wait: new Map(round.map(it => [it, 0])),
-          asked: 0, good: 0, bad: 0, mistakes: [], startedAt: new Date().toISOString(), last: null };
+          intro: round.filter(it => !learned.has(k(it))), introAt: 0, introTotal: 0,
+          asked: 0, good: 0, bad: 0, newlyLearned: 0, mistakes: [], startedAt: new Date().toISOString(), last: null };
+    G.introTotal = G.intro.length;
   }
   ["scrLoad", "scrEnd"].forEach(s => $(s).classList.add("hide"));
   $("scrPlay").classList.remove("hide");
-  next();
+  if (G.mode !== "test" && G.intro.length) showIntro(); else next();
 }
 
+/* ---------- etap „Poznaj” ---------- */
+function showIntro() {
+  const it = G.intro[G.introAt];
+  $("quiz").classList.add("hide"); $("intro").classList.remove("hide");
+  renderStatus();
+  $("introCount").textContent = `nowe pytanie ${G.introAt + 1} z ${G.introTotal}`;
+  const q = esc(it.question), a = `<span class="gap ok">${esc(it.answers[0])}</span>`;
+  $("introQ").innerHTML = q.includes("___") ? q.replace(/___/g, a) : q + " → " + a;
+  $("introHint").textContent = it.hint || "";
+  sayButtons($("introSay"), it, $("introFb"));
+  speak(sentence(it));
+  $("introNext").focus();
+}
+$("introNext").onclick = () => {
+  if (rec) { try { rec.abort(); } catch (e) {} }
+  G.introAt++;
+  if (G.introAt < G.intro.length) { showIntro(); return; }
+  $("intro").classList.add("hide");
+  next();
+};
+
+/* ---------- ćwiczenie do skutku / test ---------- */
 function pickNext() {
   if (G.mode === "test") return G.i < G.plan.length ? G.plan[G.i++] : null;
   const open = G.round.filter(it => G.streak.get(it) < G.need);
@@ -139,12 +270,19 @@ function renderStatus() {
   if (G.mode === "test") {
     $("status").textContent = `Test: pytanie ${G.i} z ${G.total}`;
     $("roundBar").style.width = ((G.i - 1) / G.total * 100) + "%";
-  } else {
-    const done = G.round.reduce((a, it) => a + Math.min(G.need, G.streak.get(it)), 0);
-    const all = G.round.length * G.need;
-    $("status").textContent = `Runda: ${G.round.filter(it => G.streak.get(it) >= G.need).length} z ${G.round.length} pytań zaliczone (każde ${G.need}× pod rząd)`;
-    $("roundBar").style.width = (done / all * 100) + "%";
+    $("learnStatus").textContent = ""; $("learnBarBox").classList.add("hide");
+    return;
   }
+  const done = G.round.reduce((a, it) => a + Math.min(G.need, G.streak.get(it)), 0);
+  const all = G.round.length * G.need;
+  $("status").textContent = `Runda: ${G.round.filter(it => G.streak.get(it) >= G.need).length} z ${G.round.length} pytań zaliczone (każde ${G.need}× pod rząd)`;
+  $("roundBar").style.width = (done / all * 100) + "%";
+  const n = learnedCount();
+  $("learnStatus").textContent = n >= items.length
+    ? `Cały materiał poznany (${items.length} z ${items.length}) — test jest odblokowany 🔓`
+    : `Poznane w trybie nauki: ${n} z ${items.length}. Test odblokuje się po poznaniu wszystkich.`;
+  $("learnBarBox").classList.remove("hide");
+  $("learnBar").style.width = (n / items.length * 100) + "%";
 }
 
 function showQ(it, filled) {
@@ -157,9 +295,11 @@ function showQ(it, filled) {
 function next() {
   cur = pickNext();
   if (!cur) { finish(); return; }
-  G.last = cur; cur.firstTry = true; cur.fixing = false;
+  $("intro").classList.add("hide"); $("quiz").classList.remove("hide");
+  G.last = cur; cur.fixing = false;
   renderStatus(); showQ(cur);
   $("fb").classList.add("hide"); $("nextBtn").classList.add("hide");
+  $("quizSay").classList.add("hide"); $("sayFb").classList.add("hide");
   const level = (lv[k(cur)] || { l: 0 }).l;
   const useChoice = cur.wrong.length > 0 && (G.mode === "test" ? Math.random() < 0.5 : level < 2);
   if (useChoice) {
@@ -176,6 +316,12 @@ function next() {
 
 const isRight = v => cur.answers.some(a => norm(a) === norm(v));
 
+/** Po odpowiedzi: zdanie czytane na głos i przyciski 🔊 / 🎤. */
+function afterAnswer() {
+  speak(sentence(cur));
+  sayButtons($("quizSay"), cur, $("sayFb"));
+}
+
 function answer(v, btn) {
   if (!cur) return;
   const ok = isRight(v);
@@ -184,22 +330,24 @@ function answer(v, btn) {
     if (btn) btn.classList.add("good");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb ok"; $("fb").textContent = "Tak, teraz dobrze. Wróci jeszcze za chwilę.";
-    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
+    lockInputs(); afterAnswer(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
     return;
   }
   // pierwsza próba: liczy się do postępu
-  S.answer(cur.setId, cur.key, ok);
+  const nowLearned = G.mode !== "test" && ok && G.streak.get(cur) + 1 >= G.need && !learned.has(k(cur));
+  S.answer(cur.setId, cur.key, ok, nowLearned);
+  if (nowLearned) { learned.add(k(cur)); G.newlyLearned++; }
   const s = lv[k(cur)] || (lv[k(cur)] = { l: 0, err: "" });
   s.l = ok ? Math.min(MAXL, s.l + 1) : Math.max(0, s.l - 2);
   if (!ok) s.err = today();
   if (G.mode === "test") {
     if (ok) G.good++; else G.mistakes.push(cur);
     if (btn) btn.classList.add(ok ? "good" : "badc");
-    showQ(cur, ok ? cur.answers[0] : null);
+    showQ(cur, cur.answers[0]);
     $("fb").className = "fb " + (ok ? "ok" : "no");
-    $("fb").textContent = ok ? "Dobrze!" : "Źle.";
+    $("fb").innerHTML = ok ? "Dobrze!" : `Źle. Poprawnie: <b>${esc(cur.answers[0])}</b>`;
     $("fb").classList.remove("hide");
-    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
+    lockInputs(); afterAnswer(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
     return;
   }
   G.asked++;
@@ -208,8 +356,10 @@ function answer(v, btn) {
     if (btn) btn.classList.add("good");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb ok";
-    $("fb").innerHTML = G.streak.get(cur) >= G.need ? "Dobrze! To pytanie zaliczone ✓" : `Dobrze! (${G.streak.get(cur)} z ${G.need} pod rząd)`;
-    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
+    $("fb").innerHTML = G.streak.get(cur) >= G.need
+      ? "Dobrze! To pytanie zaliczone ✓" + (nowLearned ? "<small>Poznane w trybie nauki.</small>" : "")
+      : `Dobrze! (${G.streak.get(cur)} z ${G.need} pod rząd)`;
+    lockInputs(); afterAnswer(); renderStatus(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus();
   } else {
     G.bad++; G.streak.set(cur, 0); G.wait.set(cur, 3);
     if (!G.mistakes.includes(cur)) G.mistakes.push(cur);
@@ -217,7 +367,6 @@ function answer(v, btn) {
     if (btn) btn.classList.add("badc");
     $("fb").className = "fb no";
     $("fb").innerHTML = `Poprawnie: <b>${esc(cur.answers[0])}</b>${cur.hint ? `<small>${esc(cur.hint)}</small>` : ""}<small>Popraw: ${$("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
-    $("fb").classList.remove("hide");
     if (!$("typeForm").classList.contains("hide")) { $("typeIn").value = ""; $("typeIn").focus(); }
     else $("choices").querySelectorAll("button").forEach(b => { if (!isRight(b.dataset.v)) b.disabled = true; });
   }
@@ -231,7 +380,7 @@ function lockInputs() {
 
 $("choices").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) answer(b.dataset.v, b); };
 $("typeForm").onsubmit = e => { e.preventDefault(); const v = $("typeIn").value; if (v.trim()) answer(v); };
-$("nextBtn").onclick = () => next();
+$("nextBtn").onclick = () => { if (rec) { try { rec.abort(); } catch (e) {} } next(); };
 $("againBtn").onclick = () => start();
 $("homeBtn").onclick = () => { location.href = "../../"; };
 
@@ -240,19 +389,25 @@ function finish() {
   $("scrPlay").classList.add("hide"); $("scrEnd").classList.remove("hide");
   const questions = g.mode === "test" ? g.total : g.asked;
   S.session({ setIds: [...new Set(items.map(i => i.setId))], mode: g.mode, questions, correct: g.good, startedAt: g.startedAt });
+  $("testBtn").classList.add("hide");
+  $("againBtn").textContent = "Jeszcze raz";
   if (g.mode === "test") {
     const pct = Math.round(g.good / g.total * 100);
     $("endTitle").textContent = pct >= 90 ? "Świetny wynik!" : pct >= 70 ? "Dobrze!" : "Trzeba jeszcze poćwiczyć";
     $("endScore").textContent = pct + "%";
     $("endInfo").textContent = `${g.good} z ${g.total} dobrze.`;
   } else {
-    $("endTitle").textContent = g.bad === 0 ? "Runda bez pomyłki!" : "Runda zaliczona!";
-    $("endScore").textContent = "✓";
-    $("endInfo").textContent = `Odpowiedzi: ${g.asked}, dobrych: ${g.good}, pomyłek: ${g.bad}.`;
+    const n = learnedCount(), all = n >= items.length;
+    $("endTitle").textContent = all ? "Cały materiał poznany! 🎉" : g.bad === 0 ? "Runda bez pomyłki!" : "Runda zaliczona!";
+    $("endScore").textContent = n + " / " + items.length;
+    $("endInfo").textContent = `Poznane w trybie nauki: ${n} z ${items.length}` + (g.newlyLearned ? ` (w tej rundzie +${g.newlyLearned})` : "") +
+      `. Odpowiedzi: ${g.asked}, dobrych: ${g.good}, pomyłek: ${g.bad}.` + (all ? " Teraz możesz zrobić test." : "");
+    if (all) { $("testBtn").href = goalLink(true); $("testBtn").classList.remove("hide"); $("againBtn").textContent = "Powtórka"; }
+    else $("againBtn").textContent = "Następna runda";
   }
   $("endMistakes").innerHTML = g.mistakes.length
     ? "Do powtórki:<br>" + g.mistakes.map(m => `${esc(m.question)} → <b>${esc(m.answers[0])}</b>`).join("<br>") : "";
-  $("againBtn").focus();
+  ($("testBtn").classList.contains("hide") ? $("againBtn") : $("testBtn")).focus();
 }
 
 init();

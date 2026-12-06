@@ -100,3 +100,13 @@ CREATE TABLE IF NOT EXISTS session (
     started_at TEXT    NOT NULL,
     ended_at   TEXT    NOT NULL
 );
+
+-- 9. Pytania poznane w trybie nauki (R-39): zaliczone `need` razy pod rząd w sesji nauki.
+--    Dopiero gdy cała pula celu jest poznana, odblokowuje się test.
+CREATE TABLE IF NOT EXISTS learned (
+    student_id INTEGER NOT NULL,
+    set_id     TEXT    NOT NULL,
+    item_key   TEXT    NOT NULL,
+    at         TEXT    NOT NULL,
+    PRIMARY KEY (student_id, set_id, item_key)
+);

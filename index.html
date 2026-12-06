@@ -27,6 +27,7 @@ span{color:var(--soft);font-size:15px}
 .done{background:#2BA84A;color:#fff;border-radius:12px;padding:8px 12px;font-weight:700;margin:8px 0}
 .go{display:flex;justify-content:center;background:#2BA84A;color:#fff;font-weight:800;font-size:24px;border-radius:18px;padding:14px;margin:14px 0 0;min-height:64px;box-shadow:0 5px 0 #1d7a35}
 .small{display:inline-flex;min-height:auto;box-shadow:none;background:none;padding:6px 0;margin:6px 0 0;color:var(--soft);font-size:16px;text-decoration:underline}
+.small.locked{text-decoration:none}
 .note{color:var(--soft);font-size:15px;margin:-6px 0 14px}
 .empty{background:var(--card);border-radius:22px;padding:24px;font-size:22px;font-weight:700;box-shadow:0 5px 0 var(--line)}
 footer{margin-top:20px;text-align:center}
@@ -69,8 +70,11 @@ function render(cards, offline) {
           <p class="m">Postęp do celu: <b>${g.progressPct}%</b>${g.goal.dueDate ? ` · termin: ${esc(g.goal.dueDate)}` : ""}</p>
           ${g.achieved ? '<div class="done">Cel osiągnięty! 🎉 Pochwal się rodzicowi.</div>' : ""}
           ${g.metrics.map(metric).join("")}
+          <p class="m">${g.testUnlocked ? "✅" : "📘"} Poznane w trybie nauki: <b>${g.learned || 0} z ${g.poolSize}</b></p>
           <a class="go" href="${link}">Ćwicz</a>
-          <a class="small" href="${link}&tryb=test">Zrób test</a>
+          ${g.testUnlocked
+            ? `<a class="small" href="${link}&tryb=test">Zrób test</a>`
+            : `<span class="small locked">🔒 Test po przejściu całego materiału w nauce</span>`}
         </section>`;
       }).join("");
   }

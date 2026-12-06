@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.10** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -52,6 +52,7 @@ Wersja: **0.10** (2026-12-05) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-36](#r-36) | Platforma | Praca bez serwera i synchronizacja | MUSI | E2 | zatwierdzone |
 | [R-37](#r-37) | Rodzic | Cel nauki i wskaźniki | MUSI | E2 | zatwierdzone |
 | [R-38](#r-38) | Uczeń | Ekran startowy tylko z bieżącym celem | MUSI | E2 | zatwierdzone |
+| [R-39](#r-39) | Uczeń | Najpierw cały materiał w trybie nauki, potem test | MUSI | E2 | zrobione |
 
 ## Szczegóły
 
@@ -485,6 +486,7 @@ Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
 - 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
+- 2026-12-06: w toku — `apps/cwicz/`: zdanie czytane na głos (etap „Poznaj” i po odpowiedzi, przycisk 🔊) oraz przycisk 🎤 „Powiedz” (rozpoznawanie mowy w przeglądarce, porównanie z poprawnym zdaniem; nie wpływa na postęp). Mikrofon działa tylko przez HTTPS albo na `localhost`, w przeglądarkach z rozpoznawaniem mowy (Chrome, Edge); do sprawdzenia na tablecie po uruchomieniu HTTPS
 
 ### R-28
 
@@ -669,6 +671,30 @@ Historia:
 - 2026-12-05: zatwierdzone (v0.10)
 - 2026-12-05: w toku — API `GET /api/home` (karty aktywnych obszarów z postępem) i `GET /api/goals/{id}/items`; brakuje ekranu ucznia
 - 2026-12-05: strona startowa z serwera pokazuje tylko karty bieżących celów (postęp, wskaźniki, „Ćwicz”, „Zrób test”); bez celu: „Poproś rodzica o ustawienie materiału”; na GitHub Pages bez zmian (lista aplikacji). Ćwiczenie celu: `apps/cwicz/` (angielski, tabliczka, he/she/it), podzielność w `apps/podzielnosc/?goal=`
+- 2026-12-06: „Zrób test” zależy od R-39 (zablokowany, dopóki cały materiał nie jest poznany w trybie nauki)
+
+### R-39
+
+**Najpierw cały materiał w trybie nauki, potem test**
+
+- Obszar: Uczeń
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Kolejność pracy z celem: **nauka → sprawdzenie pokrycia → test**.
+- Tryb nauki prowadzi przez cały materiał celu: najpierw pytania jeszcze niepoznane, po kolei, w rundach po 8.
+- Każde nowe pytanie jest najpierw pokazane w etapie „Poznaj” (pytanie z poprawną odpowiedzią, podpowiedź; w angielskim zdanie czytane na głos i przycisk 🎤, R-27), potem ćwiczone do skutku.
+- Pytanie jest **poznane**, gdy w trybie nauki zostało zaliczone `need` razy pod rząd (ustawienie celu, domyślnie 3). Poznanie zapisuje się na serwerze i nie cofa się po późniejszych błędach.
+- Aplikacja pokazuje pokrycie: „Poznane w trybie nauki: X z Y” (ekran ucznia, ćwiczenie, panel rodzica).
+- Test celu jest zablokowany, dopóki wszystkie pytania z puli celu nie są poznane; potem odblokowuje się automatycznie.
+- Podzielność: pytaniem jest cecha; cecha poznana = zaliczona w trybie nauki 3 razy z rzędu (R-31).
+
+Zależy od R-37, R-38. Dane: tabela `learned` (A-02).
+
+Historia:
+- 2026-12-06: utworzone na prośbę rodzica: „najpierw tryb nauki całości, potem ocena, czy cały materiał jest pokryty, dopiero potem test”
+- 2026-12-06: zrobione w `apps/cwicz/` i `apps/podzielnosc/`; serwer: zdarzenie odpowiedzi z polem `learned`, `GET /api/progress` zwraca `learned`, cel zwraca `learned` i `testUnlocked`
 
 ## Analizy
 
@@ -734,3 +760,4 @@ Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: punkt 4 — aktywny cel decyduje o tym, co widzi uczeń (R-38)
 - 2026-12-05: zrealizowane w bazie (`server/src/main/resources/schema.sql`); materiał z aplikacji przeniesiony do bazy (`seed/materials.json`): angielski be, s, es, zwierzęta, Do/Does, Zrób pytanie, don't/doesn't, he/she/it; tabliczka 1–10; cechy podzielności
+- 2026-12-06: tabela `learned` — pytania poznane w trybie nauki (R-39)

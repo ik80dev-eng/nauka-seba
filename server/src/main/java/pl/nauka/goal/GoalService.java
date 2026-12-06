@@ -37,7 +37,9 @@ public class GoalService {
     /** Jeden wskaźnik: wartość, próg, czy osiągnięty, ułamek drogi do progu (0–1). */
     public record Metric(String id, String label, Integer value, int target, String unit, boolean met, double fraction) {}
 
-    public record GoalView(Goal goal, int poolSize, int progressPct, boolean achieved, List<Metric> metrics) {}
+    /** learned = pytania z puli poznane w trybie nauki; testUnlocked = cała pula poznana (R-39). */
+    public record GoalView(Goal goal, int poolSize, int progressPct, boolean achieved, List<Metric> metrics,
+                           int learned, boolean testUnlocked) {}
 
     public record HomeCard(String areaId, String areaName, String app, GoalView goal) {}
 
@@ -95,8 +97,12 @@ public class GoalService {
         jdbc.query("SELECT set_id, item_key, level, ok FROM progress WHERE student_id = ?",
             rs -> { prog.put(rs.getString(1) + "\u0000" + rs.getString(2), new int[]{rs.getInt(3), rs.getInt(4)}); },
             g.studentId());
-        int mastered = 0, practiced = 0;
+        java.util.Set<String> learnedKeys = new java.util.HashSet<>();
+        jdbc.query("SELECT set_id, item_key FROM learned WHERE student_id = ?",
+            rs -> { learnedKeys.add(rs.getString(1) + "\u0000" + rs.getString(2)); }, g.studentId());
+        int mastered = 0, practiced = 0, learned = 0;
         for (String k : pool) {
+            if (learnedKeys.contains(k)) learned++;
             int[] p = prog.get(k);
             if (p == null) continue;
             if (p[0] >= ProgressService.MASTERED_LEVEL) mastered++;
@@ -132,7 +138,7 @@ public class GoalService {
         boolean achieved = !metrics.isEmpty() && metrics.stream().allMatch(Metric::met);
         int progressPct = metrics.isEmpty() ? 0
             : (int) Math.round(100 * metrics.stream().mapToDouble(Metric::fraction).average().orElse(0));
-        return new GoalView(g, size, progressPct, achieved, metrics);
+        return new GoalView(g, size, progressPct, achieved, metrics, learned, size > 0 && learned >= size);
     }
 
     /** R-38: tylko obszary z aktywnym celem; przy kilku celach w obszarze — najnowszy. */

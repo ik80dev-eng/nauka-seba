@@ -18,11 +18,12 @@ public class ProgressService {
     public static final int MAX_LEVEL = 5;
     public static final int MASTERED_LEVEL = 3;
 
-    public record AnswerEvent(String id, String setId, String itemKey, boolean correct, String at) {}
+    /** learned = ta odpowiedź zamknęła serię `need` dobrych pod rząd w trybie nauki (R-39); może być null. */
+    public record AnswerEvent(String id, String setId, String itemKey, boolean correct, String at, Boolean learned) {}
 
     public record SessionDto(String id, List<String> setIds, String mode, int questions, int correct, String startedAt, String endedAt) {}
 
-    public record ItemProgress(String setId, String itemKey, int level, int ok, int bad, String lastAt) {}
+    public record ItemProgress(String setId, String itemKey, int level, int ok, int bad, String lastAt, boolean learned) {}
 
     private final JdbcTemplate jdbc;
 
@@ -48,6 +49,10 @@ public class ProgressService {
                     + "ok = progress.ok + excluded.ok, bad = progress.bad + excluded.bad, "
                     + "last_at = MAX(COALESCE(progress.last_at, ''), excluded.last_at)",
                 studentId, e.setId(), e.itemKey(), e.correct() ? 1 : 0, e.correct() ? 1 : 0, e.correct() ? 0 : 1, at);
+            if (e.correct() && Boolean.TRUE.equals(e.learned())) {
+                jdbc.update("INSERT INTO learned(student_id, set_id, item_key, at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
+                    studentId, e.setId(), e.itemKey(), at);
+            }
         }
         return added;
     }
@@ -61,8 +66,10 @@ public class ProgressService {
 
     public List<ItemProgress> progress(long studentId, String setId) {
         return jdbc.query(
-            "SELECT set_id, item_key, level, ok, bad, last_at FROM progress WHERE student_id = ? AND (? IS NULL OR set_id = ?) ORDER BY set_id, item_key",
-            (rs, n) -> new ItemProgress(rs.getString(1), rs.getString(2), rs.getInt(3), rs.getInt(4), rs.getInt(5), rs.getString(6)),
+            "SELECT p.set_id, p.item_key, p.level, p.ok, p.bad, p.last_at, l.at IS NOT NULL FROM progress p "
+                + "LEFT JOIN learned l ON l.student_id = p.student_id AND l.set_id = p.set_id AND l.item_key = p.item_key "
+                + "WHERE p.student_id = ? AND (? IS NULL OR p.set_id = ?) ORDER BY p.set_id, p.item_key",
+            (rs, n) -> new ItemProgress(rs.getString(1), rs.getString(2), rs.getInt(3), rs.getInt(4), rs.getInt(5), rs.getString(6), rs.getBoolean(7)),
             studentId, setId, setId);
     }
 }

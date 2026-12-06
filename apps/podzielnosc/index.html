@@ -312,8 +312,8 @@ const lvl = d => (store.lv[d] || { l: 0 }).l;
 // R-38: cel ustawiony przez rodzica (?goal=ID) — cechy z celu, postęp wysyłany na serwer (R-25)
 const SYNC = window.NaukaSync, GOAL = SYNC && SYNC.isServer ? SYNC.param("goal") : null;
 const GOAL_SET = "pdz";
-function bump(d, ok) {
-  if (GOAL) SYNC.answer(GOAL_SET, String(d), ok);
+function bump(d, ok, learned) {
+  if (GOAL) SYNC.answer(GOAL_SET, String(d), ok, learned);
   const s = store.lv[d] || (store.lv[d] = { l: 0, ok: 0, bad: 0 });
   if (ok) { s.ok++; s.l = Math.min(MAXL, s.l + 1); } else { s.bad++; s.l = Math.max(0, s.l - 2); }
 }
@@ -344,9 +344,16 @@ function renderMastery(target) {
     return `<div class="rl"><b>: ${d}</b><span class="bar"><i style="width:${l / MAXL * 100}%;background:${lvlColor(l)}"></i></span><em>${stars(l)}</em></div>`; }).join("");
 }
 function masteryPct() { return Math.round(DIVS.reduce((a, d) => a + lvl(d), 0) / (DIVS.length * MAXL) * 100); }
+let testLock = null; // R-39: przy celu od rodzica test dopiero po poznaniu wszystkich cech w nauce, np. "4 z 9"
 function renderStart() {
+  if (testLock && mode === "test") mode = "learn";
   $("chips").innerHTML = DIVS.map(d => `<button class="chip" data-d="${d}" aria-pressed="${sel.has(d)}">${d}<small>${stars(lvl(d))}</small></button>`).join("");
   document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  document.querySelectorAll('.mode[data-mode="test"]').forEach(b => {
+    b.disabled = !!testLock;
+    b.querySelector("span").textContent = testLock
+      ? `🔒 Najpierw przejdź wszystkie cechy w nauce (poznane: ${testLock}).` : "Bez podpowiedzi. Na końcu wynik i omówienie błędów.";
+  });
   $("lenSel").classList.toggle("hide", mode !== "test");
   document.querySelectorAll("#lenSel button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === store.testLen));
   $("goBtn").disabled = !sel.size;
@@ -469,7 +476,8 @@ function answer(v) {
   const q = cur.q, ok = isRight(q, v);
   cur.phase = "done"; G.asked++;
   G.per[q.d][1]++; if (ok) G.per[q.d][0]++;
-  bump(q.d, ok); save();
+  // R-39: cecha zaliczona w trybie nauki (need razy pod rząd) = poznana; test celu odblokowuje się po poznaniu wszystkich
+  bump(q.d, ok, G.mode !== "test" && ok && G.streak[q.d] + 1 >= G.need); save();
   if (G.mode === "test") {
     if (ok) { G.good++; addBrick(); } else { G.bad++; G.mistakes.push({ q, v }); }
     document.querySelectorAll(".opt").forEach(b => { if (b.dataset.v === v) b.classList.add("pick"); });
@@ -546,7 +554,9 @@ renderSnd(); renderStart();
 if (GOAL) {
   $("chooser").classList.add("hide");
   $("goalInfo").classList.remove("hide"); $("goalInfo").textContent = "Wczytuję cel…";
-  SYNC.getJSON("api/goals/" + GOAL + "/items").then(r => {
+  Promise.all([SYNC.getJSON("api/goals/" + GOAL + "/items"), SYNC.getJSON("api/home").catch(() => null)]).then(([r, home]) => {
+    const card = home && home.data.find(c => String(c.goal.goal.id) === String(GOAL));
+    if (card && card.goal.testUnlocked === false) testLock = card.goal.learned + " z " + card.goal.poolSize;
     const ds = r.data.map(i => +i.key).filter(d => DIVS.includes(d));
     if (!ds.length) throw new Error("pusty cel");
     sel = new Set(ds);
