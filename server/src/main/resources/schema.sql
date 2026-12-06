@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS goal (
     due_date   TEXT,
     status     TEXT    NOT NULL DEFAULT 'aktywny' CHECK (status IN ('aktywny','osiągnięty','zakończony')),
     created_at TEXT    NOT NULL,
-    say_times  INTEGER NOT NULL DEFAULT 0  -- ile razy powiedzieć zdanie do mikrofonu (R-27), 0 = bez wymogu
+    say_tries  INTEGER NOT NULL DEFAULT 0  -- wymóg wymowy (R-27): maks. prób rozpoznania, 0 = bez wymogu
 );
 
 -- 5. Postęp: uczeń × pytanie (R-19, R-25)

@@ -23,7 +23,7 @@ import java.util.Set;
  * GET  /api/goals                — admin: wszystkie cele ze wskaźnikami
  * POST /api/goals                — admin: nowy cel (staje się aktywny)
  * PUT  /api/goals/{id}/status    — admin: aktywny / osiągnięty / zakończony
- * PUT  /api/goals/{id}/say       — admin: ile razy powiedzieć zdanie na głos (0–10, R-27)
+ * PUT  /api/goals/{id}/say       — admin: wymóg wymowy, maks. liczba prób (0 = bez wymogu, 1–10, R-27)
  */
 @RestController
 @RequestMapping("/api")
@@ -75,7 +75,7 @@ public class GoalController {
         if (in.setIds() == null || in.setIds().isEmpty()) throw bad("Wybierz co najmniej jeden zestaw");
         for (String s : in.setIds()) if (!areaSets.contains(s)) throw bad("Zestaw " + s + " nie należy do obszaru " + area.name());
         if (in.need() != null && (in.need() < 1 || in.need() > 20)) throw bad("Liczba powtórek: 1–20");
-        if (in.sayTimes() != null && (in.sayTimes() < 0 || in.sayTimes() > MAX_SAY)) throw bad("Powtórzenia na głos: 0–" + MAX_SAY);
+        if (in.sayTries() != null && (in.sayTries() < 0 || in.sayTries() > MAX_SAY)) throw bad("Próby wymowy: 0–" + MAX_SAY);
         if (in.poolSize() != null && in.poolSize() < 1) throw bad("Liczba pytań musi być dodatnia");
         long id = goals.create(STUDENT, in);
         return goals.view(find(id));
@@ -92,10 +92,10 @@ public class GoalController {
 
     @PutMapping("/goals/{id}/say")
     public GoalService.GoalView say(@PathVariable long id, @RequestBody Map<String, Integer> body) {
-        Integer n = body.get("sayTimes");
-        if (n == null || n < 0 || n > MAX_SAY) throw bad("Powtórzenia na głos: 0–" + MAX_SAY);
+        Integer n = body.get("sayTries");
+        if (n == null || n < 0 || n > MAX_SAY) throw bad("Próby wymowy: 0–" + MAX_SAY);
         find(id);
-        goals.setSayTimes(id, n);
+        goals.setSayTries(id, n);
         return goals.view(find(id));
     }
 

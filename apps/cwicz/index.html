@@ -46,6 +46,7 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
 .saycount b{color:var(--ink)}
 .saycount i{width:14px;height:14px;border-radius:50%;border:2px solid var(--blu)}
 .saycount i.on{background:var(--blu)}
+.go:disabled{opacity:.7;cursor:default}
 .go.skip{background:var(--line);color:var(--ink);box-shadow:0 4px 0 color-mix(in srgb,var(--line) 70%,#000);font-size:18px}
 .big{font-size:56px;font-weight:900;margin:4px 0}
 .hide{display:none!important}
@@ -149,91 +150,110 @@ function sentence(it) {
 const words = s => norm(s).replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
 let rec = null;
 const stopListening = () => { if (rec) { try { rec.abort(); } catch (e) {} rec = null; } };
-/** onHeard(ok) — gdy coś usłyszano (dobrze czy nie); brak dźwięku i błędy się nie liczą. */
-function listen(target, btn, out, onHeard) {
+/** Rozpoznane, jeśli któraś wersja z rozpoznawania zawiera całe zdanie (dodatkowe słowa wokół nie przeszkadzają). */
+const matches = (heard, target) => (" " + words(heard) + " ").includes(" " + words(target) + " ");
+/**
+ * Słucha jednej próby. onDone(wynik): "ok" | "bad" (usłyszano coś innego) | "silent" (nic) | "denied" (brak zgody na mikrofon) | "error".
+ * Przerwanie (abort) nie wywołuje onDone.
+ */
+function listen(target, btn, out, onDone) {
   stopListening();
   try { speechSynthesis.cancel(); } catch (e) {}
   const r = new SR(); rec = r;
   r.lang = "en-GB"; r.interimResults = false; r.maxAlternatives = 5;
   btn.classList.add("rec"); btn.textContent = "🎤 Słucham…";
   out.className = "fb info"; out.textContent = "Powiedz po angielsku: " + target;
-  let got = false;
+  let res = null;
   r.onresult = e => {
-    got = true;
     const alts = Array.from(e.results[0]).map(a => a.transcript);
-    const ok = alts.some(a => words(a) === words(target));
+    const ok = alts.some(a => matches(a, target));
+    res = ok ? "ok" : "bad";
     out.className = "fb " + (ok ? "ok" : "no");
     out.innerHTML = ok ? "Świetna wymowa! ✓" : `Usłyszałem: „${esc(alts[0] || "")}”<small>Posłuchaj (🔊) i spróbuj jeszcze raz.</small>`;
-    if (onHeard) onHeard(ok, out);
   };
   r.onerror = e => {
-    got = true;
+    if (e.error === "aborted") { res = "aborted"; out.classList.add("hide"); return; }
     out.className = "fb no";
-    if (e.error === "not-allowed" || e.error === "service-not-allowed") micDenied = true;
-    out.textContent = e.error === "not-allowed" || e.error === "service-not-allowed"
-      ? "Przeglądarka nie pozwala użyć mikrofonu. Zezwól na mikrofon dla tej strony."
-      : e.error === "no-speech" ? "Nic nie usłyszałem. Spróbuj jeszcze raz, trochę głośniej."
-      : e.error === "aborted" ? "" : "Nie udało się rozpoznać mowy (" + e.error + ").";
-    if (e.error === "aborted") out.classList.add("hide");
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      micDenied = true; res = "denied";
+      out.textContent = "Przeglądarka nie pozwala użyć mikrofonu. Zezwól na mikrofon dla tej strony.";
+    } else if (e.error === "no-speech") {
+      res = "silent"; out.textContent = "Nic nie usłyszałem. Spróbuj jeszcze raz, trochę głośniej.";
+    } else { res = "error"; out.textContent = "Nie udało się rozpoznać mowy (" + e.error + ")."; }
   };
   r.onend = () => {
     btn.classList.remove("rec"); btn.textContent = "🎤 Powiedz";
-    if (!got) { out.className = "fb no"; out.textContent = "Nic nie usłyszałem. Spróbuj jeszcze raz."; }
+    if (!res) { res = "silent"; out.className = "fb no"; out.textContent = "Nic nie usłyszałem. Spróbuj jeszcze raz."; }
     if (rec === r) rec = null;
+    if (res !== "aborted" && onDone) onDone(res);
   };
   try { r.start(); } catch (e) { r.onend(); }
 }
-/** Wymóg rodzica (cel: sayTimes): ile razy powiedzieć zdanie do mikrofonu. Tylko nauka, tylko gdy mikrofon działa. */
-const sayNeed = () => G && G.mode !== "test" && canListen() ? Math.max(0, goal.sayTimes || 0) : 0;
+/** Wymóg wymowy z celu (sayTries = najwięcej prób; 0 = bez wymogu). Tylko tryb nauki, tylko angielski. */
+const sayTries = () => G && G.mode !== "test" && english ? Math.max(0, goal.sayTries || 0) : 0;
 let sayToken = 0;
 /**
  * Czyta zdanie na głos i pokazuje przyciski 🔊 / 🎤; out = miejsce na wynik mikrofonu, next = przycisk „Dalej”.
- * Przy wymogu powtórzeń: licznik, mikrofon włącza się sam po odsłuchu, „Dalej” zmienia się w „Pomiń” —
- * przejście dalej nigdy nie jest zablokowane, bo rozpoznawanie mowy bywa zawodne.
+ * Przy wymogu wymowy „Dalej” jest zablokowane, dopóki zdanie nie zostanie rozpoznane albo nie skończą się próby
+ * (wtedy uczeń idzie dalej — rozpoznawanie bywa zawodne). Mikrofon włącza się sam po odsłuchu.
  */
 function sayButtons(box, it, out, next, nextLabel) {
   const token = ++sayToken;
   box.innerHTML = "";
   out.classList.add("hide");
-  const t = sentence(it), need = sayNeed();
-  let said = 0, mic = null;
-  const counter = document.createElement("div");
-  counter.className = "saycount";
-  const update = () => {
-    const left = need - said;
-    counter.innerHTML = `Powiedz na głos: <b>${Math.min(said, need)} z ${need}</b> ` +
-      Array.from({ length: need }, (_, i) => `<i class="${i < said ? "on" : ""}"></i>`).join("");
-    next.textContent = left > 0 ? "Pomiń →" : nextLabel;
-    next.classList.toggle("skip", left > 0);
-  };
-  const heard = () => {
-    if (token !== sayToken) return;
-    said++;
-    if (said === need) G.sayDone++;
-    update();
-    if (said >= need) next.focus(); else if (mic) mic.focus();
-  };
+  const t = sentence(it), max = sayTries();
+  const unlock = () => { next.disabled = false; next.textContent = nextLabel; next.classList.remove("skip"); };
+  unlock();
+  let mic = null;
   if (canSpeak()) {
     const b = document.createElement("button"); b.type = "button"; b.textContent = "🔊 Posłuchaj";
     b.onclick = () => speak(t); box.append(b);
   }
   if (canListen()) {
     mic = document.createElement("button"); mic.type = "button"; mic.textContent = "🎤 Powiedz";
-    mic.onclick = () => listen(t, mic, out, need ? heard : null); box.append(mic);
+    box.append(mic);
   }
   box.classList.toggle("hide", !box.children.length);
-  next.textContent = nextLabel; next.classList.remove("skip");
-  if (need) {
-    G.sayAsked++;
-    box.after(counter);
-    counter.dataset.say = "1";
-    update();
-    // po odsłuchu mikrofon włącza się sam — dziecko od razu powtarza
-    speak(t, () => { if (token === sayToken && !rec && said < need) listen(t, mic, out, heard); });
-    mic.focus();
-  } else {
+  if (!max) {
+    if (mic) mic.onclick = () => listen(t, mic, out);
     speak(t);
+    return;
   }
+  G.sayAsked++;
+  const counter = document.createElement("div");
+  counter.className = "saycount"; counter.dataset.say = "1";
+  box.after(counter);
+  if (!mic) {
+    // wymóg ustawiony, ale tu nie da się słuchać (brak HTTPS / przeglądarka bez rozpoznawania mowy / brak zgody)
+    G.sayNoMic++;
+    counter.textContent = "Mikrofon niedostępny na tym urządzeniu — wymowa pominięta.";
+    speak(t);
+    return;
+  }
+  let tries = 0, done = false;
+  const show = () => {
+    counter.innerHTML = done ? "" : `Powiedz zdanie na głos — próba <b>${Math.min(tries + 1, max)} z ${max}</b> ` +
+      Array.from({ length: max }, (_, i) => `<i class="${i < tries ? "on" : ""}"></i>`).join("");
+  };
+  const finish = (txt, cls) => {
+    done = true; unlock(); show();
+    if (txt) { counter.textContent = txt; counter.className = "saycount " + (cls || ""); }
+    next.focus();
+  };
+  const onDone = res => {
+    if (token !== sayToken || done) return;
+    if (res === "ok") { G.sayOk++; finish("Wymowa rozpoznana ✓ Możesz iść dalej."); return; }
+    if (res === "denied") { G.sayNoMic++; finish("Bez mikrofonu nie sprawdzę wymowy — możesz iść dalej."); return; }
+    tries++;
+    if (tries >= max) { G.sayGaveUp++; finish(`Nie udało się rozpoznać w ${max} próbach — możesz iść dalej.`); return; }
+    show(); mic.focus();
+  };
+  mic.onclick = () => { if (!done) listen(t, mic, out, onDone); else listen(t, mic, out); };
+  next.disabled = true; next.textContent = "Najpierw powiedz zdanie 🎤"; next.classList.add("skip");
+  show();
+  mic.focus();
+  // po odsłuchu mikrofon włącza się sam — dziecko od razu powtarza
+  speak(t, () => { if (token === sayToken && !rec && !done) listen(t, mic, out, onDone); });
 }
 /** Usuwa licznik z poprzedniego pytania. */
 const clearSay = box => { const c = box.nextElementSibling; if (c && c.dataset.say) c.remove(); };
@@ -277,7 +297,7 @@ function start() {
     const round = fresh.length ? fresh.slice(0, ROUND) : items.slice().sort((a, b) => w(b) - w(a)).slice(0, Math.min(ROUND, items.length));
     G = { mode, round, need, streak: new Map(round.map(it => [it, 0])), wait: new Map(round.map(it => [it, 0])),
           intro: round.filter(it => !learned.has(k(it))), introAt: 0, introTotal: 0,
-          asked: 0, good: 0, bad: 0, newlyLearned: 0, sayAsked: 0, sayDone: 0, mistakes: [], startedAt: new Date().toISOString(), last: null };
+          asked: 0, good: 0, bad: 0, newlyLearned: 0, sayAsked: 0, sayOk: 0, sayGaveUp: 0, sayNoMic: 0, mistakes: [], startedAt: new Date().toISOString(), last: null };
     G.introTotal = G.intro.length;
   }
   ["scrLoad", "scrEnd"].forEach(s => $(s).classList.add("hide"));
@@ -453,7 +473,7 @@ function finish() {
     $("endScore").textContent = n + " / " + items.length;
     $("endInfo").textContent = `Poznane w trybie nauki: ${n} z ${items.length}` + (g.newlyLearned ? ` (w tej rundzie +${g.newlyLearned})` : "") +
       `. Odpowiedzi: ${g.asked}, dobrych: ${g.good}, pomyłek: ${g.bad}.` +
-      (g.sayAsked ? ` Powiedziane na głos: ${g.sayDone} z ${g.sayAsked} zdań.` : "") + (all ? " Teraz możesz zrobić test." : "");
+      (g.sayAsked ? ` Wymowa: rozpoznane ${g.sayOk} z ${g.sayAsked} zdań` + (g.sayGaveUp ? `, po ${goal.sayTries} próbach dalej: ${g.sayGaveUp}` : "") + "." : "") + (all ? " Teraz możesz zrobić test." : "");
     if (all) { $("testBtn").href = goalLink(true); $("testBtn").classList.remove("hide"); $("againBtn").textContent = "Powtórka"; }
     else $("againBtn").textContent = "Następna runda";
   }

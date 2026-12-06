@@ -77,9 +77,9 @@ public class SeedLoader implements ApplicationRunner {
     /** Kolumny dodane po pierwszym wydaniu: schema.sql tworzy tylko nowe tabele, więc istniejącą bazę uzupełniamy tutaj. */
     private void migrate() {
         List<String> cols = jdbc.query("PRAGMA table_info(goal)", (rs, n) -> rs.getString("name"));
-        if (!cols.contains("say_times")) {
-            jdbc.execute("ALTER TABLE goal ADD COLUMN say_times INTEGER NOT NULL DEFAULT 0");
-            log.info("Baza: dodano kolumnę goal.say_times");
+        if (!cols.contains("say_tries")) {
+            jdbc.execute("ALTER TABLE goal ADD COLUMN say_tries INTEGER NOT NULL DEFAULT 0");
+            log.info("Baza: dodano kolumnę goal.say_tries");
         }
     }
 

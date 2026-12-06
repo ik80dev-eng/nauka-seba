@@ -29,12 +29,15 @@ public class GoalService {
     /** Progi wskaźników; null = wskaźnik nieużywany. */
     public record Targets(Integer masteredPct, Integer practicedPct, Integer testScore, Integer practiceDays, Integer maxErrorPct7d) {}
 
-    /** sayTimes: ile razy uczeń ma powiedzieć zdanie do mikrofonu (0 = bez wymogu, R-27); nie blokuje przejścia dalej. */
+    /**
+     * sayTries: wymóg wymowy (R-27). 0 = bez wymogu; N = uczeń musi powiedzieć zdanie tak, żeby zostało rozpoznane,
+     * najwyżej N prób — potem może iść dalej (rozpoznawanie mowy bywa zawodne).
+     */
     public record GoalInput(String areaId, String name, List<String> setIds, Integer poolSize, Integer need, Targets targets, String dueDate,
-                            Integer sayTimes) {}
+                            Integer sayTries) {}
 
     public record Goal(long id, long studentId, String areaId, String name, List<String> setIds, Integer poolSize, int need,
-                       Targets targets, String dueDate, String status, String createdAt, int sayTimes) {}
+                       Targets targets, String dueDate, String status, String createdAt, int sayTries) {}
 
     /** Jeden wskaźnik: wartość, próg, czy osiągnięty, ułamek drogi do progu (0–1). */
     public record Metric(String id, String label, Integer value, int target, String unit, boolean met, double fraction) {}
@@ -62,11 +65,11 @@ public class GoalService {
     public long create(long studentId, GoalInput in) {
         endActive(studentId, in.areaId());
         jdbc.update(
-            "INSERT INTO goal(student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_times) "
+            "INSERT INTO goal(student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_tries) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'aktywny', ?, ?)",
             studentId, in.areaId(), in.name(), write(in.setIds()), in.poolSize(), in.need() == null ? 3 : in.need(),
             write(in.targets() == null ? new Targets(80, null, null, null, null) : in.targets()), in.dueDate(), Instant.now().toString(),
-            in.sayTimes() == null ? 0 : in.sayTimes());
+            in.sayTries() == null ? 0 : in.sayTries());
         return jdbc.queryForObject("SELECT last_insert_rowid()", Long.class);
     }
 
@@ -79,8 +82,8 @@ public class GoalService {
         return jdbc.update("UPDATE goal SET status = ? WHERE id = ?", status, id) > 0;
     }
 
-    public boolean setSayTimes(long id, int sayTimes) {
-        return jdbc.update("UPDATE goal SET say_times = ? WHERE id = ?", sayTimes, id) > 0;
+    public boolean setSayTries(long id, int sayTries) {
+        return jdbc.update("UPDATE goal SET say_tries = ? WHERE id = ?", sayTries, id) > 0;
     }
 
     private void endActive(long studentId, String areaId) {
@@ -89,7 +92,7 @@ public class GoalService {
 
     public List<Goal> list(Long studentId, String status) {
         return jdbc.query(
-            "SELECT id, student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_times FROM goal "
+            "SELECT id, student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_tries FROM goal "
                 + "WHERE (? IS NULL OR student_id = ?) AND (? IS NULL OR status = ?) ORDER BY id DESC",
             (rs, n) -> new Goal(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), read(rs.getString(5)),
                 rs.getObject(6) == null ? null : Integer.valueOf(rs.getInt(6)), rs.getInt(7), readTargets(rs.getString(8)),
