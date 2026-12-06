@@ -64,6 +64,7 @@ Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-48](#r-48) | Platforma | Wersja, „Co nowego” i lista funkcji | POWINNA | E2 | zrobione |
 | [R-49](#r-49) | Uczeń | Imię ucznia | POWINNA | E2 | zrobione |
 | [R-50](#r-50) | Rodzic | Statystyki ucznia dla całego materiału | MUSI | E2 | zrobione |
+| [R-51](#r-51) | Platforma | Kilku uczniów | MUSI | E2 | zrobione |
 
 ## Szczegóły
 
@@ -874,7 +875,7 @@ Historia:
 - Etap: E2
 - Status: zrobione
 
-Przed rozpoczęciem nauki ekran startowy pyta „Jak masz na imię?” (dopóki imię nie jest ustawione). Imię zapisuje się na serwerze (`student.name`, `GET /api/student`, `POST /api/student/name`; same litery, spacja, kropka, apostrof i myślnik, do 30 znaków, pierwsza litera wielka). Aplikacja wita ucznia („Cześć, Seba! Co dziś ćwiczymy?”) i chwali po imieniu na koniec rundy. Uczeń może zmienić imię linkiem „Zmień imię”, rodzic — w panelu (sekcja Uczeń). Jeden uczeń (id 1); kilku uczniów — osobne wymaganie, gdy będzie potrzebne.
+Przed rozpoczęciem nauki ekran startowy pyta „Jak masz na imię?” (dopóki imię nie jest ustawione). Imię zapisuje się na serwerze (`student.name`, `GET /api/student`, `POST /api/student/name`; same litery, spacja, kropka, apostrof i myślnik, do 30 znaków, pierwsza litera wielka). Aplikacja wita ucznia („Cześć, Seba! Co dziś ćwiczymy?”) i chwali po imieniu na koniec rundy. Uczeń może zmienić imię linkiem „Zmień imię”, rodzic — w panelu (sekcja Uczeń). Kilku uczniów — R-51.
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „uczeń przed rozpoczęciem nauki mógłby podawać swoje imię”
@@ -899,6 +900,25 @@ Liczone są tylko pytania, które są teraz w materiale (po edycji zestawu stare
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „rejestrowanie statystyk dla każdego ucznia per cały materiał, wyraźne tabele/wykresy w panelu rodzica, który materiał już jest dobrze opanowany, a który należy jeszcze powtarzać”
+
+### R-51
+
+**Kilku uczniów**
+
+- Obszar: Platforma (uczeń, rodzic, serwer)
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Każdy uczeń ma osobne cele (jeden bieżący cel na obszar — dla każdego ucznia osobno), postęp, odpowiedzi, poznane pytania, testy i statystyki.
+- **Ekran startowy:** urządzenie pamięta wybranego ucznia. Gdy uczniów jest kilku i urządzenie nikogo nie pamięta — „Kto się dziś uczy?” z kafelkami uczniów i „➕ Jestem tu nowy / nowa” (podaje imię, powstaje nowy uczeń). Link „To nie ja — zmień ucznia”. Pierwsze uruchomienie po instalacji — jak w R-49 (imię dla ucznia z instalacji); gdy uczeń jest jeden — wybrany od razu.
+- **Imiona:** same litery, do 30 znaków, bez powtórzeń (bez względu na wielkość liter) — przy powtórce aplikacja prosi o wybór z listy. Najwyżej 20 uczniów.
+- **Panel rodzica:** wybór ucznia w nagłówku — dotyczy zakładek Cele i Statystyki („Nowy cel dla: Ola”, „Cele: Ola”); domyślnie pierwszy uczeń, panel pamięta ostatni wybór. Sekcja „Uczniowie”: dodaj, zmień imię, usuń (z potwierdzeniem; usuwa też cele, postęp, odpowiedzi i testy ucznia; jedynego ucznia nie można usunąć).
+- **Serwer:** uczeń w nagłówku `X-Student` (bez nagłówka — uczeń 1, zgodność ze starszą wersją). `GET/POST /api/students`, `PUT /api/students/{id}` (publiczne), `DELETE /api/students/{id}` (rodzic), `GET /api/goals?student=N`, `POST /api/goals` z `studentId`. Nieznany uczeń → 404, aplikacja pokazuje wybór ucznia.
+- **Offline:** pamięć podręczna osobno dla każdego ucznia; odpowiedź w kolejce zapamiętuje ucznia i jest wysyłana w jego imieniu, nawet jeśli w międzyczasie na urządzeniu wybrano innego. Odpowiedzi usuniętego ucznia są przyjmowane i pomijane (kolejka się nie zatyka). Ustawienia aplikacji „Cechy podzielności” osobno dla każdego ucznia.
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „zmieniłem imię na innego ucznia i nie ma podziału na różnych uczniów w aplikacji, należy to dorobić”
 
 ## Analizy
 

@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "1.9.0",
+      "date": "2026-12-06",
+      "title": "Kilku uczniów",
+      "changes": [
+        "Każdy uczeń ma swoje cele, postęp, statystyki i wyniki testów",
+        "Ekran startowy: „Kto się dziś uczy?” — wybór siebie albo „Jestem tu nowy / nowa”",
+        "Urządzenie pamięta ucznia; „To nie ja — zmień ucznia” przełącza na innego",
+        "Panel rodzica: lista uczniów (dodaj, zmień imię, usuń) i wybór ucznia dla celów i statystyk",
+        "Odpowiedzi zapisane bez internetu trafiają do ucznia, który ich udzielił"
+      ]
+    },
+    {
       "version": "1.8.0",
       "date": "2026-12-06",
       "title": "Statystyki dla rodzica",
@@ -104,6 +116,7 @@
       "group": "Dla ucznia",
       "icon": "🎒",
       "items": [
+        "Kilku uczniów na jednym urządzeniu — każdy wybiera siebie i ma swój postęp",
         "Ekran startowy z bieżącymi celami i paskiem postępu",
         "Nauka do skutku: każde pytanie trzeba zaliczyć kilka razy pod rząd",
         "„Poznaj”: nowe pytanie najpierw pokazane z odpowiedzią i podpowiedzią",
@@ -126,7 +139,7 @@
         "Własne zestawy pytań w prostym formacie tekstowym",
         "Wgrywanie obrazków do pytań",
         "Wymóg wymowy z limitem prób",
-        "Imię ucznia"
+        "Uczniowie: dodawanie, zmiana imienia, usuwanie; cele i statystyki osobno dla każdego"
       ]
     },
     {

@@ -14,35 +14,49 @@
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
     : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+  // R-51: uczeń wybrany na tym urządzeniu — wysyłany w nagłówku X-Student, osobna pamięć offline
+  const WHO = "nauka-uczen";
+  const who = () => load(WHO, null);                       // {id, name} albo null
+  const sid = () => { const w = who(); return w && w.id != null ? String(w.id) : ""; };
+  const setStudent = st => { if (st) store(WHO, { id: st.id, name: st.name }); else { try { localStorage.removeItem(WHO); } catch (e) {} } };
+  const headers = (extra, id) => { const h = Object.assign({}, extra); const s = id === undefined ? sid() : id; if (s) h["X-Student"] = s; return h; };
+  const ckey = path => CACHE + (sid() || "1") + ":" + path;
   const csrf = () => decodeURIComponent((document.cookie.split("; ").find(c => c.startsWith("XSRF-TOKEN=")) || "").split("=")[1] || "");
 
   async function getJSON(path) {
     if (!isServer) throw new Error("brak serwera");
     try {
-      const r = await fetch(url(path), { credentials: "same-origin", cache: "no-store" });
+      const r = await fetch(url(path), { credentials: "same-origin", cache: "no-store", headers: headers({}) });
+      if (r.status === 404 && /^api\/(home|student)\b/.test(path)) { const e = new Error("nieznany uczeń"); e.unknownStudent = true; throw e; }
       if (!r.ok) throw new Error("HTTP " + r.status);
       const ct = r.headers.get("content-type") || "";
       if (!ct.includes("json")) throw new Error("to nie jest serwer aplikacji");
       const data = await r.json();
-      store(CACHE + path, data);
+      store(ckey(path), data);
       return { data, offline: false };
     } catch (e) {
-      const cached = load(CACHE + path, null);
+      if (e.unknownStudent) throw e;
+      const cached = load(ckey(path), null);
       if (cached != null) return { data: cached, offline: true };
       throw e;
     }
   }
 
-  async function post(path, body) {
+  /** id: uczeń, w imieniu którego wysyłamy (domyślnie wybrany na urządzeniu; "" = bez nagłówka). */
+  async function send(method, path, body, id) {
     if (!csrf()) await fetch(url("api/health"), { credentials: "same-origin", cache: "no-store" });
     const r = await fetch(url(path), {
-      method: "POST", credentials: "same-origin",
-      headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": csrf() },
+      method, credentials: "same-origin",
+      headers: headers({ "Content-Type": "application/json", "X-XSRF-TOKEN": csrf() }, id),
       body: JSON.stringify(body)
     });
-    if (!r.ok) throw new Error("HTTP " + r.status);
+    if (!r.ok) {
+      const d = await r.json().catch(() => null);
+      const e = new Error((d && d.message) || "HTTP " + r.status); e.status = r.status; throw e;
+    }
     return r.json();
   }
+  const post = (path, body, id) => send("POST", path, body, id);
 
   let flushing = false, timer = null;
   async function flush() {
@@ -51,9 +65,13 @@
     if (!q.events.length && !q.sessions.length) return;
     flushing = true;
     try {
-      if (q.events.length) {
-        const batch = q.events.slice(0, 500);
-        await post("api/events", batch);
+      // odpowiedzi wysyłamy w imieniu ucznia, który ich udzielił (sid zapisany przy odpowiedzi; brak = uczeń 1)
+      while (true) {
+        const cur = load(QUEUE, { events: [], sessions: [] }).events;
+        if (!cur.length) break;
+        const who0 = cur[0].sid || "";
+        const batch = cur.filter(e => (e.sid || "") === who0).slice(0, 500);
+        await post("api/events", batch.map(({ sid: _, ...e }) => e), who0);
         const now = load(QUEUE, { events: [], sessions: [] });
         const sent = new Set(batch.map(e => e.id));
         now.events = now.events.filter(e => !sent.has(e.id));
@@ -61,7 +79,8 @@
       }
       const q2 = load(QUEUE, { events: [], sessions: [] });
       for (const s of q2.sessions.slice()) {
-        await post("api/sessions", s);
+        const { sid: who1, ...body } = s;
+        await post("api/sessions", body, who1 || "");
         const now = load(QUEUE, { events: [], sessions: [] });
         now.sessions = now.sessions.filter(x => x.id !== s.id);
         store(QUEUE, now);
@@ -76,7 +95,7 @@
   // learned: ta odpowiedź zamknęła serię dobrych pod rząd w trybie nauki (R-39)
   function answer(setId, itemKey, correct, learned) {
     const q = load(QUEUE, { events: [], sessions: [] });
-    const e = { id: uid(), setId, itemKey, correct: !!correct, at: new Date().toISOString() };
+    const e = { id: uid(), setId, itemKey, correct: !!correct, at: new Date().toISOString(), sid: sid() };
     if (learned) e.learned = true;
     q.events.push(e);
     store(QUEUE, q);
@@ -84,7 +103,7 @@
   }
   function session(s) {
     const q = load(QUEUE, { events: [], sessions: [] });
-    q.sessions.push(Object.assign({ id: uid(), endedAt: new Date().toISOString() }, s));
+    q.sessions.push(Object.assign({ id: uid(), endedAt: new Date().toISOString(), sid: sid() }, s));
     store(QUEUE, q);
     schedule(500);
   }
@@ -94,5 +113,6 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   if (isServer) setTimeout(flush, 1000);
 
-  window.NaukaSync = { isServer, url, getJSON, post, answer, session, flush, pending, param: n => new URLSearchParams(location.search).get(n) };
+  window.NaukaSync = { isServer, url, getJSON, post, put: (p, b) => send("PUT", p, b), student: who, studentId: sid, setStudent,
+    studentKey: k => sid() ? k + ":" + sid() : k, answer, session, flush, pending, param: n => new URLSearchParams(location.search).get(n) };
 })();

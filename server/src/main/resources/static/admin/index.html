@@ -11,6 +11,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans
 main{max-width:900px;margin:0 auto}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 header h1{margin:0;font-size:28px;flex:1}
+header .who{display:flex;align-items:center;gap:6px;margin:0;font-weight:700}
+header .who select{min-height:42px;font-weight:700;width:auto}
+.studs{display:grid;gap:8px}
+.stud{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.stud.cur{border-color:var(--blu);border-width:2px}
+.stud input{max-width:220px;margin:0}
+.stud .soft{flex:1;min-width:160px}
+.stud button{min-height:36px;padding:4px 12px}
 nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button[aria-pressed=true]{background:var(--blu);color:#fff}
 section.card{background:var(--card);border-radius:16px;padding:20px;border:1px solid var(--line);margin-bottom:14px}
@@ -105,6 +113,7 @@ table.mtab{min-width:640px}
 <main>
   <header>
     <h1>Panel rodzica <small class="soft" id="appVer" style="font-size:14px;font-weight:500"></small></h1>
+    <label class="who">Uczeń <select id="who" aria-label="Uczeń, którego cele i statystyki widzisz"></select></label>
     <nav>
       <button data-tab="goals" aria-pressed="true">Cele</button>
       <button data-tab="stats" aria-pressed="false">Statystyki</button>
@@ -115,16 +124,16 @@ table.mtab{min-width:640px}
 
   <!-- R-37: cele i wskaźniki -->
   <div id="tab-goals">
+    <!-- R-51: uczniowie -->
     <section class="card">
-      <h2>Uczeń</h2>
-      <div class="row" style="margin-top:0">
-        <label for="stName" style="margin:0">Imię</label><input id="stName" maxlength="30" style="max-width:240px">
-        <button id="stSave">Zapisz</button><span class="msg" id="stMsg" aria-live="polite"></span>
-      </div>
-      <p class="soft" id="stInfo" style="margin:6px 0 0"></p>
+      <h2>Uczniowie</h2>
+      <p class="soft" style="margin-top:0">Każdy uczeń ma swoje cele, postęp i statystyki. Uczeń wybiera siebie na ekranie startowym („Kto się dziś uczy?”) albo dodaje się sam przyciskiem „Jestem tu nowy”.</p>
+      <div id="stList" class="studs"></div>
+      <div class="row"><input id="stNew" maxlength="30" placeholder="Imię nowego ucznia" style="max-width:240px" aria-label="Imię nowego ucznia">
+        <button id="stAdd">+ Dodaj ucznia</button><span class="msg" id="stMsg" aria-live="polite"></span></div>
     </section>
     <section class="card">
-      <h2>Nowy cel</h2>
+      <h2>Nowy cel dla: <span class="whoname" style="color:var(--blu)"></span></h2>
       <p class="soft">Nowy cel od razu staje się bieżący. Poprzedni cel w tym samym obszarze zostanie zakończony. Uczeń zobaczy na starcie tylko bieżące cele (R-38).</p>
       <div class="grid">
         <div><label for="gArea">Obszar</label><select id="gArea"></select></div>
@@ -148,7 +157,7 @@ table.mtab{min-width:640px}
       <div class="row"><button class="go" id="gSave">Ustaw cel</button><span class="msg" id="gMsg" aria-live="polite"></span></div>
     </section>
     <section class="card">
-      <h2>Cele</h2>
+      <h2>Cele: <span class="whoname" style="color:var(--blu)"></span></h2>
       <div class="filters">
         <input id="gQ" type="search" placeholder="🔍 Szukaj: nazwa celu, obszar, zestaw…" aria-label="Szukaj celu">
         <select id="gFStatus" aria-label="Stan celu">
@@ -167,7 +176,7 @@ table.mtab{min-width:640px}
     <section class="card">
       <div class="row" style="margin-top:0;justify-content:space-between">
         <h2 style="margin:0" id="stTitle">Statystyki</h2>
-        <div class="row" style="margin:0"><select id="stStudent" class="hide" aria-label="Uczeń"></select><button id="stRefresh">↻ Odśwież</button></div>
+        <div class="row" style="margin:0"><button id="stRefresh">↻ Odśwież</button></div>
       </div>
       <div class="tiles" id="stTiles"></div>
       <div class="pills" id="stPills"></div>
@@ -293,7 +302,7 @@ $("gSave").onclick = async () => {
   const setIds = [...$("gSets").querySelectorAll("input:checked")].map(i => i.value);
   const targets = {};
   TARGETS.forEach(t => { targets[t.id] = $("t_" + t.id + "_on").checked ? +$("t_" + t.id).value : null; });
-  const body = { areaId: $("gArea").value, name: $("gName").value.trim(), setIds,
+  const body = { studentId: +curStudent(), areaId: $("gArea").value, name: $("gName").value.trim(), setIds,
     poolSize: $("gPool").value ? +$("gPool").value : null, need: +$("gNeed").value || 3, sayTries: $("gSayOn").checked && $("gArea").value === "angielski" ? (+$("gSay").value || 5) : 0, targets, dueDate: $("gDue").value || null };
   if (!body.name) return msg("gMsg", "Wpisz nazwę celu", false);
   if (!setIds.length) return msg("gMsg", "Zaznacz co najmniej jeden zestaw", false);
@@ -310,7 +319,7 @@ const fold = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u03
 const STATUS_ORDER = { "aktywny": 0, "osiągnięty": 1, "zakończony": 2 };
 async function loadGoals() {
   try {
-    goalsAll = await api("GET", "/api/goals");
+    goalsAll = await api("GET", "/api/goals?student=" + encodeURIComponent(curStudent()));
     const used = [...new Set(goalsAll.map(v => v.goal.areaId))], curA = $("gFArea").value;
     $("gFArea").innerHTML = `<option value="">Wszystkie obszary</option>` + used.map(id => `<option value="${esc(id)}">${esc(areaName(id))}</option>`).join("");
     $("gFArea").value = used.includes(curA) ? curA : "";
@@ -441,7 +450,7 @@ $("logout").onclick = async () => {
   await fetch("/logout", { method: "POST", credentials: "same-origin", headers: { "X-XSRF-TOKEN": csrf() } });
   location.href = "/";
 };
-loadTree().then(loadGoals).catch(e => { $("goalList").innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+
 loadImages().catch(e => msg("imgMsg", e.message, false));
 
 /* ---------- statystyki (R-50) ---------- */
@@ -475,15 +484,11 @@ function tip(e, html) {
 }
 async function loadStats() {
   try {
-    const students = await api("GET", "/api/stats/students");
-    const sel = $("stStudent"), cur = sel.value || "1";
-    sel.innerHTML = students.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
-    sel.value = cur; sel.classList.toggle("hide", students.length < 2);
-    stats = await api("GET", "/api/stats?student=" + encodeURIComponent(sel.value));
+    stats = await api("GET", "/api/stats?student=" + encodeURIComponent(curStudent()));
     renderStats();
   } catch (e) { $("stTiles").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
-$("stRefresh").onclick = loadStats; $("stStudent").onchange = loadStats;
+$("stRefresh").onclick = loadStats;
 $("stFilter").onclick = e => {
   const b = e.target.closest("button[data-f]"); if (!b) return;
   stFilter = b.dataset.f;
@@ -583,17 +588,55 @@ function renderTests() {
 }
 
 /* ---------- imię ucznia (R-49) i wersja (R-48) ---------- */
-async function loadStudent() {
-  const st = await api("GET", "/api/student");
-  $("stName").value = st.named ? st.name : "";
-  $("stName").placeholder = "jeszcze nie podał";
-  $("stInfo").textContent = st.named ? "Uczeń sam podał imię na ekranie startowym — tu możesz je poprawić." : "Uczeń poda imię przy pierwszym uruchomieniu albo wpisz je tutaj.";
+/* ---------- uczniowie (R-51): wybór ucznia w nagłówku dotyczy Celów i Statystyk ---------- */
+let students = [];
+const WHO_KEY = "nauka-panel-uczen";
+const curStudent = () => $("who").value || "1";
+const whoName = () => (students.find(x => String(x.id) === curStudent()) || { name: "uczeń" }).name;
+async function loadStudents() {
+  students = await api("GET", "/api/students");
+  let keep = $("who").value || localStorage.getItem(WHO_KEY) || "";
+  if (!students.some(x => String(x.id) === keep)) keep = students.length ? String(Math.min(...students.map(x => x.id))) : "1";   // domyślnie pierwszy uczeń
+  $("who").innerHTML = students.map(x => `<option value="${x.id}">${esc(x.named ? x.name : "Uczeń (bez imienia)")}</option>`).join("");
+  $("who").value = keep;
+  $("stList").innerHTML = students.map(x => `<div class="stud ${String(x.id) === keep ? "cur" : ""}">
+      <input value="${esc(x.named ? x.name : "")}" placeholder="jeszcze bez imienia" maxlength="30" data-name="${x.id}" aria-label="Imię ucznia">
+      <button data-ren="${x.id}">Zapisz imię</button>
+      <span class="soft">${String(x.id) === keep ? "← jego cele i statystyki widzisz teraz" : `<a href="#" data-show="${x.id}">pokaż cele i statystyki</a>`}</span>
+      ${students.length > 1 ? `<button class="warn" data-del="${x.id}">Usuń</button>` : ""}</div>`).join("");
+  document.querySelectorAll(".whoname").forEach(x => x.textContent = whoName());
 }
-$("stSave").onclick = async () => {
-  try { const st = await api("POST", "/api/student/name", { name: $("stName").value }); msg("stMsg", "Zapisano: " + st.name, true); loadStudent(); }
-  catch (e) { msg("stMsg", e.message, false); }
+$("who").onchange = () => {
+  localStorage.setItem(WHO_KEY, $("who").value);
+  loadStudents(); loadGoals();
+  if (!$("tab-stats").classList.contains("hide")) loadStats();
 };
-loadStudent().catch(() => {});
+$("stList").onclick = async e => {
+  const show = e.target.closest("[data-show]"), ren = e.target.closest("[data-ren]"), del = e.target.closest("[data-del]");
+  if (show) { e.preventDefault(); $("who").value = show.dataset.show; $("who").onchange(); }
+  if (ren) {
+    const v = $("stList").querySelector(`[data-name="${ren.dataset.ren}"]`).value;
+    try { const st = await api("PUT", "/api/students/" + ren.dataset.ren, { name: v }); msg("stMsg", "Zapisano: " + st.name, true); loadStudents(); }
+    catch (x) { msg("stMsg", x.message, false); }
+  }
+  if (del) {
+    const st = students.find(x => String(x.id) === del.dataset.del);
+    if (!confirm(`Usunąć ucznia ${st.name}? Znikną też jego cele, postęp, odpowiedzi i wyniki testów. Tego nie można cofnąć.`)) return;
+    try { await api("DELETE", "/api/students/" + st.id); msg("stMsg", "Usunięto: " + st.name, true); await loadStudents(); loadGoals(); }
+    catch (x) { msg("stMsg", x.message, false); }
+  }
+};
+$("stAdd").onclick = async () => {
+  try {
+    const st = await api("POST", "/api/students", { name: $("stNew").value });
+    $("stNew").value = ""; msg("stMsg", "Dodano: " + st.name, true);
+    $("who").value = String(st.id); localStorage.setItem(WHO_KEY, String(st.id));
+    await loadStudents(); loadGoals();
+  } catch (x) { msg("stMsg", x.message, false); }
+};
+// start: najpierw uczniowie (wybór w nagłówku), potem materiał i cele wybranego ucznia
+loadStudents().catch(() => {}).then(loadTree).then(loadGoals)
+  .catch(e => { $("goalList").innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 api("GET", "/api/version").then(v => { $("appVer").innerHTML = `wersja ${esc(v.version)} · <a href="/apps/info/">co nowego</a>`; }).catch(() => {});
 }
 </script>

@@ -199,7 +199,8 @@ h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(23px,3vw,30px)}
 <script>
 {
 const $ = id => document.getElementById(id);
-const KEY = "podzielnosc-v1";
+// R-51: osobne ustawienia i poziomy dla każdego ucznia na tym urządzeniu
+const KEY = window.NaukaSync && window.NaukaSync.isServer ? window.NaukaSync.studentKey("podzielnosc-v1") : "podzielnosc-v1";
 const COLORS = ["var(--red)", "var(--yel)", "var(--blu)", "var(--grn)"];
 const MAXL = 5;
 const pick = a => a[Math.floor(Math.random() * a.length)];

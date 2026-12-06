@@ -34,7 +34,7 @@ public class GoalService {
      * najwyżej N prób — potem może iść dalej (rozpoznawanie mowy bywa zawodne).
      */
     public record GoalInput(String areaId, String name, List<String> setIds, Integer poolSize, Integer need, Targets targets, String dueDate,
-                            Integer sayTries) {}
+                            Integer sayTries, Long studentId) {}
 
     public record Goal(long id, long studentId, String areaId, String name, List<String> setIds, Integer poolSize, int need,
                        Targets targets, String dueDate, String status, String createdAt, int sayTries) {}

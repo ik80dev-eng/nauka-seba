@@ -41,6 +41,11 @@ footer .small{margin:4px 8px}
 .card button{width:100%;font:inherit;font-weight:800;font-size:24px;border:0;border-radius:18px;padding:14px;margin-top:14px;min-height:64px;background:#2BA84A;color:#fff;box-shadow:0 5px 0 #1d7a35;cursor:pointer}
 .card .err{color:#E5383B;font-weight:700;margin-top:8px}
 .news{border:3px solid #F4B400}
+.whos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.card .who{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--bg);color:var(--ink);box-shadow:0 5px 0 var(--line);font-size:22px;padding:16px 10px;margin:0;min-height:0}
+.card .who i{width:64px;height:64px;border-radius:50%;font-size:30px}
+.card .new{background:transparent;color:var(--ink);box-shadow:none;border:3px dashed var(--line);font-size:20px;min-height:56px}
+#nameBack{display:block;text-align:center}
 .news ul{margin:8px 0 0;padding-left:22px}
 .news li{margin:4px 0;font-size:17px}
 .news button{background:#1F7AE0;box-shadow:0 5px 0 #0b4c99;font-size:20px;min-height:52px}
@@ -51,12 +56,19 @@ footer .small{margin:4px 8px}
   <h1 id="h">Aplikacje do nauki</h1>
   <!-- R-49: uczeń podaje imię przed rozpoczęciem nauki -->
   <form id="nameCard" class="card hide" autocomplete="off">
-    <h2>Cześć! 👋 Jak masz na imię?</h2>
+    <h2 id="nameTitle">Cześć! 👋 Jak masz na imię?</h2>
     <span>Aplikacja będzie się tak do Ciebie zwracać.</span>
     <input id="nameIn" maxlength="30" aria-label="Twoje imię" autocapitalize="words" spellcheck="false">
     <div class="err" id="nameErr" aria-live="polite"></div>
     <button>Zaczynamy →</button>
+    <a class="small hide" id="nameBack" href="#" role="button">← Wróć</a>
   </form>
+  <!-- R-51: kilku uczniów na jednym urządzeniu -->
+  <section id="pick" class="card hide">
+    <h2>Wybierz siebie 👇</h2>
+    <div id="pickList" class="whos"></div>
+    <button type="button" id="pickNew" class="new">➕ Jestem tu nowy / nowa</button>
+  </section>
   <!-- R-48: co nowego w tej wersji (raz po aktualizacji) -->
   <section id="news" class="card news hide" aria-live="polite"></section>
   <!-- R-38: z serwera widać tylko bieżące cele ustawione przez rodzica -->
@@ -68,7 +80,7 @@ footer .small{margin:4px 8px}
   <a href="apps/he-she-it/"><i style="background:#1F7AE0">Aa</i><div><b>English: he, she, it</b><span>am / is / are, końcówki -s, -es, -ies</span></div></a>
   </div>
   <footer id="foot" class="hide">
-    <a class="small hide" id="rename" href="#">Zmień imię</a><a class="small" href="apps/info/">O aplikacji</a><a class="small" href="admin">Panel rodzica</a>
+    <a class="small hide" id="switch" href="#">👥 To nie ja — zmień ucznia</a><a class="small hide" id="rename" href="#">Zmień imię</a><a class="small" href="apps/info/">O aplikacji</a><a class="small" href="admin">Panel rodzica</a>
     <div class="ver" id="ver"></div>
   </footer>
 </main>
@@ -108,24 +120,70 @@ function render(cards, offline) {
   box.classList.remove("hide");
   $("foot").classList.remove("hide");
 }
-/* ---------- imię ucznia (R-49) ---------- */
-function askName(then) {
-  $("goals").classList.add("hide"); $("news").classList.add("hide"); $("rename").classList.add("hide");
-  $("h").textContent = "Witaj w aplikacji do nauki";
-  $("nameCard").classList.remove("hide");
-  $("nameIn").value = student && student.named ? student.name : "";
+/* ---------- uczniowie (R-49, R-51): kto się uczy na tym urządzeniu ---------- */
+const COLORS = ["#2BA84A", "#1F7AE0", "#E5383B", "#8E44AD", "#F39C12", "#16A085", "#D35400", "#2C3E50"];
+const hide = (...ids) => ids.forEach(i => $(i).classList.add("hide"));
+const show = (...ids) => ids.forEach(i => $(i).classList.remove("hide"));
+/** mode: "first" — pierwsze uruchomienie (imię dla ucznia z instalacji), "new" — nowy uczeń, "rename" — zmiana imienia */
+function askName(mode) {
+  hide("goals", "news", "pick", "rename", "switch");
+  $("h").textContent = mode === "rename" ? "Zmiana imienia" : "Witaj w aplikacji do nauki";
+  $("nameTitle").textContent = mode === "rename" ? "Jak masz na imię?" : mode === "new" ? "Cześć! 👋 Jak masz na imię?" : "Cześć! 👋 Jak masz na imię?";
+  $("nameBack").classList.toggle("hide", mode === "first");
+  show("nameCard", "foot");
+  $("nameIn").value = mode === "rename" && student ? student.name : "";
+  $("nameErr").textContent = "";
   $("nameIn").focus();
+  $("nameBack").onclick = () => { hide("nameCard"); mode === "rename" ? afterPick() : pickStudent(); };
   $("nameCard").onsubmit = async e => {
     e.preventDefault();
     const name = $("nameIn").value.trim();
     if (!name) { $("nameErr").textContent = "Wpisz swoje imię 🙂"; return; }
     try {
-      student = await S.post("api/student/name", { name });
-      $("nameCard").classList.add("hide"); $("nameErr").textContent = ""; $("rename").classList.remove("hide");
-      then();
-    } catch (x) { $("nameErr").textContent = "Imię może mieć tylko litery (najwyżej 30)."; }
+      const st = mode === "new" ? await S.post("api/students", { name }, "")
+        : await S.put("api/students/" + student.id, { name });
+      student = st; S.setStudent(st);
+      hide("nameCard"); afterPick();
+    } catch (x) {
+      $("nameErr").textContent = x.status === 409 ? x.message : "Imię może mieć tylko litery (najwyżej 30).";
+    }
   };
 }
+function pickStudent(list) {
+  const go = l => {
+    hide("goals", "news", "nameCard", "rename", "switch");
+    $("h").textContent = "Kto się dziś uczy?";
+    $("pickList").innerHTML = l.map((st, i) => `<button type="button" class="who" data-id="${st.id}">
+      <i style="background:${COLORS[i % COLORS.length]}">${esc(st.name.charAt(0).toUpperCase())}</i>${esc(st.named ? st.name : "Uczeń")}</button>`).join("");
+    show("pick", "foot");
+    $("pickList").onclick = e => {
+      const b = e.target.closest("[data-id]"); if (!b) return;
+      student = l.find(x => String(x.id) === b.dataset.id); S.setStudent(student);
+      if (!student.named) { askName("rename"); return; }
+      afterPick();
+    };
+    $("pickNew").onclick = () => askName("new");
+  };
+  if (list) go(list); else S.getJSON("api/students").then(r => go(r.data)).catch(showApps);
+}
+function afterPick() {
+  if (student && student.named) show("rename");
+  show("switch");
+  home();
+}
+async function chooseStudent() {
+  let list = null, offline = false;
+  try { const r = await S.getJSON("api/students"); list = r.data; offline = r.offline; } catch (e) { showApps(); return; }
+  const mine = S.student();
+  const found = mine && list.find(x => String(x.id) === String(mine.id));
+  if (found) { student = found; S.setStudent(found); afterPick(); return; }
+  if (offline && mine) { student = Object.assign({ named: true }, mine); afterPick(); return; }
+  if (list.length === 1 && !list[0].named) { student = list[0]; S.setStudent(student); askName("first"); return; }
+  if (list.length === 1 && !mine) { student = list[0]; S.setStudent(student); afterPick(); return; }   // jedyny uczeń — od razu
+  S.setStudent(null); pickStudent(list);
+}
+$("rename").onclick = e => { e.preventDefault(); askName("rename"); };
+$("switch").onclick = e => { e.preventDefault(); pickStudent(); };
 
 /* ---------- wersja i „Co nowego” (R-48) ---------- */
 const SEEN = "nauka-wersja";
@@ -145,16 +203,13 @@ function showVersion(v) {
 }
 
 function home() {
-  S.getJSON("api/home").then(r => render(r.data, r.offline)).catch(showApps);
+  hide("pick", "nameCard");
+  S.getJSON("api/home").then(r => render(r.data, r.offline))
+    .catch(e => { if (e.unknownStudent) { S.setStudent(null); pickStudent(); } else showApps(); });
 }
 if (S && S.isServer) {
   S.getJSON("api/version").then(r => showVersion(r.data)).catch(() => {});
-  S.getJSON("api/student").then(r => {
-    student = r.data;
-    if (student.named) $("rename").classList.remove("hide");
-    $("rename").onclick = e => { e.preventDefault(); askName(() => { home(); }); };
-    if (!student.named && !r.offline) { $("foot").classList.remove("hide"); askName(home); } else home();
-  }).catch(home);
+  chooseStudent();
 } else showApps();
 }
 </script>

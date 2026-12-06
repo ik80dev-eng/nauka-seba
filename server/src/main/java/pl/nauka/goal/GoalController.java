@@ -6,9 +6,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import pl.nauka.app.StudentService;
 import pl.nauka.material.MaterialService;
 
 import java.util.HashSet;
@@ -17,10 +20,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Cele (R-37) i ekran ucznia (R-38). Na razie jeden uczeń (id 1).
+ * Cele (R-37) i ekran ucznia (R-38), osobno dla każdego ucznia (R-51; uczeń z nagłówka X-Student).
  * GET  /api/home                 — publiczne: karty aktywnych obszarów z postępem do celu
  * GET  /api/goals/{id}/items     — publiczne: pula pytań celu do ćwiczenia
- * GET  /api/goals                — admin: wszystkie cele ze wskaźnikami
+ * GET  /api/goals?student=N      — admin: cele ucznia ze wskaźnikami (bez parametru: wszystkich uczniów)
  * POST /api/goals                — admin: nowy cel (staje się aktywny)
  * PUT  /api/goals/{id}/status    — admin: aktywny / osiągnięty / zakończony
  * PUT  /api/goals/{id}/say       — admin: wymóg wymowy, maks. liczba prób (0 = bez wymogu, 1–10, R-27)
@@ -29,7 +32,6 @@ import java.util.Set;
 @RequestMapping("/api")
 public class GoalController {
 
-    static final long STUDENT = 1;
     static final int MAX_SAY = 10;
     private static final Set<String> STATUSES = Set.of("aktywny", "osiągnięty", "zakończony");
 
@@ -37,20 +39,22 @@ public class GoalController {
 
     private final GoalService goals;
     private final MaterialService material;
+    private final StudentService students;
 
-    public GoalController(GoalService goals, MaterialService material) {
+    public GoalController(GoalService goals, MaterialService material, StudentService students) {
         this.goals = goals;
         this.material = material;
+        this.students = students;
     }
 
     @GetMapping("/home")
-    public List<GoalService.HomeCard> home() {
-        return goals.home(STUDENT);
+    public List<GoalService.HomeCard> home(@RequestHeader(value = StudentService.HEADER, required = false) Long student) {
+        return goals.home(students.require(student));
     }
 
     @GetMapping("/goals")
-    public List<GoalService.GoalView> list() {
-        return goals.list(STUDENT, null).stream().map(goals::view).toList();
+    public List<GoalService.GoalView> list(@RequestParam(name = "student", required = false) Long student) {
+        return goals.list(student, null).stream().map(goals::view).toList();
     }
 
     @GetMapping("/goals/{id}/items")
@@ -77,7 +81,7 @@ public class GoalController {
         if (in.need() != null && (in.need() < 1 || in.need() > 20)) throw bad("Liczba powtórek: 1–20");
         if (in.sayTries() != null && (in.sayTries() < 0 || in.sayTries() > MAX_SAY)) throw bad("Próby wymowy: 0–" + MAX_SAY);
         if (in.poolSize() != null && in.poolSize() < 1) throw bad("Liczba pytań musi być dodatnia");
-        long id = goals.create(STUDENT, in);
+        long id = goals.create(students.require(in.studentId()), in);
         return goals.view(find(id));
     }
 
@@ -100,7 +104,7 @@ public class GoalController {
     }
 
     private GoalService.Goal find(long id) {
-        return goals.list(STUDENT, null).stream().filter(g -> g.id() == id).findFirst()
+        return goals.list(null, null).stream().filter(g -> g.id() == id).findFirst()
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie ma celu " + id));
     }
 
