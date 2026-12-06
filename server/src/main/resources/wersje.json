@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "1.11.0",
+      "date": "2026-12-06",
+      "title": "Przerwana nauka wraca w tym samym miejscu",
+      "changes": [
+        "Po zamknięciu aplikacji albo wyjściu na start runda czeka tam, gdzie skończyłeś",
+        "Pamięta, które pytania były w rundzie, ile razy pod rząd są zaliczone i miejsce w „Poznaj”",
+        "Osobno dla każdego ucznia i każdego celu"
+      ]
+    },
+    {
       "version": "1.10.0",
       "date": "2026-12-06",
       "title": "Logika — zadania jak w testach Mensa",
@@ -131,6 +141,7 @@
         "Kilku uczniów na jednym urządzeniu — każdy wybiera siebie i ma swój postęp",
         "Ekran startowy z bieżącymi celami i paskiem postępu",
         "Nauka do skutku: każde pytanie trzeba zaliczyć kilka razy pod rząd",
+        "Przerwana runda wraca w tym samym miejscu",
         "„Poznaj”: nowe pytanie najpierw pokazane z odpowiedzią i podpowiedzią",
         "Po błędzie: dobra odpowiedź, podpowiedź i poprawienie od razu",
         "Test z wynikiem, odblokowany po przejściu całego materiału",

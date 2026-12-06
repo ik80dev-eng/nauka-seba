@@ -103,6 +103,7 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
 
   <div id="scrPlay" class="hide">
     <div class="card">
+      <div class="fb info hide" id="resumeNote" style="margin:0 0 10px"></div>
       <div class="muted" id="status"></div>
       <div class="bar" style="margin-top:8px"><i id="roundBar" style="width:0"></i></div>
       <div class="muted" id="learnStatus" style="margin-top:10px"></div>
@@ -470,8 +471,47 @@ async function init() {
 
 const learnedCount = () => items.filter(it => learned.has(k(it))).length;
 
+/* ---------- zapamiętana runda (R-53): przerwana nauka wraca w tym samym miejscu ---------- */
+const RKEY = () => S.studentKey("cwicz-runda-" + goalId);
+const RMAX_AGE = 14 * 864e5;
+function saveRound() {
+  if (!G || G.mode === "test") return;
+  const keys = its => its.map(k);
+  const data = { v: 1, at: Date.now(), round: keys(G.round), streak: G.round.map(it => G.streak.get(it)), wait: G.round.map(it => G.wait.get(it)),
+    intro: keys(G.intro), introAt: G.introAt, introTotal: G.introTotal, mistakes: keys(G.mistakes), last: G.last ? k(G.last) : null,
+    n: { asked: G.asked, good: G.good, bad: G.bad, newlyLearned: G.newlyLearned, sayAsked: G.sayAsked, sayOk: G.sayOk, sayGaveUp: G.sayGaveUp, sayNoMic: G.sayNoMic },
+    startedAt: G.startedAt };
+  try { localStorage.setItem(RKEY(), JSON.stringify(data)); } catch (e) {}
+}
+const clearRound = () => { try { localStorage.removeItem(RKEY()); } catch (e) {} };
+/** Odtwarza przerwaną rundę; null, gdy nie ma żadnej, jest za stara albo materiał celu się zmienił. */
+function loadRound(need) {
+  let d = null; try { d = JSON.parse(localStorage.getItem(RKEY()) || "null"); } catch (e) {}
+  if (!d || d.v !== 1 || !(Date.now() - d.at < RMAX_AGE)) { clearRound(); return null; }
+  const byKey = new Map(items.map(it => [k(it), it]));
+  const get = ks => ks.map(x => byKey.get(x));
+  const round = get(d.round), intro = get(d.intro), mistakes = get(d.mistakes);
+  if (!round.length || [...round, ...intro, ...mistakes].some(it => !it)) { clearRound(); return null; }
+  if (round.every((it, i) => Math.min(need, d.streak[i]) >= need)) { clearRound(); return null; }
+  return { mode: "learn", round, need, streak: new Map(round.map((it, i) => [it, Math.min(need, d.streak[i] || 0)])),
+    wait: new Map(round.map((it, i) => [it, d.wait[i] || 0])), intro, introAt: Math.min(d.introAt, intro.length), introTotal: d.introTotal,
+    ...d.n, mistakes, startedAt: d.startedAt, last: d.last ? byKey.get(d.last) || null : null, resumed: true };
+}
+
 function start() {
   const need = Math.max(1, goal.need || 3);
+  const resumed = mode !== "test" ? loadRound(need) : null;
+  $("resumeNote").classList.add("hide");
+  if (resumed) {
+    G = resumed;
+    const done = G.round.filter(it => G.streak.get(it) >= G.need).length;
+    $("resumeNote").textContent = `↩️ Wracasz do przerwanej rundy: zaliczone ${done} z ${G.round.length} pytań. Ćwiczysz dalej od tego miejsca.`;
+    $("resumeNote").classList.remove("hide");
+    ["scrLoad", "scrEnd"].forEach(s => $(s).classList.add("hide"));
+    $("scrPlay").classList.remove("hide");
+    if (G.introAt < G.intro.length) showIntro(); else next();
+    return;
+  }
   if (mode === "test") {
     const plan = shuffle(items).slice(0, Math.min(TEST_LEN, items.length));
     G = { mode, plan, i: 0, good: 0, total: plan.length, mistakes: [], startedAt: new Date().toISOString() };
@@ -532,6 +572,7 @@ function renderStatus() {
     $("learnStatus").textContent = ""; $("learnBarBox").classList.add("hide");
     return;
   }
+  saveRound();
   const done = G.round.reduce((a, it) => a + Math.min(G.need, G.streak.get(it)), 0);
   const all = G.round.length * G.need;
   $("status").textContent = `Runda: ${G.round.filter(it => G.streak.get(it) >= G.need).length} z ${G.round.length} pytań zaliczone (każde ${G.need}× pod rząd)`;
@@ -599,6 +640,7 @@ function afterAnswer(required) {
 }
 
 function answer(v, btn) {
+  $("resumeNote").classList.add("hide");
   if (!cur) return;
   const ok = isRight(v);
   if (cur.fixing) {
@@ -640,6 +682,7 @@ function answer(v, btn) {
   } else {
     G.bad++; G.streak.set(cur, 0); G.wait.set(cur, 3);
     if (!G.mistakes.includes(cur)) G.mistakes.push(cur);
+    saveRound();
     cur.fixing = true;
     if (btn) btn.classList.add("badc");
     const tr = $("q").querySelector(".transcript"); if (tr) tr.classList.remove("hide");
@@ -664,6 +707,8 @@ $("homeBtn").onclick = () => { location.href = "../../"; };
 
 function finish() {
   const g = G; G = null; cur = null;
+  if (g.mode !== "test") clearRound();
+  $("resumeNote").classList.add("hide");
   $("scrPlay").classList.add("hide"); $("scrEnd").classList.remove("hide");
   const questions = g.mode === "test" ? g.total : g.asked;
   S.session({ setIds: [...new Set(items.map(i => i.setId))], mode: g.mode, questions, correct: g.good, startedAt: g.startedAt });

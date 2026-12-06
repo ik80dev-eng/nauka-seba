@@ -66,6 +66,7 @@ Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-50](#r-50) | Rodzic | Statystyki ucznia dla całego materiału | MUSI | E2 | zrobione |
 | [R-51](#r-51) | Platforma | Kilku uczniów | MUSI | E2 | zrobione |
 | [R-52](#r-52) | Logika | Zadania logiczne jak w testach Mensa | POWINNA | E2 | zrobione |
+| [R-53](#r-53) | Nauka | Przerwana runda wraca w tym samym miejscu | MUSI | E2 | zrobione |
 
 ## Szczegóły
 
@@ -952,6 +953,33 @@ Na przykład `t3e` to trzy puste trójkąty, a `aNf` to pełna strzałka w gór�
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „Dorzuć do apki materiał pozwalający ćwiczyć testy na inteligencję, logiczne itp., tematyka Mensa”
+
+### R-53
+
+**Przerwana runda wraca w tym samym miejscu**
+
+- Obszar: Nauka (aplikacja „Ćwicz”)
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Postęp pojedynczych pytań (poziom, „poznane”) od początku zapisuje się na serwerze po każdej odpowiedzi, a bez internetu czeka w kolejce. Dodatkowo urządzenie pamięta stan bieżącej rundy w trybie nauki, osobno dla każdego ucznia i celu:
+- które pytania są w rundzie;
+- ile razy pod rząd każde z nich zostało zaliczone;
+- miejsce w etapie „Poznaj”;
+- liczniki odpowiedzi i pomyłek.
+
+Stan zapisuje się po każdej odpowiedzi i każdym kroku „Poznaj”. Po zamknięciu aplikacji, odświeżeniu strony albo wyjściu na start uczeń wraca do tej samej rundy i widzi komunikat „↩️ Wracasz do przerwanej rundy: zaliczone X z 8 pytań”.
+
+Zapamiętana runda jest pomijana i usuwana, gdy:
+- runda została ukończona;
+- minęło 14 dni;
+- materiał celu się zmienił (pytania zniknęły z zestawów).
+
+Test (tryb sprawdzania) nie jest wznawiany.
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „przy wielu zdaniach i powtórzeniach dobrze byłoby zachować postęp”
 
 ## Analizy
 
