@@ -762,4 +762,4 @@ Historia:
 - 2026-12-05: punkt 4 — aktywny cel decyduje o tym, co widzi uczeń (R-38)
 - 2026-12-05: zrealizowane w bazie (`server/src/main/resources/schema.sql`); materiał z aplikacji przeniesiony do bazy (`seed/materials.json`): angielski be, s, es, zwierzęta, Do/Does, Zrób pytanie, don't/doesn't, he/she/it; tabliczka 1–10; cechy podzielności
 - 2026-12-06: tabela `learned` — pytania poznane w trybie nauki (R-39)
-- 2026-12-06: kolumna `goal.say_tries` — ile razy powiedzieć zdanie na głos (R-27); w istniejącej bazie dodawana przy starcie serwera
+- 2026-12-06: kolumna `goal.say_tries` — wymóg wymowy, najwyższa liczba prób (R-27); w istniejącej bazie dodawana przy starcie serwera
