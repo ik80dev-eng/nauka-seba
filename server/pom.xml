@@ -18,7 +18,7 @@
     <description>Serwer aplikacji do nauki (R-24, R-25, R-34)</description>
 
     <properties>
-        <java.version>21</java.version>
+        <java.version>17</java.version>
         <sqlite-jdbc.version>3.47.1.0</sqlite-jdbc.version>
     </properties>
 

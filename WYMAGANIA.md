@@ -718,7 +718,7 @@ Historia:
    - baza: SQLite (jeden plik, łatwa kopia zapasowa).
 3. **Zmiany w aplikacjach:** aplikacje czytają ustawienia i zestawy z serwera zamiast z przeglądarki; edytor zestawów i ustawienia przenoszą się do panelu administratora; uczeń widzi tylko przypisany materiał. W trybie offline aplikacja używa ostatnio pobranej kopii.
 4. **Panel administratora (rozszerzenie R-26):** lista zestawów i modułów, przypisywanie do ucznia, liczba powtórek, rodzaj zadań, długość testu, termin sprawdzianu, podgląd postępów ucznia (łączy się z R-18).
-5. **Technologia serwera — decyzja: Java** (2026-12-05). Framework: **Spring Boot** (2026-12-05): Spring Security (logowanie, sesje, BCrypt), Spring Data JPA, Flyway (migracje bazy). Do pracy na Raspberry Pi: JDK 21 (ARM64), SQLite przez JDBC, uruchamianie jako usługa systemd.
+5. **Technologia serwera — decyzja: Java** (2026-12-05). Framework: **Spring Boot** (2026-12-05): Spring Security (logowanie, sesje, BCrypt), Spring Data JPA, Flyway (migracje bazy). Do pracy na Raspberry Pi: JDK 17 (ARM64 i 32-bitowy ARMv7 — obrazy Javy 21 nie mają wersji 32-bit; zmiana 2026-12-06), SQLite przez JDBC, uruchamianie jako usługa systemd.
 6. **Zależności i kolejność:** R-24 (hosting) → R-25 (postęp na serwerze) + R-36 (praca offline) → R-34 + R-26 (logowanie i panel) → R-27 (wymowa, wymaga HTTPS).
 8. **Hosting na laptopie — konsekwencje (decyzja 2026-12-05):**
    - aplikacja działa tylko, gdy laptop jest włączony i nieuśpiony → stąd R-36 (praca bez serwera i synchronizacja),

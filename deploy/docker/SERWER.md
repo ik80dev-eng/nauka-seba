@@ -73,9 +73,12 @@ Baza (wolumen `data`) i certyfikat (wolumen `letsencrypt`) zostają.
 | Ostrzeżenie o certyfikacie | Traefik jeszcze nie dostał certyfikatu: `docker compose logs traefik`. Sprawdź token i `DOMAIN` w `.env`. |
 | Strona nie odpowiada z tabletu, a na laptopie działa | Zapora (punkt 1.4) albo sieć oznaczona jako publiczna (punkt 1.3). |
 | Nagle przestało działać | Laptop zmienił adres IP → rezerwacja DHCP; albo laptop uśpiony (R-36). |
+| `no match for platform in manifest` przy budowaniu | Stara wersja repozytorium (Java 21 nie ma obrazów dla 32-bitowego ARM): `git pull` i budowanie jeszcze raz. |
 | `app` restartuje się w kółko | Brak lub za krótkie `ADMIN_PASSWORD` (min. 8 znaków): `docker compose logs app`. |
 
 ## 6. Później: przeniesienie na Raspberry Pi
 
-Ten sam `compose.yml` na malince (Raspberry Pi OS 64-bit + Docker), nowy adres IP wpisany w DuckDNS,
-przeniesiony wolumen `data`.
+Ten sam `compose.yml` na malince (Raspberry Pi OS 64-bit albo 32-bit + Docker), nowy adres IP wpisany w DuckDNS,
+przeniesiony wolumen `data`. Architekturę sprawdzisz poleceniem `dpkg --print-architecture`
+(`arm64` = 64-bit, `armhf` = 32-bit); serwer działa na obu (Java 17).
+Na malince komendy Dockera zwykle wymagają `sudo`. Pierwsze budowanie trwa kilkanaście minut.

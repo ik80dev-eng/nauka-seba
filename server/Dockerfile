@@ -1,15 +1,16 @@
 # Budowanie z katalogu głównego repozytorium:
 #   docker build -f server/Dockerfile -t nauka-server .
-# Obraz działa na amd64 (laptop) i arm64 (Raspberry Pi).
+# Obraz działa na amd64 (laptop), arm64 i 32-bitowym armv7 (Raspberry Pi OS 32-bit).
+# Java 17, bo obrazy Javy 21 nie mają wersji dla 32-bitowego ARM.
 
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /build
 COPY server/pom.xml .
 RUN mvn -q -B dependency:go-offline
 COPY server/src src
 RUN mvn -q -B package -DskipTests
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:17-jre
 WORKDIR /app
 RUN useradd --system --uid 10001 nauka && mkdir -p /data /srv/static && chown nauka /data
 COPY --from=build /build/target/nauka-server.jar app.jar
