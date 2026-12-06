@@ -59,6 +59,8 @@ Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-43](#r-43) | Rodzic | Obrazki i rysunki w pytaniach | POWINNA | E2 | zrobione |
 | [R-44](#r-44) | Przyroda | Europa: kraj na mapie i flagi | POWINNA | E2 | zrobione |
 | [R-45](#r-45) | Angielski | Słówka z obrazków: przedmioty, czynności, kolory, pory roku | POWINNA | E2 | zrobione |
+| [R-46](#r-46) | Angielski | Rozumienie ze słuchu | POWINNA | E2 | zrobione |
+| [R-47](#r-47) | Rodzic | Wyszukiwarka celów | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -807,6 +809,40 @@ Temat „Słówka z obrazków”, zestawy: Things (What is it? It's a book.), Ac
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „test z angielskiego, ale na podstawie obrazków: przedmioty, aktywności, kolory, pory roku”
+
+### R-46
+
+**Rozumienie ze słuchu**
+
+- Obszar: Angielski
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Aplikacja czyta tekst po angielsku (lektor przeglądarki), uczeń zaznacza odpowiedź: słowo, zdanie albo obrazek. Znacznik w pytaniu: `[słuchaj tekst]`; odpowiedź-obrazek: `[ang kod]` lub `[flaga kod]`.
+- Tekst czytany od razu po pokazaniu pytania; przyciski „🔊 Posłuchaj” i „🐢 Wolniej” — można słuchać dowolnie wiele razy.
+- Tekst nagrania jest ukryty do odpowiedzi; pokazuje się po odpowiedzi (dobrej lub złej) i w etapie „Poznaj”.
+- Zawsze wybór z 4 odpowiedzi (także w teście); bez wymogu wymowy.
+- Dłuższe teksty czytane zdanie po zdaniu. Gdy przeglądarka nie ma lektora, tekst jest widoczny od razu.
+
+Temat „Rozumienie ze słuchu”, zestawy od najkrótszych: słowa → obrazek (30), krótkie zdania (20), dialogi (12), dłuższe teksty z kilkoma pytaniami do każdego (5 tekstów, 23 pytania).
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „rozumienie ze słuchu, czyli apka wypowiada tekst po ang, a dziecko musi zaznaczyć odpowiedź w postaci zdania, obrazka lub konkretnego słowa; teksty dłuższe i krótsze”
+
+### R-47
+
+**Wyszukiwarka celów**
+
+- Obszar: Rodzic
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Nad listą celów: pole wyszukiwania (nazwa celu, obszar, nazwy i identyfikatory zestawów; bez rozróżniania polskich znaków, kilka słów naraz), filtr stanu (domyślnie „Bieżące”) i obszaru. Licznik „Pokazano X z Y celów”, trafienia podświetlone. Bieżące cele na górze, dalej od najnowszych.
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „dodaj wyszukiwarkę aktywnych celów, bo robi się ich sporo”
 
 ## Analizy
 

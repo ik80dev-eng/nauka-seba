@@ -26,6 +26,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .choice.good{background:var(--grn);color:#fff}
 .choice.badc{background:var(--red);color:#fff}
 .choice:disabled{opacity:.45;cursor:default}
+.choices.pics{grid-template-columns:1fr 1fr}
+.choices.pics .choice{text-align:center;padding:10px}
+.optpic{display:inline-block;width:84px;height:84px;vertical-align:middle}
+.gap .optpic,b .optpic{width:44px;height:44px}
+.listen{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:4px 0 14px}
+.listen button{font-size:20px;padding:14px 20px;background:var(--blu);color:#fff;box-shadow:0 4px 0 #0b4c99}
+.listen button.slow{background:var(--bg);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.listen button.playing{outline:4px solid var(--yel)}
+.transcript{font-size:17px;font-weight:500;line-height:1.5;background:var(--bg);border-radius:12px;padding:10px 14px;margin:0 0 14px;color:var(--ink)}
+.transcript::before{content:"Tekst nagrania: ";font-weight:800;color:var(--soft)}
 .choice.good:disabled{opacity:1}
 .go{background:var(--grn);color:#fff;box-shadow:0 4px 0 #1d7a35;width:100%;font-size:22px;display:block;text-align:center;text-decoration:none;border-radius:16px;padding:12px 16px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
@@ -188,9 +198,40 @@ const clocksHtml = (a, b, small) => {
   const c = t => { const [h, m] = t.split(":"); return clockSvg(+h, +m, true); };
   return small ? c(a) + "→" + c(b) : `<div class="clocks">${c(a)}<span class="arrow">→</span>${c(b)}</div>`;
 };
+/* ---------- rozumienie ze słuchu (R-46): [słuchaj Tom has a red bike.] ---------- */
+const LISTEN = /\[słuchaj ([^\]]+)\]\s*/;
+const listenText = it => { const m = it.question.match(LISTEN); return m ? m[1].trim() : ""; };
+let showTranscript = false;   // w „Poznaj” i po odpowiedzi tekst nagrania jest widoczny
+function listenHtml(t, small) {
+  if (small) return `🎧 <i>${t}</i> `;
+  const noTts = !canSpeak();
+  return `<div class="listen"><button type="button" class="lis" data-rate="0.9">🔊 Posłuchaj</button>`
+    + `<button type="button" class="lis slow" data-rate="0.65">🐢 Wolniej</button></div>`
+    + `<div class="transcript${showTranscript || noTts ? "" : " hide"}">${t}</div>`
+    + (noTts ? `<div class="hint">Ta przeglądarka nie umie czytać na głos — przeczytaj tekst.</div>` : "");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".lis"); if (!b || !cur && !G) return;
+  const it = !$("intro").classList.contains("hide") ? G.intro[G.introAt] : cur;
+  if (it) playListen(it, +b.dataset.rate, b);
+});
+function playListen(it, rate, btn) {
+  const t = listenText(it); if (!t) return;
+  document.querySelectorAll(".lis.playing").forEach(x => x.classList.remove("playing"));
+  if (btn) btn.classList.add("playing");
+  speak(t, () => btn && btn.classList.remove("playing"), rate);
+}
+/** Odpowiedź-obrazek: [ang 1f34e] (apps/obrazy/ang/…) albo [flaga pl]. */
+const PIC_OPT = /^\[(ang|flaga) ([a-z0-9-]+)\]$/;
+const isPicOpt = o => PIC_OPT.test(o.trim());
+function optHtml(o) {
+  const m = o.trim().match(PIC_OPT);
+  return m ? `<img class="optpic" src="../../obrazy/${m[1] === "ang" ? "ang" : "flagi"}/${m[2]}.svg" alt="obrazek">` : esc(o);
+}
 /** Tekst pytania jako HTML: znaki ucieczki + rysunki (zegar, mapa, obrazki). small = miniatura (lista do powtórki). */
 function qHtml(text, small) {
   return esc(text)
+    .replace(/\[słuchaj ([^\]]+)\]\s*/g, (_, t) => listenHtml(t.trim(), small))
     .replace(/\[zegary (\d{1,2}:\d{2}) (\d{1,2}:\d{2})\]\s*/g, (_, a, b) => clocksHtml(a, b, small))
     .replace(/\[zegar (\d{1,2}):(\d{2})\]\s*/g, (_, h, m) => clockSvg(+h, +m, small))
     .replace(/\[mapa ([^\]]+)\]\s*/g, (_, rows) => mapHtml(rows, small))
@@ -205,15 +246,19 @@ const vScore = v => (/natural/i.test(v.name) ? 100 : 0) + (/online/i.test(v.name
 function loadVoices() { try { voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a)); } catch (e) { voices = []; } }
 try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {}
 const canSpeak = () => english && !!window.speechSynthesis;
-function speak(t, onEnd) {
+function speak(t, onEnd, rate = 0.9) {
   if (!canSpeak() || !t) { if (onEnd) onEnd(); return; }
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t);
-    if (voices[0]) { u.voice = voices[0]; u.lang = voices[0].lang; } else u.lang = "en-GB";
-    u.rate = 0.9;
-    if (onEnd) { let done = false; u.onend = u.onerror = () => { if (!done) { done = true; onEnd(); } }; }
-    speechSynthesis.speak(u);
+    // dłuższe teksty zdanie po zdaniu (Chrome urywa długie wypowiedzi), z krótką pauzą między nimi
+    const parts = t.split(/(?<=[.!?])\s+/).filter(Boolean);
+    parts.forEach((part, i) => {
+      const u = new SpeechSynthesisUtterance(part);
+      if (voices[0]) { u.voice = voices[0]; u.lang = voices[0].lang; } else u.lang = "en-GB";
+      u.rate = rate;
+      if (onEnd && i === parts.length - 1) { let done = false; u.onend = u.onerror = () => { if (!done) { done = true; onEnd(); } }; }
+      speechSynthesis.speak(u);
+    });
   } catch (e) { if (onEnd) onEnd(); }
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -397,12 +442,14 @@ function showIntro() {
   $("quiz").classList.add("hide"); $("intro").classList.remove("hide");
   renderStatus();
   $("introCount").textContent = `nowe pytanie ${G.introAt + 1} z ${G.introTotal}`;
-  const q = qHtml(it.question), a = `<span class="gap ok">${esc(it.answers[0])}</span>`;
+  showTranscript = true;
+  const q = qHtml(it.question), a = `<span class="gap ok">${optHtml(it.answers[0])}</span>`;
   $("introQ").innerHTML = q.includes("___") ? q.replace(/___/g, a) : q + " → " + a;
   $("introHint").textContent = it.hint || "";
   clearSay($("introSay"));
   $("introNext").focus();
-  sayButtons($("introSay"), it, $("introFb"), $("introNext"), "Rozumiem, dalej →", { required: true });
+  if (listenText(it)) { $("introFb").classList.add("hide"); setTimeout(() => playListen(it, 0.9, $("introQ").querySelector(".lis")), 250); }
+  else sayButtons($("introSay"), it, $("introFb"), $("introNext"), "Rozumiem, dalej →", { required: true });
 }
 $("introNext").onclick = () => {
   stopListening(); sayToken++; clearSay($("introSay"));
@@ -444,10 +491,11 @@ function renderStatus() {
 }
 
 function showQ(it, filled) {
+  showTranscript = !!filled;
   const q = qHtml(it.question);
   $("q").innerHTML = q.includes("___")
-    ? q.replace(/___/g, filled ? `<span class="gap ok">${esc(filled)}</span>` : `<span class="gap">?</span>`)
-    : q + (filled ? ` <span class="gap ok">${esc(filled)}</span>` : "");
+    ? q.replace(/___/g, filled ? `<span class="gap ok">${optHtml(filled)}</span>` : `<span class="gap">?</span>`)
+    : q + (filled ? ` <span class="gap ok">${optHtml(filled)}</span>` : "");
 }
 
 function next() {
@@ -459,11 +507,15 @@ function next() {
   $("fb").classList.add("hide"); $("nextBtn").classList.add("hide");
   $("quizSay").classList.add("hide"); $("sayFb").classList.add("hide");
   const level = (lv[k(cur)] || { l: 0 }).l;
-  const useChoice = cur.wrong.length > 0 && (G.mode === "test" ? Math.random() < 0.5 : level < 2);
+  // słuchanie i odpowiedzi-obrazki: zawsze wybór
+  const listen = !!listenText(cur), pics = isPicOpt(cur.answers[0]);
+  const useChoice = cur.wrong.length > 0 && (listen || pics || (G.mode === "test" ? Math.random() < 0.5 : level < 2));
+  if (listen) setTimeout(() => playListen(cur, 0.9, $("q").querySelector(".lis")), 250);
   if (useChoice) {
     $("typeForm").classList.add("hide");
     const opts = shuffle([cur.answers[0], ...shuffle(cur.wrong).slice(0, 3)]);
-    $("choices").innerHTML = opts.map(o => `<button class="choice" data-v="${esc(o)}">${esc(o)}</button>`).join("");
+    $("choices").classList.toggle("pics", pics);
+    $("choices").innerHTML = opts.map(o => `<button class="choice" data-v="${esc(o)}">${optHtml(o)}</button>`).join("");
     $("choices").classList.remove("hide");
     $("choices").querySelector("button").focus();
   } else {
@@ -488,6 +540,7 @@ const isRight = v => cur.answers.some(a => sameAnswer(a, v));
  * i gdy pytanie zostaje zaliczone) — wtedy uczeń mówi najpierw sam, lektor czyta wzór po próbie.
  */
 function afterAnswer(required) {
+  if (listenText(cur)) { clearSay($("quizSay")); return; }   // słuchanie: bez wymogu wymowy, tekst nagrania jest już widoczny
   sayButtons($("quizSay"), cur, $("sayFb"), $("nextBtn"), "Dalej →", { required, recall: required });
 }
 
@@ -514,7 +567,7 @@ function answer(v, btn) {
     if (btn) btn.classList.add(ok ? "good" : "badc");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb " + (ok ? "ok" : "no");
-    $("fb").innerHTML = ok ? "Dobrze!" + spellNote(v) : `Źle. Poprawnie: <b>${esc(cur.answers[0])}</b>`;
+    $("fb").innerHTML = ok ? "Dobrze!" + spellNote(v) : `Źle. Poprawnie: <b>${optHtml(cur.answers[0])}</b>`;
     $("fb").classList.remove("hide");
     lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer();
     return;
@@ -535,8 +588,9 @@ function answer(v, btn) {
     if (!G.mistakes.includes(cur)) G.mistakes.push(cur);
     cur.fixing = true;
     if (btn) btn.classList.add("badc");
+    const tr = $("q").querySelector(".transcript"); if (tr) tr.classList.remove("hide");
     $("fb").className = "fb no";
-    $("fb").innerHTML = `Poprawnie: <b>${esc(cur.answers[0])}</b>${cur.hint ? `<small>${esc(cur.hint)}</small>` : ""}<small>Popraw: ${$("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
+    $("fb").innerHTML = `Poprawnie: <b>${optHtml(cur.answers[0])}</b>${cur.hint ? `<small>${esc(cur.hint)}</small>` : ""}<small>Popraw: ${$("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
     if (!$("typeForm").classList.contains("hide")) { $("typeIn").value = ""; $("typeIn").focus(); }
     else $("choices").querySelectorAll("button").forEach(b => { if (!isRight(b.dataset.v)) b.disabled = true; });
   }
@@ -577,7 +631,7 @@ function finish() {
     else $("againBtn").textContent = "Następna runda";
   }
   $("endMistakes").innerHTML = g.mistakes.length
-    ? "Do powtórki:<br>" + g.mistakes.map(m => `${qHtml(m.question, true)} → <b>${esc(m.answers[0])}</b>`).join("<br>") : "";
+    ? "Do powtórki:<br>" + g.mistakes.map(m => `${qHtml(m.question, true)} → <b>${optHtml(m.answers[0])}</b>`).join("<br>") : "";
   ($("testBtn").classList.contains("hide") ? $("againBtn") : $("testBtn")).focus();
 }
 

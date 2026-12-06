@@ -48,6 +48,9 @@ td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
 .imgs img{max-width:100%;height:90px;object-fit:contain}
 .imgs code{display:block;font-size:13px;word-break:break-all;margin:4px 0;cursor:pointer}
 .imgs button{min-height:32px;padding:4px 10px;font-size:14px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:6px}
+@media (max-width:640px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
+.goal mark{background:#FFE58A;color:inherit;border-radius:3px}
 .setlist button{display:block;width:100%;text-align:left;background:transparent;border:1px solid var(--line);margin:4px 0;font-weight:500}
 .msg{font-weight:700}
 .ok{color:var(--grn)}.err{color:var(--red)}
@@ -93,6 +96,14 @@ td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
     </section>
     <section class="card">
       <h2>Cele</h2>
+      <div class="filters">
+        <input id="gQ" type="search" placeholder="🔍 Szukaj: nazwa celu, obszar, zestaw…" aria-label="Szukaj celu">
+        <select id="gFStatus" aria-label="Stan celu">
+          <option value="">Wszystkie stany</option><option value="aktywny" selected>Bieżące</option>
+          <option value="osiągnięty">Osiągnięte</option><option value="zakończony">Zakończone</option></select>
+        <select id="gFArea" aria-label="Obszar"><option value="">Wszystkie obszary</option></select>
+      </div>
+      <div class="soft" id="gCount" aria-live="polite"></div>
       <div id="goalList"><p class="soft">Wczytuję…</p></div>
     </section>
   </div>
@@ -125,6 +136,8 @@ td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
           <li><code>[europa pl]</code> — mapa Europy z zaznaczonym krajem (kod kraju, 2 litery)</li>
           <li><code>[zegar 3:15]</code> — tarcza zegara; <code>[zegary 8:15 9:40]</code> — dwa zegary ze strzałką</li>
           <li><code>[kolor #e53935]</code> — kolorowy prostokąt</li>
+          <li><code>[słuchaj Tom has got a red bike.]</code> — rozumienie ze słuchu: lektor czyta tekst, uczeń go nie widzi, dopóki nie odpowie</li>
+          <li>odpowiedź-obrazek: <code>= [ang 1f34e] | [ang 1f34c], [ang 1f355]</code> (obrazki z <code>ang/</code>) albo <code>[flaga pl]</code></li>
           <li><code>[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪]</code> — plan 3×3 z kierunkami świata</li>
         </ul>
       </details>
@@ -194,15 +207,37 @@ $("gSave").onclick = async () => {
 };
 
 /* ---------- lista celów ---------- */
+/* ---------- wyszukiwarka celów ---------- */
+let goalsAll = [];
+const areaName = id => (tree.find(a => a.id === id) || { name: id }).name;
+const setName = id => { for (const a of tree) for (const t of a.topics) for (const x of t.sets) if (x.id === id) return x.name; return id; };
+const fold = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
+const STATUS_ORDER = { "aktywny": 0, "osiągnięty": 1, "zakończony": 2 };
 async function loadGoals() {
   try {
-    const goals = await api("GET", "/api/goals");
-    const areaName = id => (tree.find(a => a.id === id) || { name: id }).name;
-    $("goalList").innerHTML = goals.length ? goals.map(v => {
+    goalsAll = await api("GET", "/api/goals");
+    const used = [...new Set(goalsAll.map(v => v.goal.areaId))], curA = $("gFArea").value;
+    $("gFArea").innerHTML = `<option value="">Wszystkie obszary</option>` + used.map(id => `<option value="${esc(id)}">${esc(areaName(id))}</option>`).join("");
+    $("gFArea").value = used.includes(curA) ? curA : "";
+    renderGoals();
+  } catch (e) { $("goalList").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+function renderGoals() {
+  try {
+    const words = fold($("gQ").value).split(/\s+/).filter(Boolean), st = $("gFStatus").value, ar = $("gFArea").value;
+    const hay = v => fold([v.goal.name, areaName(v.goal.areaId), v.goal.status, ...v.goal.setIds, ...v.goal.setIds.map(setName)].join(" "));
+    const goals = goalsAll.filter(v => (!st || v.goal.status === st) && (!ar || v.goal.areaId === ar) && words.every(w => hay(v).includes(w)))
+      .sort((a, b) => STATUS_ORDER[a.goal.status] - STATUS_ORDER[b.goal.status] || b.goal.id - a.goal.id);
+    const filtered = words.length || st || ar;
+    $("gCount").textContent = goalsAll.length ? (filtered ? `Pokazano ${goals.length} z ${goalsAll.length} celów` : `Wszystkich celów: ${goalsAll.length}`) : "";
+    const hl = t => { let h = esc(t); for (const w of words) h = h.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`); return h; };
+    $("goalList").innerHTML = !goalsAll.length ? '<p class="soft">Nie ma jeszcze żadnego celu. Sebastian zobaczy prośbę o ustawienie materiału.</p>'
+      : !goals.length ? `<p class="soft">Żaden cel nie pasuje do wyszukiwania. ${st ? "Spróbuj „Wszystkie stany”." : ""}</p>`
+      : goals.map(v => {
       const g = v.goal;
       return `<div class="goal ${g.status === "aktywny" ? "aktywny" : ""}">
-        <div class="row" style="margin:0;justify-content:space-between"><h3>${esc(g.name)}</h3><span class="badge ${g.status === "aktywny" ? "aktywny" : ""}">${esc(g.status)}</span></div>
-        <div class="soft">${esc(areaName(g.areaId))} · zestawy: ${esc(g.setIds.join(", "))} · pytań: ${v.poolSize} · powtórki: ${g.need}${g.areaId === "angielski" ? " · wymowa: " + (g.sayTries ? "wymagana (maks. " + g.sayTries + " prób)" : "nie wymagana") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
+        <div class="row" style="margin:0;justify-content:space-between"><h3>${hl(g.name)}</h3><span class="badge ${g.status === "aktywny" ? "aktywny" : ""}">${esc(g.status)}</span></div>
+        <div class="soft">${hl(areaName(g.areaId))} · zestawy: ${g.setIds.map(id => hl(setName(id))).join(", ")} · pytań: ${v.poolSize} · powtórki: ${g.need}${g.areaId === "angielski" ? " · wymowa: " + (g.sayTries ? "wymagana (maks. " + g.sayTries + " prób)" : "nie wymagana") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
         <div class="bar"><i style="width:${v.progressPct}%"></i></div>
         <div><b>${v.progressPct}%</b> drogi do celu${v.achieved ? ' — <b class="ok">cel osiągnięty 🎉</b>' : ""}</div>
         <div class="soft">Poznane w trybie nauki: <b>${v.learned || 0} z ${v.poolSize}</b> · test ${v.testUnlocked ? "odblokowany 🔓" : "zablokowany 🔒 (najpierw cały materiał w nauce)"}</div>
@@ -212,9 +247,10 @@ async function loadGoals() {
           ${g.areaId === "angielski" ? `<span class="inline" style="margin:0"><label class="chk" style="margin:0"><input type="checkbox" data-sayon="${g.id}" ${g.sayTries ? "checked" : ""}>Wymagaj wymowy</label>${g.sayTries ? `<span class="soft">maks. prób</span><input type="number" min="1" max="10" value="${g.sayTries}" data-say="${g.id}" aria-label="Najwięcej prób wymowy">` : ""}</span>` : ""}
           ${g.status === "aktywny" ? `<button data-st="osiągnięty" data-id="${g.id}">Oznacz jako osiągnięty</button><button class="warn" data-st="zakończony" data-id="${g.id}">Zakończ</button>` : ""}</div>
       </div>`;
-    }).join("") : '<p class="soft">Nie ma jeszcze żadnego celu. Sebastian zobaczy prośbę o ustawienie materiału.</p>';
+    }).join("");
   } catch (e) { $("goalList").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
+$("gQ").oninput = renderGoals; $("gFStatus").onchange = renderGoals; $("gFArea").onchange = renderGoals;
 $("goalList").onclick = async e => {
   const b = e.target.closest("button[data-st]"); if (!b) return;
   try { await api("PUT", `/api/goals/${b.dataset.id}/status`, { status: b.dataset.st }); loadGoals(); }

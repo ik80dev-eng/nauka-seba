@@ -56,6 +56,11 @@ class MaterialGoalTest {
         mvc.perform(get("/api/sets/ob-przedmioty")).andExpect(jsonPath("$.set.topicId").value("obrazki"));
         mvc.perform(get("/api/sets/ob-pory")).andExpect(jsonPath("$.items", hasSize(18)));
         mvc.perform(get("/api/sets/cz-zegary")).andExpect(jsonPath("$.items", hasSize(18)));
+        // rozumienie ze słuchu
+        mvc.perform(get("/api/sets/sl-slowa")).andExpect(jsonPath("$.items", hasSize(30)))
+            .andExpect(jsonPath("$.items[0].answers[0]").value("[ang 1f34c]"));
+        mvc.perform(get("/api/sets/sl-teksty")).andExpect(jsonPath("$.set.topicId").value("sluchanie"))
+            .andExpect(jsonPath("$.items", hasSize(23)));
     }
 
     @Autowired
