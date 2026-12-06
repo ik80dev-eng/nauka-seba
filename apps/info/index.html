@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O aplikacji</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#BFE3FF,#0F1B33);--card:light-dark(#FFFFFF,#1D2D52);--ink:light-dark(#1B2A4A,#EEF3FF);--soft:light-dark(#5A6B8C,#A9B7D6);--line:light-dark(#D5E3F2,#2D4170);--grn:#2BA84A;--blu:#1F7AE0;--yel:#F4B400}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;display:grid;place-items:start center;padding:22px 16px 40px}
+main{width:min(640px,100%)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.top a{background:var(--card);color:inherit;text-decoration:none;font-weight:700;border-radius:14px;padding:10px 14px;box-shadow:0 4px 0 var(--line)}
+h1{margin:0;font-size:28px}
+.card{background:var(--card);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 5px 0 var(--line)}
+h2{margin:0 0 10px;font-size:22px}
+.big{font-size:40px;font-weight:900;color:var(--blu);line-height:1}
+.soft{color:var(--soft)}
+ul{margin:6px 0 0;padding-left:22px}
+li{margin:3px 0}
+.feat h3{margin:14px 0 4px;font-size:18px}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--soft)}
+details[open] summary::before{content:"▾"}
+.tag{display:inline-block;background:var(--blu);color:#fff;border-radius:8px;padding:1px 8px;font-size:14px;font-weight:800}
+.tag.now{background:var(--grn)}
+.date{color:var(--soft);font-weight:400;font-size:14px}
+.area{margin-top:10px}
+.area b{font-size:18px}
+.topic{margin:4px 0 0 4px}
+.topic small{color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="../../">← Start</a><h1>O aplikacji</h1></div>
+  <section class="card" id="now"><p class="soft">Wczytuję…</p></section>
+  <section class="card" id="zmiany"><h2>Co nowego — historia zmian</h2><div id="log"></div></section>
+  <section class="card feat" id="funkcje"><h2>Co potrafi aplikacja</h2><div id="feat"></div></section>
+  <section class="card" id="material"><h2>Materiał do nauki</h2><div id="mat" class="soft">Wczytuję…</div></section>
+</main>
+<script src="../wspolne/sync.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const S = window.NaukaSync;
+const plDate = d => { const [y, m, dd] = d.split("-"); return `${+dd}.${m}.${y}`; };
+async function init() {
+  try {
+    const { data: v } = await S.getJSON("api/version");
+    const cur = v.versions[0];
+    $("now").innerHTML = `<div class="soft">Aktualna wersja</div><div class="big">${esc(v.version)}</div>
+      <div class="soft">z dnia ${plDate(cur.date)} — ${esc(cur.title)}</div>
+      ${v.versions[1] ? `<p style="margin:12px 0 0"><b>Zmiany względem wersji ${esc(v.versions[1].version)}:</b></p>` : ""}
+      <ul>${cur.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`;
+    $("log").innerHTML = v.versions.map((x, i) => `<details ${i < 2 ? "open" : ""}>
+      <summary><span class="tag ${i === 0 ? "now" : ""}">${esc(x.version)}</span>${esc(x.title)} <span class="date">${plDate(x.date)}</span></summary>
+      <ul>${x.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul></details>`).join("");
+    $("feat").innerHTML = v.features.map(f => `<h3>${esc(f.icon || "")} ${esc(f.group)}</h3><ul>${f.items.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`).join("");
+  } catch (e) { $("now").innerHTML = `<p class="soft">Informacje o wersji są dostępne, gdy aplikacja działa z serwera.</p>`; }
+  try {
+    const { data: areas } = await S.getJSON("api/areas");
+    const count = ss => ss.reduce((a, s) => a + (s.items || 0), 0);
+    $("mat").classList.remove("soft");
+    $("mat").innerHTML = areas.map(a => `<div class="area"><b>${esc(a.name)}</b> <span class="soft">— ${count(a.topics.flatMap(t => t.sets))} pytań</span>` +
+      a.topics.map(t => `<div class="topic">• ${esc(t.name)} <small>(${t.sets.length} ${t.sets.length === 1 ? "zestaw" : t.sets.length < 5 ? "zestawy" : "zestawów"}, ${count(t.sets)} pytań)</small></div>`).join("") + `</div>`).join("");
+  } catch (e) { $("mat").textContent = "Lista materiału jest dostępna z serwera."; }
+}
+init();
+}
+</script>
+</body>
+</html>

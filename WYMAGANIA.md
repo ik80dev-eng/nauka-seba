@@ -61,6 +61,8 @@ Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-45](#r-45) | Angielski | Słówka z obrazków: przedmioty, czynności, kolory, pory roku | POWINNA | E2 | zrobione |
 | [R-46](#r-46) | Angielski | Rozumienie ze słuchu | POWINNA | E2 | zrobione |
 | [R-47](#r-47) | Rodzic | Wyszukiwarka celów | POWINNA | E2 | zrobione |
+| [R-48](#r-48) | Platforma | Wersja, „Co nowego” i lista funkcji | POWINNA | E2 | zrobione |
+| [R-49](#r-49) | Uczeń | Imię ucznia | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -843,6 +845,38 @@ Nad listą celów: pole wyszukiwania (nazwa celu, obszar, nazwy i identyfikatory
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „dodaj wyszukiwarkę aktywnych celów, bo robi się ich sporo”
+
+### R-48
+
+**Wersja, „Co nowego” i lista funkcji**
+
+- Obszar: Platforma
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+- Jedno źródło: `server/src/main/resources/wersje.json` — wersje (numer, data, tytuł, zmiany; najnowsza pierwsza) i funkcje aplikacji w grupach. `GET /api/version` (publiczne).
+- Numer wersji w `pom.xml` musi być taki sam jak pierwszy wpis w `wersje.json` (pilnuje test). Nowa wersja = nowy wpis na początku listy + zmiana w `pom.xml`.
+- Ekran startowy: „Wersja X · co nowego?” w stopce. Po aktualizacji jednorazowo karta „🎁 Nowa wersja” ze zmianami od wersji ostatnio widzianej na tym urządzeniu (pamiętana w przeglądarce); przy pierwszym uruchomieniu nie pokazuje się.
+- Strona „O aplikacji” (`apps/info/`): aktualna wersja i zmiany względem poprzedniej, historia wszystkich wersji, co potrafi aplikacja, materiał do nauki (obszary, tematy, liczba pytań — z bazy).
+- Panel rodzica: numer wersji w nagłówku.
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „wyświetlać aktualną wersję i zmiany w stosunku do wersji poprzedniej, wyświetlić ficzery, jakie ma aplikacja”
+
+### R-49
+
+**Imię ucznia**
+
+- Obszar: Uczeń
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Przed rozpoczęciem nauki ekran startowy pyta „Jak masz na imię?” (dopóki imię nie jest ustawione). Imię zapisuje się na serwerze (`student.name`, `GET /api/student`, `POST /api/student/name`; same litery, spacja, kropka, apostrof i myślnik, do 30 znaków, pierwsza litera wielka). Aplikacja wita ucznia („Cześć, Seba! Co dziś ćwiczymy?”) i chwali po imieniu na koniec rundy. Uczeń może zmienić imię linkiem „Zmień imię”, rodzic — w panelu (sekcja Uczeń). Jeden uczeń (id 1); kilku uczniów — osobne wymaganie, gdy będzie potrzebne.
+
+Historia:
+- 2026-12-06: utworzone i zrobione na prośbę rodzica: „uczeń przed rozpoczęciem nauki mógłby podawać swoje imię”
 
 ## Analizy
 

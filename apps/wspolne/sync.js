@@ -94,5 +94,5 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   if (isServer) setTimeout(flush, 1000);
 
-  window.NaukaSync = { isServer, url, getJSON, answer, session, flush, pending, param: n => new URLSearchParams(location.search).get(n) };
+  window.NaukaSync = { isServer, url, getJSON, post, answer, session, flush, pending, param: n => new URLSearchParams(location.search).get(n) };
 })();

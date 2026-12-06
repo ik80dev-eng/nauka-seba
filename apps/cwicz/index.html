@@ -150,6 +150,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 const goalId = S && S.param("goal");
 const mode = S && S.param("tryb") === "test" ? "test" : "nauka";
+let studentName = "";   // R-49: imię ucznia do pochwały na końcu rundy
 let goal = null, card = null, items = [], lv = {}, learned = new Set(), G = null, cur = null, english = false;
 const k = it => it.setId + "\u0000" + it.key;
 const goalLink = test => "./?goal=" + encodeURIComponent(goalId) + (test ? "&tryb=test" : "");
@@ -395,6 +396,7 @@ async function init() {
       S.getJSON("api/home"), S.getJSON("api/goals/" + goalId + "/items"), S.getJSON("api/progress").catch(() => ({ data: [] }))]);
     card = home.data.find(c => String(c.goal.goal.id) === String(goalId));
     if (!card) { fail("Ten cel nie jest już aktywny. Wróć na start."); return; }
+    S.getJSON("api/student").then(r => { if (r.data.named) studentName = r.data.name; }).catch(() => {});
     goal = card.goal.goal; items = its.data; english = card.areaId === "angielski";
     prog.data.forEach(p => {
       lv[p.setId + "\u0000" + p.itemKey] = { l: p.level, err: "" };
@@ -615,14 +617,15 @@ function finish() {
   S.session({ setIds: [...new Set(items.map(i => i.setId))], mode: g.mode, questions, correct: g.good, startedAt: g.startedAt });
   $("testBtn").classList.add("hide");
   $("againBtn").textContent = "Jeszcze raz";
+  const who = studentName ? ", " + studentName : "";
   if (g.mode === "test") {
     const pct = Math.round(g.good / g.total * 100);
-    $("endTitle").textContent = pct >= 90 ? "Świetny wynik!" : pct >= 70 ? "Dobrze!" : "Trzeba jeszcze poćwiczyć";
+    $("endTitle").textContent = (pct >= 90 ? "Świetny wynik" : pct >= 70 ? "Dobrze" : "Trzeba jeszcze poćwiczyć") + who + (pct >= 70 ? "!" : "");
     $("endScore").textContent = pct + "%";
     $("endInfo").textContent = `${g.good} z ${g.total} dobrze.`;
   } else {
     const n = learnedCount(), all = n >= items.length;
-    $("endTitle").textContent = all ? "Cały materiał poznany! 🎉" : g.bad === 0 ? "Runda bez pomyłki!" : "Runda zaliczona!";
+    $("endTitle").textContent = all ? `Cały materiał poznany${who}! 🎉` : g.bad === 0 ? `Runda bez pomyłki${who}!` : `Runda zaliczona${who}!`;
     $("endScore").textContent = n + " / " + items.length;
     $("endInfo").textContent = `Poznane w trybie nauki: ${n} z ${items.length}` + (g.newlyLearned ? ` (w tej rundzie +${g.newlyLearned})` : "") +
       `. Odpowiedzi: ${g.asked}, dobrych: ${g.good}, pomyłek: ${g.bad}.` +

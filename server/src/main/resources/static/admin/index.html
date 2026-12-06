@@ -60,7 +60,7 @@ td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
 <body>
 <main>
   <header>
-    <h1>Panel rodzica</h1>
+    <h1>Panel rodzica <small class="soft" id="appVer" style="font-size:14px;font-weight:500"></small></h1>
     <nav>
       <button data-tab="goals" aria-pressed="true">Cele</button>
       <button data-tab="material" aria-pressed="false">Materiał</button>
@@ -71,8 +71,16 @@ td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
   <!-- R-37: cele i wskaźniki -->
   <div id="tab-goals">
     <section class="card">
+      <h2>Uczeń</h2>
+      <div class="row" style="margin-top:0">
+        <label for="stName" style="margin:0">Imię</label><input id="stName" maxlength="30" style="max-width:240px">
+        <button id="stSave">Zapisz</button><span class="msg" id="stMsg" aria-live="polite"></span>
+      </div>
+      <p class="soft" id="stInfo" style="margin:6px 0 0"></p>
+    </section>
+    <section class="card">
       <h2>Nowy cel</h2>
-      <p class="soft">Nowy cel od razu staje się bieżący. Poprzedni cel w tym samym obszarze zostanie zakończony. Sebastian zobaczy na starcie tylko bieżące cele (R-38).</p>
+      <p class="soft">Nowy cel od razu staje się bieżący. Poprzedni cel w tym samym obszarze zostanie zakończony. Uczeń zobaczy na starcie tylko bieżące cele (R-38).</p>
       <div class="grid">
         <div><label for="gArea">Obszar</label><select id="gArea"></select></div>
         <div><label for="gName">Nazwa celu</label><input id="gName" placeholder="np. Sprawdzian: do / does"></div>
@@ -231,7 +239,7 @@ function renderGoals() {
     const filtered = words.length || st || ar;
     $("gCount").textContent = goalsAll.length ? (filtered ? `Pokazano ${goals.length} z ${goalsAll.length} celów` : `Wszystkich celów: ${goalsAll.length}`) : "";
     const hl = t => { let h = esc(t); for (const w of words) h = h.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`); return h; };
-    $("goalList").innerHTML = !goalsAll.length ? '<p class="soft">Nie ma jeszcze żadnego celu. Sebastian zobaczy prośbę o ustawienie materiału.</p>'
+    $("goalList").innerHTML = !goalsAll.length ? '<p class="soft">Nie ma jeszcze żadnego celu. Uczeń zobaczy prośbę o ustawienie materiału.</p>'
       : !goals.length ? `<p class="soft">Żaden cel nie pasuje do wyszukiwania. ${st ? "Spróbuj „Wszystkie stany”." : ""}</p>`
       : goals.map(v => {
       const g = v.goal;
@@ -348,6 +356,20 @@ $("logout").onclick = async () => {
 };
 loadTree().then(loadGoals).catch(e => { $("goalList").innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 loadImages().catch(e => msg("imgMsg", e.message, false));
+
+/* ---------- imię ucznia (R-49) i wersja (R-48) ---------- */
+async function loadStudent() {
+  const st = await api("GET", "/api/student");
+  $("stName").value = st.named ? st.name : "";
+  $("stName").placeholder = "jeszcze nie podał";
+  $("stInfo").textContent = st.named ? "Uczeń sam podał imię na ekranie startowym — tu możesz je poprawić." : "Uczeń poda imię przy pierwszym uruchomieniu albo wpisz je tutaj.";
+}
+$("stSave").onclick = async () => {
+  try { const st = await api("POST", "/api/student/name", { name: $("stName").value }); msg("stMsg", "Zapisano: " + st.name, true); loadStudent(); }
+  catch (e) { msg("stMsg", e.message, false); }
+};
+loadStudent().catch(() => {});
+api("GET", "/api/version").then(v => { $("appVer").innerHTML = `wersja ${esc(v.version)} · <a href="/apps/info/">co nowego</a>`; }).catch(() => {});
 }
 </script>
 </body>

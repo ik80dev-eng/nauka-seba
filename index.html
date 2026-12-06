@@ -31,11 +31,34 @@ span{color:var(--soft);font-size:15px}
 .note{color:var(--soft);font-size:15px;margin:-6px 0 14px}
 .empty{background:var(--card);border-radius:22px;padding:24px;font-size:22px;font-weight:700;box-shadow:0 5px 0 var(--line)}
 footer{margin-top:20px;text-align:center}
+footer .small{margin:4px 8px}
+.ver{color:var(--soft);font-size:14px;margin-top:6px}
+.ver a{display:inline;padding:0;margin:0;min-height:0;box-shadow:none;background:none;color:inherit;text-decoration:underline}
+.card{background:var(--card);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 5px 0 var(--line)}
+.card h2{margin:0 0 6px;font-size:26px}
+.card input{width:100%;font:inherit;font-size:26px;font-weight:700;padding:12px 14px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 0}
+.card input:focus{outline:none;border-color:#1F7AE0}
+.card button{width:100%;font:inherit;font-weight:800;font-size:24px;border:0;border-radius:18px;padding:14px;margin-top:14px;min-height:64px;background:#2BA84A;color:#fff;box-shadow:0 5px 0 #1d7a35;cursor:pointer}
+.card .err{color:#E5383B;font-weight:700;margin-top:8px}
+.news{border:3px solid #F4B400}
+.news ul{margin:8px 0 0;padding-left:22px}
+.news li{margin:4px 0;font-size:17px}
+.news button{background:#1F7AE0;box-shadow:0 5px 0 #0b4c99;font-size:20px;min-height:52px}
 </style>
 </head>
 <body>
 <main>
   <h1 id="h">Aplikacje do nauki</h1>
+  <!-- R-49: uczeń podaje imię przed rozpoczęciem nauki -->
+  <form id="nameCard" class="card hide" autocomplete="off">
+    <h2>Cześć! 👋 Jak masz na imię?</h2>
+    <span>Aplikacja będzie się tak do Ciebie zwracać.</span>
+    <input id="nameIn" maxlength="30" aria-label="Twoje imię" autocapitalize="words" spellcheck="false">
+    <div class="err" id="nameErr" aria-live="polite"></div>
+    <button>Zaczynamy →</button>
+  </form>
+  <!-- R-48: co nowego w tej wersji (raz po aktualizacji) -->
+  <section id="news" class="card news hide" aria-live="polite"></section>
   <!-- R-38: z serwera widać tylko bieżące cele ustawione przez rodzica -->
   <div id="goals" class="hide"></div>
   <div id="apps" class="hide">
@@ -44,7 +67,10 @@ footer{margin-top:20px;text-align:center}
   <a href="apps/tabliczka/"><i style="background:#1B2A4A">×</i><div><b>Tabliczka mnożenia</b><span>Trening i wyzwanie na czas</span></div></a>
   <a href="apps/he-she-it/"><i style="background:#1F7AE0">Aa</i><div><b>English: he, she, it</b><span>am / is / are, końcówki -s, -es, -ies</span></div></a>
   </div>
-  <footer id="foot" class="hide"><a class="small" href="admin">Panel rodzica</a></footer>
+  <footer id="foot" class="hide">
+    <a class="small hide" id="rename" href="#">Zmień imię</a><a class="small" href="apps/info/">O aplikacji</a><a class="small" href="admin">Panel rodzica</a>
+    <div class="ver" id="ver"></div>
+  </footer>
 </main>
 <script src="apps/wspolne/sync.js"></script>
 <script>
@@ -54,8 +80,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const showApps = () => $("apps").classList.remove("hide");
 const S = window.NaukaSync;
 const metric = m => `<p class="m">${m.met ? "✅" : "⬜"} ${esc(m.label)}: <b>${m.value == null ? "—" : m.value + m.unit}</b> / cel ${m.target}${m.unit}</p>`;
+let student = null;
 function render(cards, offline) {
-  $("h").textContent = "Co dziś ćwiczymy?";
+  $("h").textContent = student && student.named ? `Cześć, ${student.name}! Co dziś ćwiczymy?` : "Co dziś ćwiczymy?";
   const box = $("goals");
   if (!cards.length) {
     box.innerHTML = '<div class="empty">Poproś rodzica o ustawienie materiału 🙂</div>';
@@ -81,8 +108,53 @@ function render(cards, offline) {
   box.classList.remove("hide");
   $("foot").classList.remove("hide");
 }
-if (S && S.isServer) {
+/* ---------- imię ucznia (R-49) ---------- */
+function askName(then) {
+  $("goals").classList.add("hide"); $("news").classList.add("hide"); $("rename").classList.add("hide");
+  $("h").textContent = "Witaj w aplikacji do nauki";
+  $("nameCard").classList.remove("hide");
+  $("nameIn").value = student && student.named ? student.name : "";
+  $("nameIn").focus();
+  $("nameCard").onsubmit = async e => {
+    e.preventDefault();
+    const name = $("nameIn").value.trim();
+    if (!name) { $("nameErr").textContent = "Wpisz swoje imię 🙂"; return; }
+    try {
+      student = await S.post("api/student/name", { name });
+      $("nameCard").classList.add("hide"); $("nameErr").textContent = ""; $("rename").classList.remove("hide");
+      then();
+    } catch (x) { $("nameErr").textContent = "Imię może mieć tylko litery (najwyżej 30)."; }
+  };
+}
+
+/* ---------- wersja i „Co nowego” (R-48) ---------- */
+const SEEN = "nauka-wersja";
+function showVersion(v) {
+  $("ver").innerHTML = `Wersja ${esc(v.version)} · <a href="apps/info/#zmiany">co nowego?</a>`;
+  let seen = null; try { seen = localStorage.getItem(SEEN); } catch (e) {}
+  const mark = () => { try { localStorage.setItem(SEEN, v.version); } catch (e) {} };
+  if (!seen) { mark(); return; }              // pierwsze uruchomienie: nic do porównania
+  if (seen === v.version) return;
+  const idx = v.versions.findIndex(x => x.version === seen);
+  const newer = v.versions.slice(0, idx < 0 ? 1 : idx);
+  $("news").innerHTML = `<h2>🎁 Nowa wersja ${esc(v.version)}!</h2><span>Co się zmieniło od wersji ${esc(seen)}:</span>` +
+    newer.map(x => `<p style="margin:12px 0 0"><b style="display:inline;font-size:18px">${esc(x.title)}</b> <span>(${esc(x.version)})</span></p>
+      <ul>${x.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`).join("") + `<button type="button" id="newsOk">Super, dzięki!</button>`;
+  $("news").classList.remove("hide");
+  $("newsOk").onclick = () => { mark(); $("news").classList.add("hide"); };
+}
+
+function home() {
   S.getJSON("api/home").then(r => render(r.data, r.offline)).catch(showApps);
+}
+if (S && S.isServer) {
+  S.getJSON("api/version").then(r => showVersion(r.data)).catch(() => {});
+  S.getJSON("api/student").then(r => {
+    student = r.data;
+    if (student.named) $("rename").classList.remove("hide");
+    $("rename").onclick = e => { e.preventDefault(); askName(() => { home(); }); };
+    if (!student.named && !r.offline) { $("foot").classList.remove("hide"); askName(home); } else home();
+  }).catch(home);
 } else showApps();
 }
 </script>
