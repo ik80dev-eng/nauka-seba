@@ -193,15 +193,18 @@ function listen(target, btn, out, onDone) {
 const sayTries = () => G && G.mode !== "test" && english ? Math.max(0, goal.sayTries || 0) : 0;
 let sayToken = 0;
 /**
- * Czyta zdanie na głos i pokazuje przyciski 🔊 / 🎤; out = miejsce na wynik mikrofonu, next = przycisk „Dalej”.
- * Przy wymogu wymowy „Dalej” jest zablokowane, dopóki zdanie nie zostanie rozpoznane albo nie skończą się próby
- * (wtedy uczeń idzie dalej — rozpoznawanie bywa zawodne). Mikrofon włącza się sam po odsłuchu.
+ * Pokazuje przyciski 🔊 / 🎤 dla zdania; out = miejsce na wynik mikrofonu, next = przycisk „Dalej”.
+ * opts.required — wymóg wymowy w tym miejscu (gdy cel go ma): „Dalej” zablokowane, dopóki zdanie nie zostanie
+ *   rozpoznane albo nie skończą się próby (wtedy uczeń idzie dalej — rozpoznawanie bywa zawodne).
+ * opts.recall — uczeń mówi najpierw sam, lektor czyta wzór dopiero po próbie (przywołanie z pamięci zamiast echa);
+ *   bez recall: najpierw lektor, potem mikrofon włącza się sam.
+ * Po nieudanej próbie lektor czyta wzór i mikrofon włącza się znowu.
  */
-function sayButtons(box, it, out, next, nextLabel) {
+function sayButtons(box, it, out, next, nextLabel, opts = {}) {
   const token = ++sayToken;
   box.innerHTML = "";
   out.classList.add("hide");
-  const t = sentence(it), max = sayTries();
+  const t = sentence(it), max = opts.required ? sayTries() : 0;
   const unlock = () => { next.disabled = false; next.textContent = nextLabel; next.classList.remove("skip"); };
   unlock();
   let mic = null;
@@ -232,7 +235,7 @@ function sayButtons(box, it, out, next, nextLabel) {
   }
   let tries = 0, done = false;
   const show = () => {
-    counter.innerHTML = done ? "" : `Powiedz zdanie na głos — próba <b>${Math.min(tries + 1, max)} z ${max}</b> ` +
+    counter.innerHTML = done ? "" : (opts.recall && !tries ? "Powiedz całe zdanie sam, zanim usłyszysz lektora" : "Powiedz zdanie na głos") + ` — próba <b>${Math.min(tries + 1, max)} z ${max}</b> ` +
       Array.from({ length: max }, (_, i) => `<i class="${i < tries ? "on" : ""}"></i>`).join("");
   };
   const finish = (txt, cls) => {
@@ -242,18 +245,21 @@ function sayButtons(box, it, out, next, nextLabel) {
   };
   const onDone = res => {
     if (token !== sayToken || done) return;
-    if (res === "ok") { G.sayOk++; finish("Wymowa rozpoznana ✓ Możesz iść dalej."); return; }
+    if (res === "ok") { G.sayOk++; finish("Wymowa rozpoznana ✓ Możesz iść dalej."); if (opts.recall) speak(t); return; }
     if (res === "denied") { G.sayNoMic++; finish("Bez mikrofonu nie sprawdzę wymowy — możesz iść dalej."); return; }
     tries++;
     if (tries >= max) { G.sayGaveUp++; finish(`Nie udało się rozpoznać w ${max} próbach — możesz iść dalej.`); return; }
     show(); mic.focus();
+    // posłuchaj wzoru i spróbuj jeszcze raz
+    speak(t, () => { if (token === sayToken && !rec && !done) listen(t, mic, out, onDone); });
   };
   mic.onclick = () => { if (!done) listen(t, mic, out, onDone); else listen(t, mic, out); };
   next.disabled = true; next.textContent = "Najpierw powiedz zdanie 🎤"; next.classList.add("skip");
   show();
   mic.focus();
+  if (opts.recall) listen(t, mic, out, onDone);
   // po odsłuchu mikrofon włącza się sam — dziecko od razu powtarza
-  speak(t, () => { if (token === sayToken && !rec && !done) listen(t, mic, out, onDone); });
+  else speak(t, () => { if (token === sayToken && !rec && !done) listen(t, mic, out, onDone); });
 }
 /** Usuwa licznik z poprzedniego pytania. */
 const clearSay = box => { const c = box.nextElementSibling; if (c && c.dataset.say) c.remove(); };
@@ -316,7 +322,7 @@ function showIntro() {
   $("introHint").textContent = it.hint || "";
   clearSay($("introSay"));
   $("introNext").focus();
-  sayButtons($("introSay"), it, $("introFb"), $("introNext"), "Rozumiem, dalej →");
+  sayButtons($("introSay"), it, $("introFb"), $("introNext"), "Rozumiem, dalej →", { required: true });
 }
 $("introNext").onclick = () => {
   stopListening(); sayToken++; clearSay($("introSay"));
@@ -388,9 +394,12 @@ function next() {
 
 const isRight = v => cur.answers.some(a => norm(a) === norm(v));
 
-/** Po odpowiedzi: zdanie czytane na głos i przyciski 🔊 / 🎤. */
-function afterAnswer() {
-  sayButtons($("quizSay"), cur, $("sayFb"), $("nextBtn"), "Dalej →");
+/**
+ * Po odpowiedzi: przyciski 🔊 / 🎤. required = wymóg wymowy w tym miejscu (po poprawieniu błędu
+ * i gdy pytanie zostaje zaliczone) — wtedy uczeń mówi najpierw sam, lektor czyta wzór po próbie.
+ */
+function afterAnswer(required) {
+  sayButtons($("quizSay"), cur, $("sayFb"), $("nextBtn"), "Dalej →", { required, recall: required });
 }
 
 function answer(v, btn) {
@@ -401,7 +410,7 @@ function answer(v, btn) {
     if (btn) btn.classList.add("good");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb ok"; $("fb").textContent = "Tak, teraz dobrze. Wróci jeszcze za chwilę.";
-    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer();
+    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(true);
     return;
   }
   // pierwsza próba: liczy się do postępu
@@ -430,7 +439,7 @@ function answer(v, btn) {
     $("fb").innerHTML = G.streak.get(cur) >= G.need
       ? "Dobrze! To pytanie zaliczone ✓" + (nowLearned ? "<small>Poznane w trybie nauki.</small>" : "")
       : `Dobrze! (${G.streak.get(cur)} z ${G.need} pod rząd)`;
-    lockInputs(); renderStatus(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer();
+    lockInputs(); renderStatus(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(G.streak.get(cur) >= G.need);
   } else {
     G.bad++; G.streak.set(cur, 0); G.wait.set(cur, 3);
     if (!G.mistakes.includes(cur)) G.mistakes.push(cur);
