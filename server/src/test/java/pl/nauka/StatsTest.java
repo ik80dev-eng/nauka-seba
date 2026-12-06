@@ -21,7 +21,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
     "nauka.admin.password=test-haslo-123",
     "spring.datasource.url=jdbc:sqlite:target/test-${random.uuid}.db",
-    "server.servlet.session.cookie.secure=false"
+    "server.servlet.session.cookie.secure=false",
+    "nauka.test.context=stats"   // osobny kontekst = osobna, pusta baza (inne testy też odpowiadają na pdz)
 })
 @AutoConfigureMockMvc
 class StatsTest {
