@@ -36,6 +36,7 @@ public class SeedLoader implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
+        migrate();
         Integer students = jdbc.queryForObject("SELECT COUNT(*) FROM student", Integer.class);
         if (students == null || students == 0) {
             jdbc.update("INSERT INTO student(id, name) VALUES (1, 'Uczeń')");
@@ -71,6 +72,15 @@ public class SeedLoader implements ApplicationRunner {
             sets++;
         }
         log.info("Wczytano materiał startowy: {} zestawów", sets);
+    }
+
+    /** Kolumny dodane po pierwszym wydaniu: schema.sql tworzy tylko nowe tabele, więc istniejącą bazę uzupełniamy tutaj. */
+    private void migrate() {
+        List<String> cols = jdbc.query("PRAGMA table_info(goal)", (rs, n) -> rs.getString("name"));
+        if (!cols.contains("say_times")) {
+            jdbc.execute("ALTER TABLE goal ADD COLUMN say_times INTEGER NOT NULL DEFAULT 0");
+            log.info("Baza: dodano kolumnę goal.say_times");
+        }
     }
 
     private static List<String> texts(JsonNode array) {

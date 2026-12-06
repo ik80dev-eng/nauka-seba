@@ -23,12 +23,14 @@ import java.util.Set;
  * GET  /api/goals                — admin: wszystkie cele ze wskaźnikami
  * POST /api/goals                — admin: nowy cel (staje się aktywny)
  * PUT  /api/goals/{id}/status    — admin: aktywny / osiągnięty / zakończony
+ * PUT  /api/goals/{id}/say       — admin: ile razy powiedzieć zdanie na głos (0–10, R-27)
  */
 @RestController
 @RequestMapping("/api")
 public class GoalController {
 
     static final long STUDENT = 1;
+    static final int MAX_SAY = 10;
     private static final Set<String> STATUSES = Set.of("aktywny", "osiągnięty", "zakończony");
 
     public record PoolItem(String setId, String key, String question, List<String> answers, List<String> wrong, String hint, boolean reversed) {}
@@ -73,6 +75,7 @@ public class GoalController {
         if (in.setIds() == null || in.setIds().isEmpty()) throw bad("Wybierz co najmniej jeden zestaw");
         for (String s : in.setIds()) if (!areaSets.contains(s)) throw bad("Zestaw " + s + " nie należy do obszaru " + area.name());
         if (in.need() != null && (in.need() < 1 || in.need() > 20)) throw bad("Liczba powtórek: 1–20");
+        if (in.sayTimes() != null && (in.sayTimes() < 0 || in.sayTimes() > MAX_SAY)) throw bad("Powtórzenia na głos: 0–" + MAX_SAY);
         if (in.poolSize() != null && in.poolSize() < 1) throw bad("Liczba pytań musi być dodatnia");
         long id = goals.create(STUDENT, in);
         return goals.view(find(id));
@@ -84,6 +87,15 @@ public class GoalController {
         if (!STATUSES.contains(status)) throw bad("Status: aktywny, osiągnięty albo zakończony");
         find(id);
         goals.setStatus(id, status);
+        return goals.view(find(id));
+    }
+
+    @PutMapping("/goals/{id}/say")
+    public GoalService.GoalView say(@PathVariable long id, @RequestBody Map<String, Integer> body) {
+        Integer n = body.get("sayTimes");
+        if (n == null || n < 0 || n > MAX_SAY) throw bad("Powtórzenia na głos: 0–" + MAX_SAY);
+        find(id);
+        goals.setSayTimes(id, n);
         return goals.view(find(id));
     }
 

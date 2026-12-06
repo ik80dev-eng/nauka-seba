@@ -68,6 +68,7 @@ td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
       <div class="grid">
         <div><label for="gPool">Ile pytań (puste = wszystkie z zakresu)</label><input id="gPool" type="number" min="1"></div>
         <div><label for="gNeed">Ile razy pod rząd poprawnie, żeby zaliczyć pytanie</label><input id="gNeed" type="number" min="1" max="20" value="3"></div>
+        <div><label for="gSay">Ile razy uczeń ma sam powiedzieć słówko lub zdanie do mikrofonu (0 = bez wymogu; nie blokuje przejścia dalej, tylko angielski)</label><input id="gSay" type="number" min="0" max="10" value="0"></div>
         <div><label for="gDue">Termin (opcjonalnie)</label><input id="gDue" type="date"></div>
       </div>
       <label>Wskaźniki do osiągnięcia</label>
@@ -148,7 +149,7 @@ $("gSave").onclick = async () => {
   const targets = {};
   TARGETS.forEach(t => { targets[t.id] = $("t_" + t.id + "_on").checked ? +$("t_" + t.id).value : null; });
   const body = { areaId: $("gArea").value, name: $("gName").value.trim(), setIds,
-    poolSize: $("gPool").value ? +$("gPool").value : null, need: +$("gNeed").value || 3, targets, dueDate: $("gDue").value || null };
+    poolSize: $("gPool").value ? +$("gPool").value : null, need: +$("gNeed").value || 3, sayTimes: +$("gSay").value || 0, targets, dueDate: $("gDue").value || null };
   if (!body.name) return msg("gMsg", "Wpisz nazwę celu", false);
   if (!setIds.length) return msg("gMsg", "Zaznacz co najmniej jeden zestaw", false);
   try { await api("POST", "/api/goals", body); msg("gMsg", "Cel ustawiony", true); $("gName").value = ""; loadGoals(); }
@@ -164,13 +165,14 @@ async function loadGoals() {
       const g = v.goal;
       return `<div class="goal ${g.status === "aktywny" ? "aktywny" : ""}">
         <div class="row" style="margin:0;justify-content:space-between"><h3>${esc(g.name)}</h3><span class="badge ${g.status === "aktywny" ? "aktywny" : ""}">${esc(g.status)}</span></div>
-        <div class="soft">${esc(areaName(g.areaId))} · zestawy: ${esc(g.setIds.join(", "))} · pytań: ${v.poolSize} · powtórki: ${g.need}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
+        <div class="soft">${esc(areaName(g.areaId))} · zestawy: ${esc(g.setIds.join(", "))} · pytań: ${v.poolSize} · powtórki: ${g.need}${g.areaId === "angielski" ? " · na głos: " + (g.sayTimes ? g.sayTimes + "×" : "nie") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
         <div class="bar"><i style="width:${v.progressPct}%"></i></div>
         <div><b>${v.progressPct}%</b> drogi do celu${v.achieved ? ' — <b class="ok">cel osiągnięty 🎉</b>' : ""}</div>
         <div class="soft">Poznane w trybie nauki: <b>${v.learned || 0} z ${v.poolSize}</b> · test ${v.testUnlocked ? "odblokowany 🔓" : "zablokowany 🔒 (najpierw cały materiał w nauce)"}</div>
         <table><tr><th>Wskaźnik</th><th>Teraz</th><th>Cel</th><th></th></tr>${v.metrics.map(m =>
           `<tr><td>${esc(m.label)}</td><td>${m.value == null ? "—" : m.value + m.unit}</td><td>${m.id === "bledy" ? "≤ " : "≥ "}${m.target}${m.unit}</td><td>${m.met ? "✅" : ""}</td></tr>`).join("")}</table>
         <div class="row">${g.status !== "aktywny" ? `<button data-st="aktywny" data-id="${g.id}">Ustaw jako bieżący</button>` : ""}
+          ${g.areaId === "angielski" ? `<label class="soft">Na głos: <input type="number" min="0" max="10" value="${g.sayTimes || 0}" data-say="${g.id}" style="width:4em" aria-label="Ile razy powiedzieć na głos"></label>` : ""}
           ${g.status === "aktywny" ? `<button data-st="osiągnięty" data-id="${g.id}">Oznacz jako osiągnięty</button><button class="warn" data-st="zakończony" data-id="${g.id}">Zakończ</button>` : ""}</div>
       </div>`;
     }).join("") : '<p class="soft">Nie ma jeszcze żadnego celu. Sebastian zobaczy prośbę o ustawienie materiału.</p>';
@@ -179,6 +181,11 @@ async function loadGoals() {
 $("goalList").onclick = async e => {
   const b = e.target.closest("button[data-st]"); if (!b) return;
   try { await api("PUT", `/api/goals/${b.dataset.id}/status`, { status: b.dataset.st }); loadGoals(); }
+  catch (err) { alertMsg(err); }
+};
+$("goalList").onchange = async e => {
+  const i = e.target.closest("input[data-say]"); if (!i) return;
+  try { await api("PUT", `/api/goals/${i.dataset.say}/say`, { sayTimes: +i.value || 0 }); loadGoals(); }
   catch (err) { alertMsg(err); }
 };
 const alertMsg = err => { $("goalList").insertAdjacentHTML("afterbegin", `<p class="err">${esc(err.message)}</p>`); };

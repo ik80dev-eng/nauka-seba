@@ -487,6 +487,7 @@ Historia:
 - 2026-12-05: zatwierdzone (v0.2)
 - 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
 - 2026-12-06: w toku — `apps/cwicz/`: zdanie czytane na głos (etap „Poznaj” i po odpowiedzi, przycisk 🔊) oraz przycisk 🎤 „Powiedz” (rozpoznawanie mowy w przeglądarce, porównanie z poprawnym zdaniem; nie wpływa na postęp). Mikrofon działa tylko przez HTTPS albo na `localhost`, w przeglądarkach z rozpoznawaniem mowy (Chrome, Edge); do sprawdzenia na tablecie po uruchomieniu HTTPS
+- 2026-12-06: na prośbę rodzica: wymóg, żeby uczeń sam powiedział słówko lub zdanie N razy (ustawienie celu `sayTimes`, 0–10, domyślnie 0 = bez wymogu; panel rodzica: przy tworzeniu celu i „Na głos” przy istniejącym celu). Dotyczy trybu nauki (etap „Poznaj” i po odpowiedzi), nie testu. Licznik „Powiedz na głos: X z N”, mikrofon włącza się sam po odsłuchu zdania; liczy się każda próba, w której coś usłyszano (dobrze czy źle rozpoznana), bo rozpoznawanie bywa zawodne. **Nie blokuje przejścia dalej** — do spełnienia wymogu przycisk zmienia się w „Pomiń →”. Na koniec rundy: „Powiedziane na głos: X z Y zdań”. Bez mikrofonu (brak HTTPS, przeglądarka bez rozpoznawania mowy, odmowa dostępu) wymóg jest pomijany
 
 ### R-28
 
@@ -761,3 +762,4 @@ Historia:
 - 2026-12-05: punkt 4 — aktywny cel decyduje o tym, co widzi uczeń (R-38)
 - 2026-12-05: zrealizowane w bazie (`server/src/main/resources/schema.sql`); materiał z aplikacji przeniesiony do bazy (`seed/materials.json`): angielski be, s, es, zwierzęta, Do/Does, Zrób pytanie, don't/doesn't, he/she/it; tabliczka 1–10; cechy podzielności
 - 2026-12-06: tabela `learned` — pytania poznane w trybie nauki (R-39)
+- 2026-12-06: kolumna `goal.say_times` — ile razy powiedzieć zdanie na głos (R-27); w istniejącej bazie dodawana przy starcie serwera
