@@ -107,6 +107,10 @@ public class SeedLoader implements ApplicationRunner {
             jdbc.execute("ALTER TABLE goal ADD COLUMN learn_first INTEGER NOT NULL DEFAULT 1");
             log.info("Baza: dodano kolumnę goal.learn_first");
         }
+        if (!cols.contains("options")) {
+            jdbc.execute("ALTER TABLE goal ADD COLUMN options TEXT NOT NULL DEFAULT '{}'");
+            log.info("Baza: dodano kolumnę goal.options");
+        }
     }
 
     private static List<String> texts(JsonNode array) {

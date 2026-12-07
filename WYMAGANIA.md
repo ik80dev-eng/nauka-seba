@@ -68,6 +68,8 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-52](#r-52) | Logika | Zadania logiczne jak w testach Mensa | POWINNA | E2 | zrobione |
 | [R-53](#r-53) | Nauka | Przerwana runda wraca w tym samym miejscu | MUSI | E2 | zrobione |
 | [R-54](#r-54) | Rodzic | Cel ustawiany suwakami; próg opanowania i wymóg nauki przed testem w celu | MUSI | E2 | zrobione |
+| [R-55](#r-55) | Rodzic | Kolejność pytań i długość rundy oraz testu w celu | MUSI | E2 | zrobione |
+| [R-56](#r-56) | Rodzic | Sposób odpowiadania i zasady sprawdzania wpisanej odpowiedzi w celu | MUSI | E2 | zrobione |
 
 ## Szczegóły
 
@@ -229,6 +231,7 @@ Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
 - 2026-12-05: zrobione w `apps/angielski`
+- 2026-12-07: w aplikacji „Ćwicz” sposób odpowiadania i zasady porównania ustawia rodzic w celu (R-56)
 
 ### R-11
 
@@ -1015,6 +1018,55 @@ Historia:
 - 2026-12-07: utworzone i zrobione na prośbę rodzica: „to musi być ustawiane suwakami, ilość prób 3/5 jest aktualnie na sztywno, wymóg nauki przed testem też ustawiany w trakcie ustawiania celu, ilość powtórzeń itp. również”
 - 2026-12-07: przeprojektowane na prośbę rodzica: „poziom ≥4 z 5 co najmniej, potem suwak — to jest zaciemnione, trzeba to przeprojektować, żeby dziecko zrozumiało; w ramce innym kolorem opis, jak działa każdy ficzer” — ramki funkcji, zdania „co to znaczy”, ramki „Jak to działa”, gwiazdki zamiast „poziomu”
 
+### R-55
+
+**Kolejność pytań i długość rundy oraz testu w celu**
+
+- Obszar: Rodzic (formularz celu) / Nauka (aplikacja „Ćwicz”)
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Rodzic ustawia w celu (wcześniej było to na stałe w aplikacji):
+- **kolejność w nauce:**
+  - „po kolei” — nowe pytania jak w materiale, w rundzie na zmianę 1, 2, 3… i od nowa;
+  - „nowe po kolei, w rundzie losowo” — domyślnie, dotychczasowe zachowanie;
+  - „losowo” — nowe pytania losowane, w rundzie losowo;
+- **ile pytań w rundzie nauki:** suwak 2–20, domyślnie 8;
+- **ile pytań w teście:** suwak od 1 do liczby pytań celu, do końca = wszystkie; domyślnie 10;
+- **kolejność w teście:** losowo (domyślnie) albo po kolei jak w materiale.
+
+Każda opcja ma ramkę z opisem „co to znaczy” i „Jak to działa” (jak w R-54). Dotyczy aplikacji „Ćwicz”; podzielność ma własne zasady (R-31, R-32). Dane: `goal.options` (JSON, A-02).
+
+Historia:
+- 2026-12-07: utworzone i zrobione na prośbę rodzica: „a gdzie jest ustawiana kolejność podczas nauki i testu”
+
+### R-56
+
+**Sposób odpowiadania i zasady sprawdzania wpisanej odpowiedzi w celu**
+
+- Obszar: Rodzic (formularz celu) / Zadania (aplikacja „Ćwicz”)
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Rodzic ustawia w celu, jak uczeń odpowiada (rozszerza R-10):
+- **w nauce:** „najpierw wybór z listy, potem wpisywanie” (domyślnie; wpisywanie od N gwiazdek, suwak 1–5, domyślnie 2), „zawsze wybór”, „zawsze wpisywanie”;
+- **w teście:** „na zmianę, losowo” (domyślnie), „zawsze wybór”, „zawsze wpisywanie”.
+
+Pytania ze słuchaniem i z obrazkami jako odpowiedziami zawsze mają wybór. Pytania bez błędnych odpowiedzi w materiale zawsze mają wpisywanie.
+
+Zasady sprawdzania wpisanej odpowiedzi, każda do włączenia lub wyłączenia:
+- wielkie i małe litery bez znaczenia (domyślnie tak);
+- kropka, znak zapytania itp. na końcu bez znaczenia (domyślnie tak);
+- bez polskich liter też dobrze (domyślnie tak, z pokazaniem poprawnej pisowni);
+- jedna literówka dozwolona w słowach od 4 liter (domyślnie nie, z pokazaniem poprawnej pisowni).
+
+Zawsze bez znaczenia: dodatkowe odstępy, rodzaj apostrofu, zapis liczb (2 500 = 2500, 1,5 = 1.5) i godzin (3:15 = 3.15). Gdy odpowiedź odrzuciła tylko wyłączona zasada, uczeń dostaje podpowiedź, np. „Prawie! Zwróć uwagę na wielkie i małe litery”. Dane: `goal.options` (JSON, A-02).
+
+Historia:
+- 2026-12-07: utworzone i zrobione na prośbę rodzica: „wpisywanie odpowiedzi powinno być konfigurowalną opcją (+kryteria porównawcze, duża litera itp.)”
+
 ## Analizy
 
 ### A-01
@@ -1083,3 +1135,4 @@ Historia:
 - 2026-12-06: materiał startowy dokładany przy każdym starcie serwera — brakujące obszary, tematy i zestawy trafiają też do istniejącej bazy, zmiany rodzica zostają (R-40, R-41, R-42)
 - 2026-12-06: kolumna `goal.say_tries` — wymóg wymowy, najwyższa liczba prób (R-27); w istniejącej bazie dodawana przy starcie serwera
 - 2026-12-07: kolumny `goal.mastered_level` (próg opanowania 1–5) i `goal.learn_first` (wymóg nauki przed testem) (R-54)
+- 2026-12-07: kolumna `goal.options` (JSON) — kolejność, runda, długość testu, sposób odpowiadania i porównanie odpowiedzi (R-55, R-56)

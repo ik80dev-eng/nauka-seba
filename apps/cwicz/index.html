@@ -151,7 +151,11 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
 {
 const $ = id => document.getElementById(id);
 const S = window.NaukaSync;
-const MAXL = 5, ROUND = 8, TEST_LEN = 10;
+const MAXL = 5;
+/* R-55, R-56: ustawienia celu od rodzica; brak = dotychczasowe zachowanie */
+const DEFOPT = { learnOrder: "mieszane", roundSize: 8, testOrder: "losowo", testLen: 10, answerLearn: "mieszane", typeFromLevel: 2,
+  answerTest: "mieszane", ignoreCase: true, ignorePunct: true, acceptNoPolish: true, allowTypo: false };
+let O = DEFOPT;
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 const norm = s => s.toLowerCase().replace(/[’`´]/g, "'").replace(/\s+/g, " ").replace(/[.!?,;:]+$/g, "").trim();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -451,6 +455,7 @@ async function init() {
     if (!card) { fail("Ten cel nie jest już aktywny. Wróć na start."); return; }
     S.getJSON("api/student").then(r => { if (r.data.named) studentName = r.data.name; }).catch(() => {});
     goal = card.goal.goal; items = its.data; english = card.areaId === "angielski";
+    O = Object.assign({}, DEFOPT, goal.options || {});
     prog.data.forEach(p => {
       lv[p.setId + "\u0000" + p.itemKey] = { l: p.level, err: "" };
       if (p.learned) learned.add(p.setId + "\u0000" + p.itemKey);
@@ -460,7 +465,7 @@ async function init() {
     if (items.some(it => it.question.includes("[europa ")))
       EUROPA = await fetch("../../obrazy/europa.svg").then(r => r.ok ? r.text() : "").catch(() => "");
     // R-39: test dopiero po przejściu całego materiału w trybie nauki
-    if (mode === "test" && learnedCount() < items.length) {
+    if (mode === "test" && goal.learnFirst !== false && learnedCount() < items.length) {
       fail(`Test odblokuje się, gdy przejdziesz cały materiał w trybie nauki. Poznane: ${learnedCount()} z ${items.length}.`,
         `<a class="go" href="${goalLink(false)}">Ćwicz w trybie nauki</a>`);
       return;
@@ -513,11 +518,13 @@ function start() {
     return;
   }
   if (mode === "test") {
-    const plan = shuffle(items).slice(0, Math.min(TEST_LEN, items.length));
+    const plan = (O.testOrder === "kolejno" ? items.slice() : shuffle(items)).slice(0, Math.min(O.testLen, items.length));
     G = { mode, plan, i: 0, good: 0, total: plan.length, mistakes: [], startedAt: new Date().toISOString() };
   } else {
     // R-39: najpierw pytania jeszcze niepoznane, po kolei; gdy wszystko poznane — powtórka najsłabszych
-    const fresh = items.filter(it => !learned.has(k(it)));
+    const ROUND = O.roundSize;
+    let fresh = items.filter(it => !learned.has(k(it)));
+    if (O.learnOrder === "losowo") fresh = shuffle(fresh);
     const w = it => { const s = lv[k(it)] || { l: 0 }; return (MAXL + 1 - s.l) + (s.err === today() ? 3 : 0) + Math.random() * 2; };
     const round = fresh.length ? fresh.slice(0, ROUND) : items.slice().sort((a, b) => w(b) - w(a)).slice(0, Math.min(ROUND, items.length));
     G = { mode, round, need, streak: new Map(round.map(it => [it, 0])), wait: new Map(round.map(it => [it, 0])),
@@ -558,6 +565,11 @@ function pickNext() {
   if (G.mode === "test") return G.i < G.plan.length ? G.plan[G.i++] : null;
   const open = G.round.filter(it => G.streak.get(it) < G.need);
   if (!open.length) return null;
+  // R-55: „po kolei” — pytania rundy na zmianę, w kolejności z materiału
+  if (O.learnOrder === "kolejno") {
+    const at = G.last ? G.round.indexOf(G.last) : -1;
+    for (let j = 1; j <= G.round.length; j++) { const it = G.round[(at + j) % G.round.length]; if (G.streak.get(it) < G.need) return it; }
+  }
   G.round.forEach(it => G.wait.set(it, Math.max(0, G.wait.get(it) - 1)));
   let pool = open.filter(it => G.wait.get(it) === 0 && it !== G.last);
   if (!pool.length) pool = open.filter(it => it !== G.last);
@@ -604,7 +616,10 @@ function next() {
   const level = (lv[k(cur)] || { l: 0 }).l;
   // słuchanie i odpowiedzi-obrazki: zawsze wybór
   const listen = !!listenText(cur), pics = isPicOpt(cur.answers[0]);
-  const useChoice = cur.wrong.length > 0 && (listen || pics || (G.mode === "test" ? Math.random() < 0.5 : level < 2));
+  // R-56: sposób odpowiadania z celu; bez błędnych odpowiedzi w materiale zawsze wpisywanie
+  const how = G.mode === "test" ? O.answerTest : O.answerLearn;
+  const useChoice = cur.wrong.length > 0 && (listen || pics || how === "wybor"
+    || (how === "mieszane" && (G.mode === "test" ? Math.random() < 0.5 : level < O.typeFromLevel)));
   if (listen) setTimeout(() => playListen(cur, 0.9, $("q").querySelector(".lis")), 250);
   if (useChoice) {
     $("typeForm").classList.add("hide");
@@ -619,15 +634,41 @@ function next() {
   }
 }
 
-/** Porównanie odpowiedzi: wielkość liter i końcowa kropka bez znaczenia; liczby: 2 500 = 2500, 1,5 = 1.5;
- *  godziny: 03:15 = 3.15 = 3:15. */
-const canon = s => norm(s).replace(/(\d)[\s\u00a0]+(?=\d{3}\b)/g, "$1").replace(/(\d),(?=\d)/g, "$1.");
+/** Porównanie odpowiedzi (R-56, ustawienia celu): wielkość liter, znaki na końcu, polskie litery, jedna literówka;
+ *  zawsze: odstępy i apostrofy, liczby 2 500 = 2500, 1,5 = 1.5; godziny 03:15 = 3.15 = 3:15. */
+const normA = s => {
+  let t = String(s).replace(/[’`´]/g, "'").replace(/\s+/g, " ").trim();
+  if (O.ignoreCase) t = t.toLowerCase();
+  if (O.ignorePunct) t = t.replace(/[.!?,;:]+$/g, "").trim();
+  return t;
+};
+const canon = s => normA(s).replace(/(\d)[\s\u00a0]+(?=\d{3}\b)/g, "$1").replace(/(\d),(?=\d)/g, "$1.");
 const clockOf = s => { const m = norm(s).match(/^0?(\d{1,2})\s*[:.]\s*(\d{2})$/); return m ? +m[1] + ":" + m[2] : null; };
 const sameAnswer0 = (a, v) => canon(a) === canon(v) || (a.includes(":") && clockOf(a) !== null && clockOf(a) === clockOf(v));
 // bez polskich znaków też zaliczamy („Wlochy”), ale pokazujemy pisownię
 const bare = s => canon(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
-const sameAnswer = (a, v) => sameAnswer0(a, v) || bare(a) === bare(v);
-const spellNote = v => cur.answers.some(a => sameAnswer0(a, v)) ? "" : `<small>Pisze się: <b>${esc(cur.answers.find(a => bare(a) === bare(v)) || cur.answers[0])}</b></small>`;
+/** Odległość edycyjna ≤ 1 (jedna litera inna, brakująca, nadmiarowa albo dwie zamienione miejscami). */
+function oneTypo(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 4) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+}
+const sameAnswer = (a, v) => sameAnswer0(a, v) || (O.acceptNoPolish && bare(a) === bare(v))
+  || (O.allowTypo && (O.acceptNoPolish ? oneTypo(bare(a), bare(v)) : oneTypo(canon(a), canon(v))));
+const spellNote = v => cur.answers.some(a => sameAnswer0(a, v)) ? "" : `<small>Pisze się: <b>${esc(cur.answers.find(a => sameAnswer(a, v)) || cur.answers[0])}</b></small>`;
+/** Podpowiedź, gdy odpowiedź odrzuciło tylko ustawienie rodzica (wielkie litery, znak na końcu, polskie litery). */
+function whyWrong(v) {
+  const lo = s => String(s).toLowerCase().replace(/\s+/g, " ").trim(), np = s => s.replace(/[.!?,;:]+$/g, "").trim();
+  const strip = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L");
+  for (const a of cur.answers) {
+    if (!O.ignoreCase && lo(a) === lo(v)) return "Prawie! Zwróć uwagę na wielkie i małe litery.";
+    if (!O.ignorePunct && np(lo(a)) === np(lo(v))) return "Prawie! Zwróć uwagę na znak na końcu.";
+    if (!O.acceptNoPolish && strip(lo(a)) === strip(lo(v))) return "Prawie! Zwróć uwagę na polskie litery.";
+  }
+  return "";
+}
 const isRight = v => cur.answers.some(a => sameAnswer(a, v));
 
 /**
@@ -663,7 +704,7 @@ function answer(v, btn) {
     if (btn) btn.classList.add(ok ? "good" : "badc");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb " + (ok ? "ok" : "no");
-    $("fb").innerHTML = ok ? "Dobrze!" + spellNote(v) : `Źle. Poprawnie: <b>${optHtml(cur.answers[0])}</b>`;
+    $("fb").innerHTML = ok ? "Dobrze!" + spellNote(v) : `Źle. Poprawnie: <b>${optHtml(cur.answers[0])}</b>` + (btn ? "" : (w => w ? `<small>${w}</small>` : "")(whyWrong(v)));
     $("fb").classList.remove("hide");
     lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer();
     return;
@@ -687,7 +728,7 @@ function answer(v, btn) {
     if (btn) btn.classList.add("badc");
     const tr = $("q").querySelector(".transcript"); if (tr) tr.classList.remove("hide");
     $("fb").className = "fb no";
-    $("fb").innerHTML = `Poprawnie: <b>${optHtml(cur.answers[0])}</b>${cur.hint ? `<small>${esc(cur.hint)}</small>` : ""}<small>Popraw: ${$("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
+    $("fb").innerHTML = `Poprawnie: <b>${optHtml(cur.answers[0])}</b>${!btn && whyWrong(v) ? `<small>${whyWrong(v)}</small>` : ""}${cur.hint ? `<small>${esc(cur.hint)}</small>` : ""}<small>Popraw: ${$("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
     if (!$("typeForm").classList.contains("hide")) { $("typeIn").value = ""; $("typeIn").focus(); }
     else $("choices").querySelectorAll("button").forEach(b => { if (!isRight(b.dataset.v)) b.disabled = true; });
   }

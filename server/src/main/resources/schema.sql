@@ -66,7 +66,8 @@ CREATE TABLE IF NOT EXISTS goal (
     created_at TEXT    NOT NULL,
     say_tries  INTEGER NOT NULL DEFAULT 0, -- wymóg wymowy (R-27): maks. prób rozpoznania, 0 = bez wymogu
     mastered_level INTEGER NOT NULL DEFAULT 3, -- od którego poziomu pytanie jest opanowane we wskaźniku celu (R-54)
-    learn_first    INTEGER NOT NULL DEFAULT 1  -- 1 = test dopiero po poznaniu całej puli w nauce (R-39), 0 = od razu (R-54)
+    learn_first    INTEGER NOT NULL DEFAULT 1, -- 1 = test dopiero po poznaniu całej puli w nauce (R-39), 0 = od razu (R-54)
+    options        TEXT    NOT NULL DEFAULT '{}' -- JSON: kolejność, długość testu, sposób odpowiadania, porównanie odpowiedzi (R-55, R-56)
 );
 
 -- 5. Postęp: uczeń × pytanie (R-19, R-25)

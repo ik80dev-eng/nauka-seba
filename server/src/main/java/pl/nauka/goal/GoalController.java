@@ -88,6 +88,16 @@ public class GoalController {
                 if (v != null && (v < 0 || v > 100)) throw bad("Wskaźniki procentowe: 0–100");
             if (t.practiceDays() != null && (t.practiceDays() < 1 || t.practiceDays() > 60)) throw bad("Dni ćwiczeń: 1–60");
         }
+        GoalService.Options o = in.options();
+        if (o != null) {
+            if (o.learnOrder() != null && !Set.of("kolejno", "mieszane", "losowo").contains(o.learnOrder())) throw bad("Kolejność nauki: kolejno, mieszane albo losowo");
+            if (o.testOrder() != null && !Set.of("kolejno", "losowo").contains(o.testOrder())) throw bad("Kolejność testu: kolejno albo losowo");
+            for (String a : new String[]{o.answerLearn(), o.answerTest()})
+                if (a != null && !Set.of("mieszane", "wybor", "wpisywanie").contains(a)) throw bad("Odpowiadanie: mieszane, wybor albo wpisywanie");
+            if (o.roundSize() != null && (o.roundSize() < 2 || o.roundSize() > 30)) throw bad("Pytań w rundzie: 2–30");
+            if (o.testLen() != null && (o.testLen() < 1 || o.testLen() > 500)) throw bad("Pytań w teście: 1–500");
+            if (o.typeFromLevel() != null && (o.typeFromLevel() < 0 || o.typeFromLevel() > 5)) throw bad("Wpisywanie od gwiazdek: 0–5");
+        }
         long id = goals.create(students.require(in.studentId()), in);
         return goals.view(find(id));
     }

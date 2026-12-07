@@ -192,6 +192,23 @@ class MaterialGoalTest {
             .andExpect(jsonPath("$.goal.learnFirst").value(false))
             .andExpect(jsonPath("$.testUnlocked").value(true))
             // „I ___ happy.” ma poziom 3: przy progu 4 jeszcze nie jest opanowane
-            .andExpect(jsonPath("$.metrics[?(@.id == 'opanowane')].value", hasItem(0)));
+            .andExpect(jsonPath("$.metrics[?(@.id == 'opanowane')].value", hasItem(0)))
+            // R-55, R-56: bez ustawień — wartości domyślne
+            .andExpect(jsonPath("$.goal.options.roundSize").value(8))
+            .andExpect(jsonPath("$.goal.options.ignoreCase").value(true));
+
+        mvc.perform(post("/api/goals").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"areaId\":\"angielski\",\"name\":\"Opcje\",\"setIds\":[\"be\"],"
+                    + "\"options\":{\"testOrder\":\"kolejno\",\"answerTest\":\"wpisywanie\",\"ignoreCase\":false,\"testLen\":12}}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.goal.options.testOrder").value("kolejno"))
+            .andExpect(jsonPath("$.goal.options.answerTest").value("wpisywanie"))
+            .andExpect(jsonPath("$.goal.options.ignoreCase").value(false))
+            .andExpect(jsonPath("$.goal.options.learnOrder").value("mieszane"));
+        mvc.perform(post("/api/goals").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"areaId\":\"angielski\",\"name\":\"zła opcja\",\"setIds\":[\"be\"],\"options\":{\"answerTest\":\"inaczej\"}}"))
+            .andExpect(status().isBadRequest());
     }
 }
