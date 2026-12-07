@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import pl.nauka.progress.ProgressService;
+import pl.nauka.review.ReviewService;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -50,17 +51,19 @@ public class StatsService {
     public record TestResult(List<String> setIds, List<String> setNames, int questions, int correct, int pct, String endedAt) {}
 
     public record Summary(int items, int mastered, int practiced, int masteredPct, int answers7, Integer accuracy7, int activeDays30,
-                          String lastAt, Map<String, Integer> setsByStatus) {}
+                          String lastAt, Map<String, Integer> setsByStatus, int streak, int bestStreak, boolean streakToday) {}
 
     public record Stats(long studentId, String studentName, Summary summary, List<Node> areas, List<Day> activity,
                         List<WeakItem> weak, List<TestResult> tests) {}
 
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
+    private final ReviewService review;
 
-    public StatsService(JdbcTemplate jdbc, ObjectMapper json) {
+    public StatsService(JdbcTemplate jdbc, ObjectMapper json, ReviewService review) {
         this.jdbc = jdbc;
         this.json = json;
+        this.review = review;
     }
 
     public Stats stats(long studentId) {
@@ -153,8 +156,10 @@ public class StatsService {
                 return new TestResult(ids, ids.stream().map(id -> setNames.getOrDefault(id, id)).toList(), q, c, q == 0 ? 0 : Math.round(100f * c / q), rs.getString(4));
             }, studentId);
 
+        ReviewService.Streak streak = review.streak(studentId);
         Summary summary = new Summary(all.items(), all.mastered(), all.practiced(), pct(all.mastered(), all.items()), all.answers7(),
-            all.answers7() == 0 ? null : pct(all.answers7() - all.errors7(), all.answers7()), activeDays, all.lastAt(), byStatus);
+            all.answers7() == 0 ? null : pct(all.answers7() - all.errors7(), all.answers7()), activeDays, all.lastAt(), byStatus,
+            streak.current(), streak.best(), streak.today());
         return new Stats(studentId, name, summary, areas, activity, weak, tests);
     }
 

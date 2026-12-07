@@ -39,6 +39,11 @@ span{color:var(--soft);font-size:15px}
 .empty{background:var(--card);border-radius:22px;padding:24px;font-size:22px;font-weight:700;box-shadow:0 5px 0 var(--line)}
 footer{margin-top:20px;text-align:center}
 footer .small{margin:4px 8px}
+.streak{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:22px;padding:14px 20px;margin-bottom:16px;box-shadow:0 5px 0 var(--line);font-size:20px}
+.streak b{font-size:30px}
+.streak.cold{color:var(--soft)}
+.review{border:3px solid #F39C12}
+.review .go{background:#F39C12;box-shadow:0 5px 0 #b9730b}
 .ver{color:var(--soft);font-size:14px;margin-top:6px}
 .ver a{display:inline;padding:0;margin:0;min-height:0;box-shadow:none;background:none;color:inherit;text-decoration:underline}
 .card{background:var(--card);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 5px 0 var(--line)}
@@ -79,6 +84,7 @@ footer .small{margin:4px 8px}
   <!-- R-48: co nowego w tej wersji (raz po aktualizacji) -->
   <section id="news" class="card news hide" aria-live="polite"></section>
   <!-- R-38: z serwera widać tylko bieżące cele ustawione przez rodzica -->
+  <div id="daily" class="hide"></div>
   <div id="goals" class="hide"></div>
   <div id="apps" class="hide">
   <a href="apps/angielski/"><i style="background:#2BA84A">A+</i><div><b>Angielski do skutku</b><span>Zestawy na sprawdzian, ćwiczenie aż do opanowania</span></div></a>
@@ -133,7 +139,7 @@ const hide = (...ids) => ids.forEach(i => $(i).classList.add("hide"));
 const show = (...ids) => ids.forEach(i => $(i).classList.remove("hide"));
 /** mode: "first" — pierwsze uruchomienie (imię dla ucznia z instalacji), "new" — nowy uczeń, "rename" — zmiana imienia */
 function askName(mode) {
-  hide("goals", "news", "pick", "rename", "switch");
+  hide("goals", "daily", "news", "pick", "rename", "switch");
   $("h").textContent = mode === "rename" ? "Zmiana imienia" : "Witaj w aplikacji do nauki";
   $("nameTitle").textContent = mode === "rename" ? "Jak masz na imię?" : mode === "new" ? "Cześć! 👋 Jak masz na imię?" : "Cześć! 👋 Jak masz na imię?";
   $("nameBack").classList.toggle("hide", mode === "first");
@@ -158,7 +164,7 @@ function askName(mode) {
 }
 function pickStudent(list) {
   const go = l => {
-    hide("goals", "news", "nameCard", "rename", "switch");
+    hide("goals", "daily", "news", "nameCard", "rename", "switch");
     $("h").textContent = "Kto się dziś uczy?";
     $("pickList").innerHTML = l.map((st, i) => `<button type="button" class="who" data-id="${st.id}">
       <i style="background:${COLORS[i % COLORS.length]}">${esc(st.name.charAt(0).toUpperCase())}</i>${esc(st.named ? st.name : "Uczeń")}</button>`).join("");
@@ -209,8 +215,31 @@ function showVersion(v) {
   $("newsOk").onclick = () => { mark(); $("news").classList.add("hide"); };
 }
 
+/* ---------- seria dni (R-59) i codzienna powtórka (R-58) ---------- */
+const dni = n => n === 1 ? "dzień" : "dni";
+function renderDaily(st, rv) {
+  let h = "";
+  if (st) {
+    h += st.current
+      ? `<div class="streak"><b>🔥 ${st.current}</b><div>${dni(st.current)} nauki z rzędu!${st.today ? "" : "<br><span>Poćwicz dziś, żeby nie przerwać serii.</span>"}${st.best > st.current ? `<br><span>Rekord: ${st.best} ${dni(st.best)}</span>` : ""}</div></div>`
+      : `<div class="streak cold"><b>🔥 0</b><div>Zacznij dziś serię dni nauki!${st.best ? `<br><span>Rekord: ${st.best} ${dni(st.best)}</span>` : ""}</div></div>`;
+  }
+  if (rv && rv.items.length) {
+    h += `<section class="goal review">
+      <h2>Codzienna powtórka</h2>
+      <h3>${rv.items.length} ${rv.items.length === 1 ? "pytanie" : rv.items.length < 5 ? "pytania" : "pytań"} do odświeżenia</h3>
+      <p class="m">Pytania, których dawno nie było — krótka powtórka, żeby nie uciekły z głowy.${rv.due > rv.items.length ? ` Czeka jeszcze ${rv.due - rv.items.length}.` : ""}</p>
+      <a class="go" href="apps/cwicz/?powtorka=1">Powtórz</a>
+    </section>`;
+  }
+  $("daily").innerHTML = h;
+  $("daily").classList.toggle("hide", !h);
+}
 function home() {
   hide("pick", "nameCard");
+  // najpierw wysyłamy zaległe odpowiedzi (np. z dopiero co skończonej powtórki), żeby karta pokazała aktualny stan
+  Promise.resolve(S.flush()).catch(() => {}).then(() => Promise.all([S.getJSON("api/streak").then(r => r.data).catch(() => null), S.getJSON("api/review").then(r => r.data).catch(() => null)]))
+    .then(([st, rv]) => renderDaily(st, rv));
   S.getJSON("api/home").then(r => render(r.data, r.offline))
     .catch(e => { if (e.unknownStudent) { S.setStudent(null); pickStudent(); } else showApps(); });
 }

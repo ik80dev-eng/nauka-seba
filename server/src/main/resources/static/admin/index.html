@@ -589,6 +589,7 @@ function renderStats() {
     ["Odpowiedzi w 7 dni", `${s.answers7}`],
     ["Skuteczność w 7 dni", pctOrDash(s.accuracy7)],
     ["Dni z nauką (30 dni)", `${s.activeDays30} <small>z 30</small>`],
+    ["Seria dni z rzędu", `${s.streak ? "🔥 " : ""}${s.streak} <small>${s.streak && !s.streakToday ? "dziś jeszcze nie" : ""} rekord: ${s.bestStreak}</small>`],
     ["Ostatnia nauka", ago(s.lastAt)]
   ].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
   $("stPills").innerHTML = Object.entries(s.setsByStatus).map(([k, n]) =>

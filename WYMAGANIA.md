@@ -71,8 +71,8 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-55](#r-55) | Platforma | Stan serwera i samoczynny restart | POWINNA | E2 | zrobione |
 | [R-56](#r-56) | Platforma | Wszystkie aplikacje zapisują postęp na serwerze | MUSI | E2 | zrobione |
 | [R-57](#r-57) | Platforma | Aplikacja otwiera się bez serwera i da się ją zainstalować | MUSI | E2 | zrobione |
-| [R-58](#r-58) | Nauka | Codzienna powtórka w odstępach | POWINNA | E2 | zatwierdzone |
-| [R-59](#r-59) | Motywacja | Seria dni nauki | POWINNA | E2 | zatwierdzone |
+| [R-58](#r-58) | Nauka | Codzienna powtórka w odstępach | POWINNA | E2 | zrobione |
+| [R-59](#r-59) | Motywacja | Seria dni nauki | POWINNA | E2 | zrobione |
 | [R-60](#r-60) | Polski | Ortografia | POWINNA | E2 | zatwierdzone |
 | [R-61](#r-61) | Technika | Testy przeglądarkowe w CI | POWINNA | E2 | zatwierdzone |
 
@@ -1079,12 +1079,13 @@ Historia:
 - Obszar: Nauka
 - Priorytet: POWINNA
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Opanowane pytania wracają do powtórki po coraz dłuższych przerwach (1, 3, 7, 14, 30 dni — zależnie od poziomu). Na ekranie startowym karta „Codzienna powtórka”: do 10 pytań, które dziś przypadają do powtórki, ze wszystkich aktywnych celów ucznia. Odpowiedzi liczą się do postępu jak w zwykłej nauce.
 
 Historia:
 - 2026-12-07: utworzone i zatwierdzone na prośbę rodzica: „Realizuj zakres z rekomendacji” (przegląd wymagań z 2026-12-07)
+- 2026-12-07: zrobione (wersja 1.15.0): GET /api/review — pytania z puli aktywnych celów, którym minął odstęp zależny od poziomu (1, 1, 3, 7, 14, 30 dni), najbardziej zaległe pierwsze, do 10; karta „Codzienna powtórka” na starcie i tryb apps/cwicz/?powtorka=1
 
 ### R-59
 
@@ -1093,12 +1094,13 @@ Historia:
 - Obszar: Motywacja
 - Priorytet: POWINNA
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Ekran startowy pokazuje serię: ile dni z rzędu uczeń ćwiczył („🔥 5 dni z rzędu”) i najdłuższą serię. Dzień liczy się, gdy uczeń udzieli choć jednej odpowiedzi. Rodzic widzi serię w statystykach.
 
 Historia:
 - 2026-12-07: utworzone i zatwierdzone na prośbę rodzica: „Realizuj zakres z rekomendacji” (przegląd wymagań z 2026-12-07)
+- 2026-12-07: zrobione (wersja 1.15.0): GET /api/streak — seria dni z co najmniej jedną odpowiedzią (dzień wg czasu polskiego), rekord; plakietka 🔥 na starcie i kafelek w statystykach rodzica
 
 ### R-60
 

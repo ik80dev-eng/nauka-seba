@@ -158,7 +158,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const today = () => new Date().toISOString().slice(0, 10);
 
 const goalId = S && S.param("goal");
-const mode = S && S.param("tryb") === "test" ? "test" : "nauka";
+const review = !!(S && S.param("powtorka"));   // R-58: codzienna powtórka pytań z wszystkich aktywnych celów
+const mode = !review && S && S.param("tryb") === "test" ? "test" : "nauka";
+let enSets = new Set();   // w powtórce cele są różne: angielski rozpoznajemy po zestawie pytania
 let studentName = "";   // R-49: imię ucznia do pochwały na końcu rundy
 let goal = null, card = null, items = [], lv = {}, learned = new Set(), G = null, cur = null, english = false;
 const k = it => it.setId + "\u0000" + it.key;
@@ -443,7 +445,8 @@ const clearSay = box => { const c = box.nextElementSibling; if (c && c.dataset.s
 
 /* ---------- start ---------- */
 async function init() {
-  if (!S || !S.isServer || !goalId) { fail("To ćwiczenie działa z serwera. Wróć na start."); return; }
+  if (!S || !S.isServer || (!goalId && !review)) { fail("To ćwiczenie działa z serwera. Wróć na start."); return; }
+  if (review) { initReview(); return; }
   try {
     const [home, its, prog] = await Promise.all([
       S.getJSON("api/home"), S.getJSON("api/goals/" + goalId + "/items"), S.getJSON("api/progress").catch(() => ({ data: [] }))]);
@@ -471,11 +474,31 @@ async function init() {
 
 const learnedCount = () => items.filter(it => learned.has(k(it))).length;
 
+/* ---------- codzienna powtórka (R-58): pytania, którym minął odstęp; każde raz dobrze, bez „Poznaj” ---------- */
+async function initReview() {
+  try {
+    const [home, rv] = await Promise.all([S.getJSON("api/home"), S.getJSON("api/review")]);
+    S.getJSON("api/student").then(r => { if (r.data.named) studentName = r.data.name; }).catch(() => {});
+    home.data.filter(c => c.areaId === "angielski").forEach(c => c.goal.goal.setIds.forEach(id => enSets.add(id)));
+    items = rv.data.items;
+    goal = { name: "Codzienna powtórka", need: 1, sayTries: 0 };
+    learned = new Set(items.map(k));   // powtórka nie wprowadza nowych pytań i nie liczy „poznanych”
+    $("title").textContent = "Codzienna powtórka";
+    if (!items.length) {
+      fail("Na dziś wszystko powtórzone 🎉 Wróć jutro albo poćwicz swój cel.", `<a class="go" href="../../">Wróć na start</a>`);
+      return;
+    }
+    if (items.some(it => it.question.includes("[europa ")))
+      EUROPA = await fetch("../../obrazy/europa.svg").then(r => r.ok ? r.text() : "").catch(() => "");
+    start();
+  } catch (e) { fail("Nie mogę połączyć się z serwerem. Spróbuj za chwilę."); }
+}
+
 /* ---------- zapamiętana runda (R-53): przerwana nauka wraca w tym samym miejscu ---------- */
 const RKEY = () => S.studentKey("cwicz-runda-" + goalId);
 const RMAX_AGE = 14 * 864e5;
 function saveRound() {
-  if (!G || G.mode === "test") return;
+  if (!G || G.mode === "test" || review) return;
   const keys = its => its.map(k);
   const data = { v: 1, at: Date.now(), round: keys(G.round), streak: G.round.map(it => G.streak.get(it)), wait: G.round.map(it => G.wait.get(it)),
     intro: keys(G.intro), introAt: G.introAt, introTotal: G.introTotal, mistakes: keys(G.mistakes), last: G.last ? k(G.last) : null,
@@ -500,7 +523,7 @@ function loadRound(need) {
 
 function start() {
   const need = Math.max(1, goal.need || 3);
-  const resumed = mode !== "test" ? loadRound(need) : null;
+  const resumed = mode !== "test" && !review ? loadRound(need) : null;
   $("resumeNote").classList.add("hide");
   if (resumed) {
     G = resumed;
@@ -519,7 +542,7 @@ function start() {
     // R-39: najpierw pytania jeszcze niepoznane, po kolei; gdy wszystko poznane — powtórka najsłabszych
     const fresh = items.filter(it => !learned.has(k(it)));
     const w = it => { const s = lv[k(it)] || { l: 0 }; return (MAXL + 1 - s.l) + (s.err === today() ? 3 : 0) + Math.random() * 2; };
-    const round = fresh.length ? fresh.slice(0, ROUND) : items.slice().sort((a, b) => w(b) - w(a)).slice(0, Math.min(ROUND, items.length));
+    const round = review ? shuffle(items) : fresh.length ? fresh.slice(0, ROUND) : items.slice().sort((a, b) => w(b) - w(a)).slice(0, Math.min(ROUND, items.length));
     G = { mode, round, need, streak: new Map(round.map(it => [it, 0])), wait: new Map(round.map(it => [it, 0])),
           intro: round.filter(it => !learned.has(k(it))), introAt: 0, introTotal: 0,
           asked: 0, good: 0, bad: 0, newlyLearned: 0, sayAsked: 0, sayOk: 0, sayGaveUp: 0, sayNoMic: 0, mistakes: [], startedAt: new Date().toISOString(), last: null };
@@ -575,8 +598,9 @@ function renderStatus() {
   saveRound();
   const done = G.round.reduce((a, it) => a + Math.min(G.need, G.streak.get(it)), 0);
   const all = G.round.length * G.need;
-  $("status").textContent = `Runda: ${G.round.filter(it => G.streak.get(it) >= G.need).length} z ${G.round.length} pytań zaliczone (każde ${G.need}× pod rząd)`;
+  $("status").textContent = review ? `Powtórka: ${G.round.filter(it => G.streak.get(it) >= G.need).length} z ${G.round.length} pytań` : `Runda: ${G.round.filter(it => G.streak.get(it) >= G.need).length} z ${G.round.length} pytań zaliczone (każde ${G.need}× pod rząd)`;
   $("roundBar").style.width = (done / all * 100) + "%";
+  if (review) { $("learnStatus").textContent = ""; $("learnBarBox").classList.add("hide"); return; }
   const n = learnedCount();
   $("learnStatus").textContent = n >= items.length
     ? `Cały materiał poznany (${items.length} z ${items.length}) — test jest odblokowany 🔓`
@@ -596,6 +620,7 @@ function showQ(it, filled) {
 function next() {
   cur = pickNext();
   if (!cur) { finish(); return; }
+  if (review) english = enSets.has(cur.setId);
   $("intro").classList.add("hide"); $("quiz").classList.remove("hide");
   G.last = cur; cur.fixing = false;
   renderStatus(); showQ(cur);
@@ -715,7 +740,14 @@ function finish() {
   $("testBtn").classList.add("hide");
   $("againBtn").textContent = "Jeszcze raz";
   const who = studentName ? ", " + studentName : "";
-  if (g.mode === "test") {
+  if (review) {
+    $("endTitle").textContent = (g.bad === 0 ? "Powtórka bez pomyłki" : "Powtórka zrobiona") + who + "! 🔥";
+    $("endScore").textContent = g.round.length + " ✓";
+    $("endInfo").textContent = `Powtórzone pytania: ${g.round.length}. Odpowiedzi: ${g.asked}, dobrych: ${g.good}, pomyłek: ${g.bad}. ` +
+      "Pytania wrócą za kilka dni — im lepiej je znasz, tym później.";
+    $("againBtn").textContent = "Coś jeszcze?";
+    $("againBtn").onclick = () => location.reload();
+  } else if (g.mode === "test") {
     const pct = Math.round(g.good / g.total * 100);
     $("endTitle").textContent = (pct >= 90 ? "Świetny wynik" : pct >= 70 ? "Dobrze" : "Trzeba jeszcze poćwiczyć") + who + (pct >= 70 ? "!" : "");
     $("endScore").textContent = pct + "%";

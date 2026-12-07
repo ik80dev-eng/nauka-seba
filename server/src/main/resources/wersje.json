@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "version": "1.15.0",
+      "date": "2026-12-07",
+      "title": "Codzienna powtórka i seria dni nauki",
+      "changes": [
+        "Na starcie pojawia się „Codzienna powtórka”: pytania, których dawno nie było, wracają po kilku dniach — im lepiej znane, tym rzadziej",
+        "Powtórka jest krótka (do 10 pytań), bez nowych pytań i bez „Poznaj”",
+        "🔥 Seria dni nauki z rzędu na starcie i rekord serii",
+        "Rodzic widzi serię dni w statystykach ucznia"
+      ]
+    },
+    {
       "version": "1.14.0",
       "date": "2026-12-07",
       "title": "Działa bez serwera i instaluje się jak aplikacja",
