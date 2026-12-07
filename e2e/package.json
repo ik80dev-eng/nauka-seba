@@ -3,9 +3,11 @@
   "private": true,
   "description": "Testy end-to-end (R-57): prawdziwa przeglądarka na serwerze w Dockerze",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "typy": "tsc -p ../jsconfig.json"
   },
   "devDependencies": {
-    "@playwright/test": "1.49.1"
+    "@playwright/test": "1.49.1",
+    "typescript": "5.6.3"
   }
 }

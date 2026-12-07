@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.12.2",
+      "date": "2026-12-07",
+      "title": "Porządki pod spodem",
+      "changes": [
+        "Panel rodzica: poprawna odmiana liczb (2 pytania, 5 pytań, 22 pytania)",
+        "Wspólne moduły dla ekranu startowego, ćwiczeń i panelu rodzica, sprawdzane automatycznie"
+      ]
+    },
+    {
       "version": "1.12.1",
       "date": "2026-12-07",
       "title": "Wynik testu od razu na ekranie startowym",
