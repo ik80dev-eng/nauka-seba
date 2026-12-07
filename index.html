@@ -204,7 +204,8 @@ function showVersion(v) {
 
 function home() {
   hide("pick", "nameCard");
-  S.getJSON("api/home").then(r => render(r.data, r.offline))
+  // najpierw wyślij zaległe odpowiedzi i wyniki (np. test zakończony chwilę temu), dopiero potem pobierz postęp
+  S.flushSoon(3000).then(() => S.getJSON("api/home")).then(r => render(r.data, r.offline))
     .catch(e => { if (e.unknownStudent) { S.setStudent(null); pickStudent(); } else showApps(); });
 }
 if (S && S.isServer) {

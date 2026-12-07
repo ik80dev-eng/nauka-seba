@@ -744,7 +744,7 @@ $("choices").onclick = e => { const b = e.target.closest("button"); if (b && !b.
 $("typeForm").onsubmit = e => { e.preventDefault(); const v = $("typeIn").value; if (v.trim()) answer(v); };
 $("nextBtn").onclick = () => { stopListening(); sayToken++; clearSay($("quizSay")); next(); };
 $("againBtn").onclick = () => start();
-$("homeBtn").onclick = () => { location.href = "../../"; };
+$("homeBtn").onclick = () => { S.flushSoon(3000).then(() => { location.href = "../../"; }); };
 
 function finish() {
   const g = G; G = null; cur = null;
