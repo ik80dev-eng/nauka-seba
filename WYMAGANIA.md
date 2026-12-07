@@ -71,9 +71,9 @@ Wersja: **0.13** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-55](#r-55) | Rodzic | Kolejność pytań i długość rundy oraz testu w celu | MUSI | E2 | zrobione |
 | [R-56](#r-56) | Rodzic | Sposób odpowiadania i zasady sprawdzania wpisanej odpowiedzi w celu | MUSI | E2 | zrobione |
 | [R-57](#r-57) | Technika | Testy end-to-end w prawdziwej przeglądarce | MUSI | E2 | zrobione |
-| [R-58](#r-58) | Technika | Wspólne moduły frontendu i sprawdzanie typów bez kompilacji | POWINNO | E2 | zatwierdzone |
-| [R-59](#r-59) | Technika | Panel rodzica na komponentach (Preact + htm, bez budowania) | POWINNO | E2 | zatwierdzone |
-| [R-60](#r-60) | Technika | Jedno źródło zasad celu: zakresy i wartości domyślne z serwera | POWINNO | E2 | zatwierdzone |
+| [R-58](#r-58) | Technika | Wspólne moduły frontendu i sprawdzanie typów bez kompilacji | POWINNA | E2 | zatwierdzone |
+| [R-59](#r-59) | Technika | Panel rodzica na komponentach (Preact + htm, bez budowania) | POWINNA | E2 | zatwierdzone |
+| [R-60](#r-60) | Technika | Jedno źródło zasad celu: zakresy i wartości domyślne z serwera | POWINNA | E2 | zatwierdzone |
 
 ## Szczegóły
 
@@ -1097,7 +1097,7 @@ Historia:
 **Wspólne moduły frontendu i sprawdzanie typów bez kompilacji**
 
 - Obszar: Technika
-- Priorytet: POWINNO
+- Priorytet: POWINNA
 - Etap: E2
 - Status: zatwierdzone
 
@@ -1115,7 +1115,7 @@ Historia:
 **Panel rodzica na komponentach (Preact + htm, bez budowania)**
 
 - Obszar: Technika / Rodzic
-- Priorytet: POWINNO
+- Priorytet: POWINNA
 - Etap: E2
 - Status: zatwierdzone
 
@@ -1133,7 +1133,7 @@ Historia:
 **Jedno źródło zasad celu: zakresy i wartości domyślne z serwera**
 
 - Obszar: Technika
-- Priorytet: POWINNO
+- Priorytet: POWINNA
 - Etap: E2
 - Status: zatwierdzone
 
