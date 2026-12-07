@@ -454,6 +454,7 @@ Historia:
 - 2026-12-05: zatwierdzone (v0.2)
 - 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
 - 2026-12-05: w toku — szkielet: `server/` (Spring Boot), `deploy/docker/compose.yml` (Traefik + DuckDNS), instrukcja `deploy/docker/SERWER.md`
+- 2026-12-07: malinka: Raspberry Pi 2 (32-bit, 1 GB RAM), system przeniesiony na SSD przez USB. Obraz `linux/arm/v7` buduje GitHub Actions i wystawia jako `ghcr.io/ik80dev-eng/nauka-server`; malinka tylko go pobiera. Limit pamięci Javy w `.env` (`JAVA_TOOL_OPTIONS`). Instrukcja: `SERWER.md`, punkt 6
 
 ### R-25
 

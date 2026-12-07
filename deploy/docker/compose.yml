@@ -28,13 +28,17 @@ services:
       - letsencrypt:/letsencrypt
 
   app:
+    # Laptop: `docker compose up -d --build` buduje obraz z kodu.
+    # Malinka: `docker compose pull app` pobiera gotowy obraz z GitHuba (budowany przez GitHub Actions), potem `up -d --no-build`.
     build:
       context: ../..
       dockerfile: server/Dockerfile
-    image: nauka-server:latest
+    image: ghcr.io/ik80dev-eng/nauka-server:latest
     restart: unless-stopped
     environment:
       - ADMIN_USERNAME=${ADMIN_USERNAME:-rodzic}
+      # pamięć Javy; na malince (1 GB RAM) ustaw w .env np. JAVA_TOOL_OPTIONS=-Xmx256m -XX:+UseSerialGC
+      - JAVA_TOOL_OPTIONS=${JAVA_TOOL_OPTIONS:-}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:?Ustaw ADMIN_PASSWORD w pliku .env}
     volumes:
       - data:/data

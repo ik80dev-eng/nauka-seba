@@ -76,9 +76,59 @@ Baza (wolumen `data`) i certyfikat (wolumen `letsencrypt`) zostają.
 | `no match for platform in manifest` przy budowaniu | Stara wersja repozytorium (Java 21 nie ma obrazów dla 32-bitowego ARM): `git pull` i budowanie jeszcze raz. |
 | `app` restartuje się w kółko | Brak lub za krótkie `ADMIN_PASSWORD` (min. 8 znaków): `docker compose logs app`. |
 
-## 6. Później: przeniesienie na Raspberry Pi
+## 6. Raspberry Pi („malinka”)
 
-Ten sam `compose.yml` na malince (Raspberry Pi OS 64-bit albo 32-bit + Docker), nowy adres IP wpisany w DuckDNS,
-przeniesiony wolumen `data`. Architekturę sprawdzisz poleceniem `dpkg --print-architecture`
-(`arm64` = 64-bit, `armhf` = 32-bit); serwer działa na obu (Java 17).
-Na malince komendy Dockera zwykle wymagają `sudo`. Pierwsze budowanie trwa kilkanaście minut.
+Malinka niczego nie buduje — na Raspberry Pi 2 (1 GB RAM) Maven szedłby bardzo długo. Gotowy obraz dla
+32-bitowego ARM buduje GitHub Actions po każdej zmianie w `main` i wystawia go jako
+`ghcr.io/ik80dev-eng/nauka-server:latest`. Malinka go tylko pobiera.
+
+### 6.1. Jednorazowo
+
+1. **Docker** (Raspberry Pi OS 32-bit, `dpkg --print-architecture` → `armhf`):
+   ```bash
+   sudo apt update
+   sudo apt install -y docker.io docker-compose git
+   sudo usermod -aG docker $USER      # potem wyloguj się i zaloguj, żeby działało bez sudo
+   docker compose version             # jeśli „unknown command”, używaj `docker-compose` zamiast `docker compose`
+   ```
+2. **Repozytorium i ustawienia:**
+   ```bash
+   git clone https://github.com/ik80dev-eng/nauka-seba.git
+   cd nauka-seba/deploy/docker
+   cp .env.example .env
+   nano .env    # DOMAIN, DUCKDNS_TOKEN, ACME_EMAIL, ADMIN_PASSWORD; odkomentuj JAVA_TOOL_OPTIONS
+   ```
+3. **Adres:** rezerwacja DHCP dla malinki w routerze i jej **lokalny** adres wpisany w DuckDNS (jak w punkcie 1.1–1.2).
+4. **Dane z laptopa** (opcjonalnie, żeby nie stracić postępu Sebastiana) — na laptopie:
+   ```powershell
+   docker run --rm -v docker_data:/data -v ${PWD}:/out alpine tar czf /out/nauka-data.tgz -C /data .
+   scp nauka-data.tgz uirek@printsrv:~/
+   ```
+   Nazwę wolumenu sprawdzisz przez `docker volume ls` (zwykle `docker_data`). Na malince, **przed** pierwszym startem:
+   ```bash
+   docker volume create docker_data
+   docker run --rm -v docker_data:/data -v ~/:/in alpine tar xzf /in/nauka-data.tgz -C /data
+   ```
+   Wyłącz potem serwer na laptopie (`docker compose down`), żeby dwa serwery nie walczyły o ten sam adres.
+
+### 6.2. Uruchomienie i aktualizacja
+
+```bash
+cd ~/nauka-seba/deploy/docker
+git pull                       # nowy compose.yml i instrukcje
+docker compose pull            # nowy obraz z GitHuba
+docker compose up -d --no-build
+docker compose logs -f app     # start Javy na Pi 2 trwa ok. 1–2 minut
+```
+
+Sprawdzenie jak w punkcie 3. Jeśli `pull` kończy się błędem `unauthorized` albo `denied`, pakiet na GitHubie jest
+prywatny: GitHub → profil → *Packages* → `nauka-server` → *Package settings* → *Change visibility* → **Public** (jednorazowo).
+
+### 6.3. Gdy coś nie działa
+
+| Objaw | Przyczyna i rozwiązanie |
+|---|---|
+| `no matching manifest for linux/arm/v7` | Obraz jeszcze się nie zbudował dla ARM — sprawdź zakładkę *Actions* na GitHubie (zadanie `image`). |
+| `app` restartuje się, w logach `OutOfMemoryError` albo system mocno zwalnia | Za dużo pamięci dla Javy albo jej brak: ustaw `JAVA_TOOL_OPTIONS` w `.env` (np. `-Xmx256m -XX:+UseSerialGC`), `docker compose up -d --no-build`. |
+| Porty 80/443 zajęte | Inny serwer WWW na malince: `sudo ss -ltnp | grep -E ':80|:443'`. |
+| Dysk USB znika (`dmesg` → `under-voltage`) | Za słaby zasilacz dla Pi i SSD — aktywny hub USB z własnym zasilaniem. |
