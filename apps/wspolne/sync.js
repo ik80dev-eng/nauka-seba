@@ -113,6 +113,21 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   if (isServer) setTimeout(flush, 1000);
 
+  // R-56: pamięć aplikacji osobno dla ucznia. Dane zapisane przed podziałem na uczniów (klucz bez numeru)
+  // przejmuje pierwszy uczeń, który otworzy aplikację na tym urządzeniu.
+  function appKey(base) {
+    const s = sid();
+    if (!isServer || !s) return base;
+    const k = base + ":" + s, moved = "nauka-przeniesione:" + base;
+    try {
+      if (localStorage.getItem(k) == null && localStorage.getItem(base) != null && !localStorage.getItem(moved)) {
+        localStorage.setItem(k, localStorage.getItem(base));
+        localStorage.setItem(moved, s);
+      }
+    } catch (e) {}
+    return k;
+  }
+
   window.NaukaSync = { isServer, url, getJSON, post, put: (p, b) => send("PUT", p, b), student: who, studentId: sid, setStudent,
-    studentKey: k => sid() ? k + ":" + sid() : k, answer, session, flush, pending, param: n => new URLSearchParams(location.search).get(n) };
+    studentKey: k => sid() ? k + ":" + sid() : k, appKey, answer, session, flush, pending, param: n => new URLSearchParams(location.search).get(n) };
 })();

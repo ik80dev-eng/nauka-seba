@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "version": "1.13.0",
+      "date": "2026-12-07",
+      "title": "Wszystkie aplikacje zapisują postęp na serwerze",
+      "changes": [
+        "„Angielski do skutku”, „Tabliczka mnożenia” i „English: he, she, it” wysyłają odpowiedzi na serwer",
+        "Ich wyniki są w statystykach rodzica (tabliczka jako zestaw 1–10, gra he/she/it jako reguły)",
+        "„Cechy podzielności” zapisują postęp także poza celem",
+        "Ustawienia i rekordy tych aplikacji są osobne dla każdego ucznia; dotychczasowe przejmuje pierwszy uczeń na urządzeniu"
+      ]
+    },
+    {
       "version": "1.12.0",
       "date": "2026-12-07",
       "title": "Kopie zapasowe i stan serwera",

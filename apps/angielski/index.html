@@ -263,10 +263,13 @@ h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(23px,3vw,30px)}
 
 </main>
 
+<script src="../wspolne/sync.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
-const KEY = "angielski-do-skutku-v1";
+// R-56: odpowiedzi na serwer (te same zestawy i klucze co w materiale serwera) i pamięć osobno dla każdego ucznia
+const SY = window.NaukaSync && window.NaukaSync.isServer ? window.NaukaSync : null;
+const KEY = SY ? SY.appKey("angielski-do-skutku-v1") : "angielski-do-skutku-v1";
 const COLORS = ["var(--red)", "var(--yel)", "var(--blu)", "var(--grn)"];
 
 /* ---------- zestawy startowe (materiał z poprzedniego sprawdzianu) ---------- */
@@ -560,7 +563,8 @@ function startSession(kind, setId) {
   if (!items.length) return;
   lastStart = { kind, setId };
   store.session = { kind, setId: setId || null, title, need: store.need,
-    items: shuffle(items).map(it => ({ ...it, streak: 0, errs: 0, wait: 0 })), errors: 0, secs: 0, last: -1 };
+    items: shuffle(items).map(it => ({ ...it, streak: 0, errs: 0, wait: 0 })), errors: 0, secs: 0, last: -1,
+    asked: 0, good: 0, startedAt: new Date().toISOString() };
   save(); resume();
 }
 function resume() {
@@ -644,6 +648,8 @@ function answer(val) {
   }
   if (cur.phase !== "ask") return;
   const p = st(it.setId, it); p.seen = today();
+  if (SY) SY.answer(it.setId, keyOf(it), ok);
+  S.asked = (S.asked || 0) + 1; if (ok) S.good = (S.good || 0) + 1;
   if (ok) {
     it.streak++; p.ok++; p.l = Math.min(MAXL, p.l + 1); beep(true);
     it.wait = 2 + Math.floor(Math.random() * 3);
@@ -699,6 +705,8 @@ function finish() {
   $("hardInfo").textContent = hard.length ? "Te sprawiły najwięcej kłopotu. Jutro pojawią się w powtórce dnia." : "Nic! Wszystko za pierwszym razem.";
   $("hard").innerHTML = "";
   hard.forEach(it => { const d = document.createElement("div"); d.textContent = fullSentence(it) || `${it.q} = ${it.a[0]}`; const sm = document.createElement("small"); sm.textContent = `  · pomyłki: ${it.errs}`; d.append(sm); $("hard").append(d); });
+  if (SY && S.asked) SY.session({ setIds: [...new Set(S.items.map(x => x.setId))], mode: "nauka", questions: S.asked, correct: S.good || 0,
+    startedAt: S.startedAt || new Date(Date.now() - S.secs * 1000).toISOString() });
   store.session = null; S = null; cur = null; save();
   show("scrRes");
 }

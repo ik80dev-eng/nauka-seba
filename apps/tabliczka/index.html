@@ -170,11 +170,14 @@ h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px)}
 
 </main>
 
+<script src="../wspolne/sync.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const COLORS = ["var(--red)", "var(--yel)", "var(--blu)", "var(--grn)"];
-const KEY = "tabliczka-v1";
+// R-56: postęp na serwerze (zestaw „tab” z materiału) i pamięć osobno dla każdego ucznia
+const SY = window.NaukaSync && window.NaukaSync.isServer ? window.NaukaSync : null;
+const KEY = SY ? SY.appKey("tabliczka-v1") : "tabliczka-v1";
 
 let store = { stats: {}, record: 0, tables: [2, 3, 4, 5], mode: "trening", sound: true };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) store = Object.assign(store, s); } catch (e) {}
@@ -262,7 +265,7 @@ function nextFresh() {
 
 function start(customQueue) {
   store.tables = [...tables]; store.mode = mode; save();
-  G = { mode, total: mode === "trening" ? 20 : Infinity, asked: 0, good: 0, bad: 0, streak: 0, best: 0,
+  G = { mode, startedAt: new Date().toISOString(), total: mode === "trening" ? 20 : Infinity, asked: 0, good: 0, bad: 0, streak: 0, best: 0,
         bricks: 0, mistakes: [], retry: [], input: "", lock: false, last: null, time: 60, timer: null,
         custom: customQueue ? customQueue.slice() : null };
   if (G.custom) G.total = G.custom.length;
@@ -328,6 +331,7 @@ function check() {
   const { a, b } = G.q, right = a * b, ok = +G.input === right;
   const k = a + "x" + b, s = store.stats[k] || [0, 0];
   s[1]++; if (ok) s[0]++; store.stats[k] = s; save();
+  if (SY) SY.answer("tab", `${a} × ${b}→${right}`, ok);
   G.asked++; G.lock = true;
   if (ok) {
     G.good++; G.streak++; G.best = Math.max(G.best, G.streak);
@@ -353,6 +357,7 @@ function finish() {
   if (!G) return;
   clearInterval(G.timer);
   const g = G; G = null;
+  if (SY && g.asked) SY.session({ setIds: ["tab"], mode: "nauka", questions: g.asked, correct: g.good, startedAt: g.startedAt });
   const timed = g.mode === "czas" && !g.custom;
   let newRec = false;
   if (timed && g.good > store.record) { store.record = g.good; newRec = true; save(); }

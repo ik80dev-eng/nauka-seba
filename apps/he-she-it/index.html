@@ -203,10 +203,13 @@ h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px)}
 
 </main>
 
+<script src="../wspolne/sync.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
-const KEY = "english-hsi-v1";
+// R-56: wyniki reguł na serwer (zestaw „hsi-reguly”) i pamięć osobno dla każdego ucznia
+const SY = window.NaukaSync && window.NaukaSync.isServer ? window.NaukaSync : null;
+const KEY = SY ? SY.appKey("english-hsi-v1") : "english-hsi-v1";
 const COLORS = ["var(--red)", "var(--yel)", "var(--blu)", "var(--grn)"];
 
 /* ---------- dane ---------- */
@@ -404,7 +407,7 @@ function show(id) { ["scrStart", "scrPlay", "scrRes"].forEach(s => $(s).classLis
 function start(custom) {
   if (!topics.size) return;
   store.topics = [...topics]; store.mode = mode; save();
-  G = { mode, total: mode === "trening" ? 20 : Infinity, asked: 0, good: 0, bad: 0, streak: 0, best: 0,
+  G = { mode, startedAt: new Date().toISOString(), total: mode === "trening" ? 20 : Infinity, asked: 0, good: 0, bad: 0, streak: 0, best: 0,
         bricks: 0, mistakes: [], retry: [], lock: false, last: "", time: 60, timer: null,
         custom: custom ? custom.slice() : null };
   if (G.custom) G.total = G.custom.length;
@@ -465,6 +468,7 @@ function answer(v) {
   if (!G || G.lock) return;
   const q = G.q, ok = v === q.ans;
   const s = store.stats[q.rule] || [0, 0]; s[1]++; if (ok) s[0]++; store.stats[q.rule] = s; save();
+  if (SY) SY.answer("hsi-reguly", q.rule, ok);
   G.asked++; G.lock = true;
   document.querySelectorAll(".opt").forEach(b => {
     if (b.dataset.v === q.ans) b.classList.add("ok");
@@ -495,6 +499,7 @@ function finish() {
   if (!G) return;
   clearInterval(G.timer);
   const g = G; G = null;
+  if (SY && g.asked) SY.session({ setIds: ["hsi-reguly"], mode: "nauka", questions: g.asked, correct: g.good, startedAt: g.startedAt });
   try { speechSynthesis.cancel(); } catch (e) {}
   const timed = g.mode === "czas" && !g.custom;
   let rec = false;

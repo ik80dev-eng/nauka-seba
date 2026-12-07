@@ -200,7 +200,7 @@ h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(23px,3vw,30px)}
 {
 const $ = id => document.getElementById(id);
 // R-51: osobne ustawienia i poziomy dla każdego ucznia na tym urządzeniu
-const KEY = window.NaukaSync && window.NaukaSync.isServer ? window.NaukaSync.studentKey("podzielnosc-v1") : "podzielnosc-v1";
+const KEY = window.NaukaSync && window.NaukaSync.isServer ? window.NaukaSync.appKey("podzielnosc-v1") : "podzielnosc-v1";
 const COLORS = ["var(--red)", "var(--yel)", "var(--blu)", "var(--grn)"];
 const MAXL = 5;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -314,7 +314,7 @@ const lvl = d => (store.lv[d] || { l: 0 }).l;
 const SYNC = window.NaukaSync, GOAL = SYNC && SYNC.isServer ? SYNC.param("goal") : null;
 const GOAL_SET = "pdz";
 function bump(d, ok, learned) {
-  if (GOAL) SYNC.answer(GOAL_SET, String(d), ok, learned);
+  if (SYNC && SYNC.isServer) SYNC.answer(GOAL_SET, String(d), ok, learned);   // R-56: także poza celem
   const s = store.lv[d] || (store.lv[d] = { l: 0, ok: 0, bad: 0 });
   if (ok) { s.ok++; s.l = Math.min(MAXL, s.l + 1); } else { s.bad++; s.l = Math.max(0, s.l - 2); }
 }
@@ -518,7 +518,7 @@ $("stopBtn").onclick = () => { if (G && G.mode === "test" && G.asked > 0) { G.to
 /* ---------- wynik ---------- */
 function finish() {
   const g = G; G = null; cur = null;
-  if (GOAL) SYNC.session({ setIds: [GOAL_SET], mode: g.mode === "test" ? "test" : "nauka", questions: g.asked, correct: g.good, startedAt: g.startedAt });
+  if (SYNC && SYNC.isServer) SYNC.session({ setIds: [GOAL_SET], mode: g.mode === "test" ? "test" : "nauka", questions: g.asked, correct: g.good, startedAt: g.startedAt });
   const today = new Date(), ds = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   if (g.mode === "test") {
     const pct = Math.round(g.good / g.total * 100);

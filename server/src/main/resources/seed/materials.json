@@ -79,6 +79,12 @@
       "app": "cwicz"
     },
     {
+      "id": "gra-hsi",
+      "area": "angielski",
+      "name": "Gra: he, she, it (reguły)",
+      "app": "he-she-it"
+    },
+    {
       "id": "mensa-figury",
       "area": "logika",
       "name": "Figury: matryce i ciągi (jak w testach Mensa)",
@@ -465,6 +471,78 @@
             "Liczba dzieli się przez 100, gdy kończy się dwoma zerami."
           ],
           "hint": "4300 → końcówka 00 ✓"
+        }
+      ]
+    },
+    {
+      "id": "hsi-reguly",
+      "topic": "gra-hsi",
+      "name": "Reguły z gry „English: he, she, it”",
+      "app": "he-she-it",
+      "items": [
+        {
+          "key": "am",
+          "question": "I → am",
+          "answers": [
+            "Z „I” zawsze am: I am."
+          ],
+          "hint": ""
+        },
+        {
+          "key": "is",
+          "question": "he, she, it → is",
+          "answers": [
+            "Jedna osoba albo rzecz (he, she, it, my cat, Anna) → is."
+          ],
+          "hint": ""
+        },
+        {
+          "key": "are",
+          "question": "you, we, they → are",
+          "answers": [
+            "You, we, they i kilka osób → are."
+          ],
+          "hint": ""
+        },
+        {
+          "key": "base",
+          "question": "I, you, we, they → bez s",
+          "answers": [
+            "Po I, you, we, they czasownik zostaje bez zmian."
+          ],
+          "hint": ""
+        },
+        {
+          "key": "s",
+          "question": "he, she, it → +s",
+          "answers": [
+            "He, she, it → dodaj s: plays, likes."
+          ],
+          "hint": ""
+        },
+        {
+          "key": "es",
+          "question": "+es po s, sh, ch, x, o",
+          "answers": [
+            "Gdy czasownik kończy się na s, sh, ch, x albo o → dodaj es: watches, goes."
+          ],
+          "hint": ""
+        },
+        {
+          "key": "ies",
+          "question": "spółgłoska + y → ies",
+          "answers": [
+            "Spółgłoska + y: y zamienia się na ies: fly → flies. Ale samogłoska + y → tylko s: play → plays."
+          ],
+          "hint": ""
+        },
+        {
+          "key": "has",
+          "question": "he, she, it → has",
+          "answers": [
+            "Wyjątek: he, she, it → has (nie haves!). I, you, we, they → have."
+          ],
+          "hint": ""
         }
       ]
     }

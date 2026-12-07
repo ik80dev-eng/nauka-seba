@@ -68,6 +68,9 @@ class MaterialGoalTest {
         mvc.perform(get("/api/sets/lg-ciagi-liczb")).andExpect(jsonPath("$.items", hasSize(24)));
         mvc.perform(get("/api/sets/lg-analogie")).andExpect(jsonPath("$.items", hasSize(22)));
         mvc.perform(get("/api/sets/lg-zagadki")).andExpect(jsonPath("$.set.topicId").value("mensa-zagadki"));
+        // R-56: reguły z gry he/she/it jako zestaw generowany
+        mvc.perform(get("/api/sets/hsi-reguly")).andExpect(jsonPath("$.set.topicId").value("gra-hsi"))
+            .andExpect(jsonPath("$.items", hasSize(8)));
     }
 
     @Autowired

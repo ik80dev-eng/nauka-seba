@@ -69,7 +69,7 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-53](#r-53) | Nauka | Przerwana runda wraca w tym samym miejscu | MUSI | E2 | zrobione |
 | [R-54](#r-54) | Platforma | Kopie zapasowe bazy | MUSI | E2 | zrobione |
 | [R-55](#r-55) | Platforma | Stan serwera i samoczynny restart | POWINNA | E2 | zrobione |
-| [R-56](#r-56) | Platforma | Wszystkie aplikacje zapisują postęp na serwerze | MUSI | E2 | zatwierdzone |
+| [R-56](#r-56) | Platforma | Wszystkie aplikacje zapisują postęp na serwerze | MUSI | E2 | zrobione |
 | [R-57](#r-57) | Platforma | Aplikacja otwiera się bez serwera i da się ją zainstalować | MUSI | E2 | zatwierdzone |
 | [R-58](#r-58) | Nauka | Codzienna powtórka w odstępach | POWINNA | E2 | zatwierdzone |
 | [R-59](#r-59) | Motywacja | Seria dni nauki | POWINNA | E2 | zatwierdzone |
@@ -1048,12 +1048,13 @@ Historia:
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Aplikacje sprzed serwera („Angielski do skutku”, „Tabliczka mnożenia”, „English: he, she, it”) zapisują odpowiedzi na serwerze dla wybranego ucznia (R-51), tak jak „Ćwicz” i „Cechy podzielności”. Ich wyniki są w statystykach rodzica (R-50), a ustawienia i postęp lokalny są osobne dla każdego ucznia.
 
 Historia:
 - 2026-12-07: utworzone i zatwierdzone na prośbę rodzica: „Realizuj zakres z rekomendacji” (przegląd wymagań z 2026-12-07)
+- 2026-12-07: zrobione (wersja 1.13.0): tabliczka → zestaw „tab”, he/she/it → zestaw generowany „hsi-reguly” (reguły gry), angielski → te same zestawy i klucze co materiał serwera, podzielność także poza celem; pamięć aplikacji osobno dla ucznia (NaukaSync.appKey)
 
 ### R-57
 
