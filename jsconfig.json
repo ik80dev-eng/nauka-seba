@@ -1,0 +1,23 @@
+{
+  "//": "R-58: sprawdzanie typów wspólnych modułów bez kompilacji — `tsc -p jsconfig.json` (CI: zadanie e2e)",
+  "compilerOptions": {
+    "checkJs": true,
+    "allowJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": true
+  },
+  "include": [
+    "apps/wspolne/ui.js",
+    "apps/wspolne/api.js",
+    "apps/wspolne/sync.js"
+  ]
+}

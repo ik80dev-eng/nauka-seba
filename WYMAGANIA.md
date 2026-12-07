@@ -71,7 +71,7 @@ Wersja: **0.13** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-55](#r-55) | Rodzic | Kolejność pytań i długość rundy oraz testu w celu | MUSI | E2 | zrobione |
 | [R-56](#r-56) | Rodzic | Sposób odpowiadania i zasady sprawdzania wpisanej odpowiedzi w celu | MUSI | E2 | zrobione |
 | [R-57](#r-57) | Technika | Testy end-to-end w prawdziwej przeglądarce | MUSI | E2 | zrobione |
-| [R-58](#r-58) | Technika | Wspólne moduły frontendu i sprawdzanie typów bez kompilacji | POWINNA | E2 | zatwierdzone |
+| [R-58](#r-58) | Technika | Wspólne moduły frontendu i sprawdzanie typów bez kompilacji | POWINNA | E2 | zrobione |
 | [R-59](#r-59) | Technika | Panel rodzica na komponentach (Preact + htm, bez budowania) | POWINNA | E2 | zatwierdzone |
 | [R-60](#r-60) | Technika | Jedno źródło zasad celu: zakresy i wartości domyślne z serwera | POWINNA | E2 | zatwierdzone |
 
@@ -1099,7 +1099,7 @@ Historia:
 - Obszar: Technika
 - Priorytet: POWINNA
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Powtarzana logika trafia do modułów ES w `apps/wspolne/`, wczytywanych przez przeglądarkę bez budowania:
 - `ui.js` — `esc`, gwiazdki, odmiana (pytanie/pytania/pytań), formaty;
@@ -1109,6 +1109,7 @@ Pliki JS mają `// @ts-check`, a CI uruchamia `tsc --noEmit`. Aplikacje Sebastia
 
 Historia:
 - 2026-12-07: utworzone i zatwierdzone (krok 2 planu frontendu)
+- 2026-12-07: zrobione — `apps/wspolne/ui.js` (`$`, `esc`, gwiazdki, `odmiana`/`ile` z poprawną odmianą: 2 pytania, 5 pytań, 22 pytania; `czesc`), `apps/wspolne/api.js` (typy danych z serwera w JSDoc, domyślne ustawienia celu, `adminApi` z CSRF); `sync.js` z typami. Ekran startowy, „Ćwicz” i panel rodzica wczytują je jako moduły ES (`<script type="module">`). CI: `tsc -p jsconfig.json` przed testami R-57. Aplikacje offline (angielski, podzielność, tabliczka, he-she-it) bez zmian — z pliku moduły się nie wczytują
 
 ### R-59
 

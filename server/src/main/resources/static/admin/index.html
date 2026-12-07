@@ -368,21 +368,13 @@ table.mtab{min-width:640px}
     </section>
   </div>
 </main>
-<script>
+<script type="module">
+// R-58: wspólne moduły (bez budowania)
+import { $, esc, stars, odmiana, ile, SLOWA, czesc } from "/apps/wspolne/ui.js";
+import { adminApi } from "/apps/wspolne/api.js";
 {
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const csrf = () => decodeURIComponent((document.cookie.split("; ").find(c => c.startsWith("XSRF-TOKEN=")) || "").split("=")[1] || "");
 const msg = (el, t, ok) => { $(el).textContent = t; $(el).className = "msg " + (ok ? "ok" : "err"); };
-async function api(method, path, body) {
-  const r = await fetch(path, { method, credentials: "same-origin",
-    headers: Object.assign({ "Accept": "application/json" }, body !== undefined ? { "Content-Type": "application/json", "X-XSRF-TOKEN": csrf() } : { "X-XSRF-TOKEN": csrf() }),
-    body: body !== undefined ? JSON.stringify(body) : undefined });
-  if (r.redirected && r.url.includes("/login")) { location.href = "/login"; throw new Error("zaloguj się"); }
-  const data = await r.json().catch(() => null);
-  if (!r.ok) throw new Error((data && (data.message || data.error)) || ("błąd " + r.status));
-  return data;
-}
+const api = adminApi;
 
 const TARGETS = [
   { id: "masteredPct", title: "⭐ Opanowane pytania", unit: "%", def: 80, on: true, min: 0, max: 100, step: 5,
@@ -401,9 +393,8 @@ const TARGETS = [
     now: v => `W ostatnich 7 dniach najwyżej ${v}% błędnych odpowiedzi (np. ${part(v, 20)} na 20)`,
     how: "Pokazuje, czy materiał już „siedzi”, a nie tylko był kiedyś przerobiony. Liczą się wszystkie odpowiedzi z ostatniego tygodnia." }
 ];
-const part = (pct, n) => Math.ceil(pct * n / 100 - 1e-9);
-const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
-const gw = n => n === 1 ? "gwiazdkę" : n < 5 ? "gwiazdki" : "gwiazdek";
+const part = czesc;
+const gw = n => odmiana(n, SLOWA.gwiazdke);
 let tree = [];
 
 /* ---------- zakładki ---------- */
@@ -425,25 +416,25 @@ function renderSliders() {
   const max = +$("gPool").max, pool = +$("gPool").value, n = selectedCount(), all = pool >= max;
   const need = +$("gNeed").value, lvl = +$("gLevel").value, cnt = n ? (all ? n : pool) : 0;
   $("gPoolOut").textContent = !n ? "—" : all ? `wszystkie (${n})` : pool;
-  $("gPoolNow").textContent = !n ? "Najpierw zaznacz zestawy w zakresie materiału." : all ? `Uczeń ćwiczy wszystkie ${n} pytań.` : `Uczeń ćwiczy ${pool} losowych pytań z ${n}.`;
+  $("gPoolNow").textContent = !n ? "Najpierw zaznacz zestawy w zakresie materiału." : all ? `Uczeń ćwiczy wszystkie ${ile(n, SLOWA.pytanie)}.` : `Uczeń ćwiczy ${ile(pool, ["losowe pytanie", "losowe pytania", "losowych pytań"])} z ${n}.`;
   $("gNeedOut").textContent = `${need}×`;
   $("gNeedNow").textContent = `Pytanie jest poznane po ${need} ${need === 1 ? "dobrej odpowiedzi" : "dobrych odpowiedziach"} pod rząd: ${"✔ ".repeat(need).trim()}`;
   $("gLevelOut").textContent = stars(lvl);
   $("gLevelNow").textContent = `Pytanie jest opanowane, gdy ma ${lvl} ${gw(lvl)} lub więcej. Z zera to co najmniej ${lvl} ${lvl === 1 ? "dobra odpowiedź" : lvl < 5 ? "dobre odpowiedzi" : "dobrych odpowiedzi"} bez błędu.`;
   $("gLearnNow").textContent = $("gLearnFirst").checked
-    ? `Test odblokuje się, gdy uczeń pozna w nauce wszystkie${cnt ? " " + cnt : ""} pytania.` : "Test jest dostępny od razu, bez nauki.";
+    ? `Test odblokuje się, gdy uczeń pozna w nauce wszystkie ${cnt ? ile(cnt, SLOWA.pytanie) : "pytania"}.` : "Test jest dostępny od razu, bez nauki.";
   // R-55: kolejność, runda, test
   const ord = (document.querySelector("input[name=gOrder]:checked") || {}).value, rnd = +$("gRound").value;
-  $("gRoundOut").textContent = `${rnd} pytań`;
+  $("gRoundOut").textContent = ile(rnd, SLOWA.pytanie);
   $("gOrderNow").textContent = (ord === "kolejno" ? "Pytania po kolei jak w materiale, w rundzie na zmianę: 1, 2, 3… i od nowa."
     : ord === "losowo" ? "Nowe pytania losowo, w rundzie też losowo."
-    : "Nowe pytania po kolei jak w materiale, w rundzie losowo.") + ` W rundzie ${rnd} pytań${cnt ? `, ${Math.ceil(cnt / rnd)} ${Math.ceil(cnt / rnd) === 1 ? "runda" : Math.ceil(cnt / rnd) < 5 ? "rundy" : "rund"} na cały materiał` : ""}.`;
+    : "Nowe pytania po kolei jak w materiale, w rundzie losowo.") + ` W rundzie ${ile(rnd, SLOWA.pytanie)}${cnt ? `, ${ile(Math.ceil(cnt / rnd), SLOWA.runda)} na cały materiał` : ""}.`;
   const tMax = Math.max(1, cnt || 1);
   if (+$("gTestLen").max !== tMax) { const wasAll = +$("gTestLen").value >= +$("gTestLen").max; $("gTestLen").max = tMax; if (wasAll && !testTouched) $("gTestLen").value = Math.min(10, tMax); }
   const tl = +$("gTestLen").value, tAll = cnt && tl >= tMax;
   $("gTestLenOut").textContent = tAll ? `wszystkie (${tMax})` : tl;
   const tord = (document.querySelector("input[name=gTestOrder]:checked") || {}).value;
-  $("gTestNow").textContent = `Test ma ${tAll ? "wszystkie " + tMax : tl} pytań, ${tord === "kolejno" ? "po kolei jak w materiale" : "losowo"}.`;
+  $("gTestNow").textContent = `Test ma ${tAll ? "wszystkie " + ile(tMax, SLOWA.pytanie) : ile(tl, SLOWA.pytanie)}, ${tord === "kolejno" ? "po kolei jak w materiale" : "losowo"}.`;
   // R-56: sposób odpowiadania i porównanie
   const al = (document.querySelector("input[name=gAnsLearn]:checked") || {}).value, at = (document.querySelector("input[name=gAnsTest]:checked") || {}).value;
   const tf = +$("gTypeFrom").value;
@@ -459,8 +450,8 @@ function renderSliders() {
   $("gMatchNow").innerHTML = ex.map(esc).join("<br>");
   $("gMatchBox").classList.toggle("off", al === "wybor" && at === "wybor");
   const say = +$("gSay").value;
-  $("gSayOut").textContent = `${say} ${say === 1 ? "próba" : say < 5 ? "próby" : "prób"}`;
-  $("gSayNow").textContent = $("gSayOn").checked ? `Uczeń ma najwyżej ${say} ${say === 1 ? "próbę" : say < 5 ? "próby" : "prób"} na powiedzenie zdania, potem idzie dalej.` : "Wymowa nie jest wymagana.";
+  $("gSayOut").textContent = ile(say, SLOWA.proba);
+  $("gSayNow").textContent = $("gSayOn").checked ? `Uczeń ma najwyżej ${ile(say, SLOWA.probe)} na powiedzenie zdania, potem idzie dalej.` : "Wymowa nie jest wymagana.";
   $("gSayBox").classList.toggle("off", !$("gSayOn").checked);
   const c = { n: cnt, need, lvl };
   TARGETS.forEach(t => {
@@ -496,7 +487,7 @@ function renderAreaSets() {
   const area = tree.find(a => a.id === $("gArea").value);
   $("gSayBox").classList.toggle("hide", $("gArea").value !== "angielski");
   $("gSets").innerHTML = area ? area.topics.map(t => `<div><b>${esc(t.name)}</b>${t.sets.map(s =>
-    `<label class="chk"><input type="checkbox" value="${esc(s.id)}">${esc(s.name)} <span class="soft">&nbsp;(${s.items} pytań)</span></label>`).join("")}</div>`).join("") : "";
+    `<label class="chk"><input type="checkbox" value="${esc(s.id)}">${esc(s.name)} <span class="soft">&nbsp;(${ile(s.items, SLOWA.pytanie)})</span></label>`).join("")}</div>`).join("") : "";
   $("gPool").value = $("gPool").max; updatePoolMax();
 }
 $("gArea").onchange = renderAreaSets;
@@ -596,7 +587,7 @@ const alertMsg = err => { $("goalList").insertAdjacentHTML("afterbegin", `<p cla
 function renderTree() {
   $("setTree").innerHTML = tree.map(a => `<h3 style="margin-top:12px">${esc(a.name)}</h3>` + a.topics.map(t =>
     `<div class="soft" style="margin-top:6px">${esc(t.name)}</div>` + t.sets.map(s =>
-      `<button data-set="${esc(s.id)}">${esc(s.name)} <span class="soft">— ${s.items} pytań${s.generated ? ", generowany" : ""}</span></button>`).join("")).join("")).join("");
+      `<button data-set="${esc(s.id)}">${esc(s.name)} <span class="soft">— ${ile(s.items, SLOWA.pytanie)}${s.generated ? ", generowany" : ""}</span></button>`).join("")).join("")).join("");
   $("seTopic").innerHTML = tree.map(a => `<optgroup label="${esc(a.name)}">${a.topics.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</optgroup>`).join("");
 }
 function openEditor(d) {
@@ -623,7 +614,7 @@ $("seSave").onclick = async () => {
   try {
     const r = await api("PUT", "/api/sets/" + encodeURIComponent(id),
       { topicId: $("seTopic").value, name: $("seName").value.trim(), reverse: $("seRev").checked, text: $("seText").value });
-    msg("seMsg", `Zapisano: ${r.set.items} pytań`, true);
+    msg("seMsg", `Zapisano: ${ile(r.set.items, SLOWA.pytanie)}`, true);
     $("seErrors").innerHTML = r.errors.length ? "Pominięte linijki:<br>" + r.errors.map(x => `linia ${x.line}: ${esc(x.text)} — ${esc(x.why)}`).join("<br>") : "";
     $("seId").disabled = true;
     await loadTree();

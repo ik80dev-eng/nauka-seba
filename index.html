@@ -85,10 +85,10 @@ footer .small{margin:4px 8px}
   </footer>
 </main>
 <script src="apps/wspolne/sync.js"></script>
-<script>
+<script type="module">
+// R-58: wspólne moduły (bez budowania)
+import { $, esc } from "./apps/wspolne/ui.js";
 {
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const showApps = () => $("apps").classList.remove("hide");
 const S = window.NaukaSync;
 const metric = m => `<p class="m">${m.met ? "✅" : "⬜"} ${esc(m.label)}: <b>${m.value == null ? "—" : m.value + m.unit}</b> / cel ${m.target}${m.unit}</p>`;
