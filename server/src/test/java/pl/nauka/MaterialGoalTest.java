@@ -71,6 +71,18 @@ class MaterialGoalTest {
         // R-56: reguły z gry he/she/it jako zestaw generowany
         mvc.perform(get("/api/sets/hsi-reguly")).andExpect(jsonPath("$.set.topicId").value("gra-hsi"))
             .andExpect(jsonPath("$.items", hasSize(8)));
+        // R-60, R-11: polski — ortografia i dyktando
+        mvc.perform(get("/api/sets/pl-rz-z")).andExpect(jsonPath("$.set.topicId").value("ortografia"))
+            .andExpect(jsonPath("$.items", hasSize(26)))
+            .andExpect(jsonPath("$.items[0].answers[0]").value("rz")).andExpect(jsonPath("$.items[0].wrong[0]").value("ż"));
+        mvc.perform(get("/api/sets/pl-wielka")).andExpect(jsonPath("$.items[0].answers[0]").value("Warszawie"))
+            .andExpect(jsonPath("$.items[0].wrong[0]").value("warszawie"));
+        mvc.perform(get("/api/sets/pl-nie")).andExpect(jsonPath("$.items[0].answers[0]").value("nie lubię"));
+        mvc.perform(get("/api/sets/pl-dyktando-slowa")).andExpect(jsonPath("$.set.topicId").value("dyktando"))
+            .andExpect(jsonPath("$.items", hasSize(24)))
+            .andExpect(jsonPath("$.items[0].question").value("[dyktuj rzeka] Napisz słowo, które słyszysz."))
+            .andExpect(jsonPath("$.items[0].wrong", hasSize(0)));
+        mvc.perform(get("/api/sets/pl-dyktando-zdania")).andExpect(jsonPath("$.items[0].answers[0]").value("Ala ma kota."));
     }
 
     @Autowired

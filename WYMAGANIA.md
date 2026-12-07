@@ -24,7 +24,7 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-08](#r-08) | Nauka | Poprawienie po błędzie | MUSI | E1 | zrobione |
 | [R-09](#r-09) | Nauka | Runda do skutku | MUSI | E1 | zrobione |
 | [R-10](#r-10) | Zadania | Wybór i wpisywanie | MUSI | E1 | zrobione |
-| [R-11](#r-11) | Zadania | Dyktando i układanie zdań | MOŻE | E3 | zatwierdzone |
+| [R-11](#r-11) | Zadania | Dyktando i układanie zdań | MOŻE | E3 | w toku |
 | [R-12](#r-12) | Motywacja | Widoczny postęp | MUSI | E1 | zrobione |
 | [R-13](#r-13) | Motywacja | Przerwa bez utraty postępu | MUSI | E1 | zrobione |
 | [R-14](#r-14) | Motywacja | Podsumowanie rundy | POWINNA | E2 | zrobione |
@@ -73,7 +73,7 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-57](#r-57) | Platforma | Aplikacja otwiera się bez serwera i da się ją zainstalować | MUSI | E2 | zrobione |
 | [R-58](#r-58) | Nauka | Codzienna powtórka w odstępach | POWINNA | E2 | zrobione |
 | [R-59](#r-59) | Motywacja | Seria dni nauki | POWINNA | E2 | zrobione |
-| [R-60](#r-60) | Polski | Ortografia | POWINNA | E2 | zatwierdzone |
+| [R-60](#r-60) | Polski | Ortografia | POWINNA | E2 | zrobione |
 | [R-61](#r-61) | Technika | Testy przeglądarkowe w CI | POWINNA | E2 | zatwierdzone |
 
 ## Szczegóły
@@ -244,7 +244,7 @@ Historia:
 - Obszar: Zadania
 - Priorytet: MOŻE
 - Etap: E3
-- Status: zatwierdzone
+- Status: w toku
 
 Zadania typu dyktando (słuchasz i wpisujesz) oraz układanie zdania z rozsypanych słów.
 
@@ -252,6 +252,7 @@ Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
 - 2026-12-07: dyktando realizowane w ramach R-60; układanie zdań nadal czeka
+- 2026-12-07: dyktando zrobione (wersja 1.16.0): znacznik [dyktuj …], polski lektor, zestawy pl-dyktando-slowa i pl-dyktando-zdania; układanie zdań jeszcze nie
 
 ### R-12
 
@@ -1109,12 +1110,13 @@ Historia:
 - Obszar: Polski
 - Priorytet: POWINNA
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Nowy obszar „Polski” z zestawami ortograficznymi: ó/u, rz/ż, ch/h, wielka i mała litera, „nie” z różnymi częściami mowy. Zadania: wybór poprawnej pisowni, uzupełnienie luki w słowie i dyktando (R-11) — lektor czyta słowo lub zdanie, uczeń je wpisuje.
 
 Historia:
 - 2026-12-07: utworzone i zatwierdzone na prośbę rodzica: „Realizuj zakres z rekomendacji” (przegląd wymagań z 2026-12-07)
+- 2026-12-07: zrobione (wersja 1.16.0): obszar Polski, zestawy pl-o-u, pl-rz-z, pl-ch-h, pl-wielka, pl-nie z regułą w podpowiedzi; w obszarze Polski odpowiedź musi się zgadzać co do litery (ogonki, wielkość liter)
 
 ### R-61
 

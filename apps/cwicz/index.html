@@ -160,7 +160,8 @@ const today = () => new Date().toISOString().slice(0, 10);
 const goalId = S && S.param("goal");
 const review = !!(S && S.param("powtorka"));   // R-58: codzienna powtórka pytań z wszystkich aktywnych celów
 const mode = !review && S && S.param("tryb") === "test" ? "test" : "nauka";
-let enSets = new Set();   // w powtórce cele są różne: angielski rozpoznajemy po zestawie pytania
+let enSets = new Set(), plSets = new Set(), polishGoal = false;
+const polish = () => polishGoal || (!!cur && plSets.has(cur.setId));   // w powtórce cele są różne: angielski rozpoznajemy po zestawie pytania
 let studentName = "";   // R-49: imię ucznia do pochwały na końcu rundy
 let goal = null, card = null, items = [], lv = {}, learned = new Set(), G = null, cur = null, english = false;
 const k = it => it.setId + "\u0000" + it.key;
@@ -210,13 +211,14 @@ const clocksHtml = (a, b, small) => {
   const c = t => { const [h, m] = t.split(":"); return clockSvg(+h, +m, true); };
   return small ? c(a) + "→" + c(b) : `<div class="clocks">${c(a)}<span class="arrow">→</span>${c(b)}</div>`;
 };
-/* ---------- rozumienie ze słuchu (R-46): [słuchaj Tom has a red bike.] ---------- */
-const LISTEN = /\[słuchaj ([^\]]+)\]\s*/;
-const listenText = it => { const m = it.question.match(LISTEN); return m ? m[1].trim() : ""; };
+/* ---------- rozumienie ze słuchu (R-46): [słuchaj Tom has a red bike.]; dyktando (R-11): [dyktuj rzeka] — po polsku ---------- */
+const LISTEN = /\[(słuchaj|dyktuj) ([^\]]+)\]\s*/;
+const listenText = it => { const m = it.question.match(LISTEN); return m ? m[2].trim() : ""; };
+const listenLang = it => { const m = it.question.match(LISTEN); return m && m[1] === "dyktuj" ? "pl" : "en"; };
 let showTranscript = false;   // w „Poznaj” i po odpowiedzi tekst nagrania jest widoczny
-function listenHtml(t, small) {
-  if (small) return `🎧 <i>${t}</i> `;
-  const noTts = !canSpeak();
+function listenHtml(t, small, lang) {
+  if (small) return `${lang === "pl" ? "✍️" : "🎧"} <i>${t}</i> `;
+  const noTts = !canSpeak(lang);
   return `<div class="listen"><button type="button" class="lis" data-rate="0.9">🔊 Posłuchaj</button>`
     + `<button type="button" class="lis slow" data-rate="0.65">🐢 Wolniej</button></div>`
     + `<div class="transcript${showTranscript || noTts ? "" : " hide"}">${t}</div>`
@@ -231,7 +233,7 @@ function playListen(it, rate, btn) {
   const t = listenText(it); if (!t) return;
   document.querySelectorAll(".lis.playing").forEach(x => x.classList.remove("playing"));
   if (btn) btn.classList.add("playing");
-  speak(t, () => btn && btn.classList.remove("playing"), rate);
+  speak(t, () => btn && btn.classList.remove("playing"), rate, listenLang(it));
 }
 /* ---------- logika (R-52): figury, matryce 3×3, ciągi figur ----------
  * Figura: kształt + liczba + wypełnienie, np. t3e = 3 puste trójkąty; strzałka: aN / aE / aS / aW (+ wypełnienie).
@@ -286,6 +288,7 @@ function optHtml(o) {
 function qHtml(text, small) {
   return esc(text)
     .replace(/\[słuchaj ([^\]]+)\]\s*/g, (_, t) => listenHtml(t.trim(), small))
+    .replace(/\[dyktuj ([^\]]+)\]\s*/g, (_, t) => listenHtml(t.trim(), small, "pl"))
     .replace(/\[matryca ([^\]]+)\]\s*/g, (_, m) => matrixHtml(m, small))
     .replace(/\[ciag ([^\]]+)\]\s*/g, (_, m) => seqHtml(m, small))
     .replace(/\[zegary (\d{1,2}:\d{2}) (\d{1,2}:\d{2})\]\s*/g, (_, a, b) => clocksHtml(a, b, small))
@@ -297,20 +300,28 @@ function qHtml(text, small) {
 }
 
 /* ---------- wymowa: czytanie na głos i mikrofon (R-27) ---------- */
-let voices = [];
+let voices = [], plVoices = [];
 const vScore = v => (/natural/i.test(v.name) ? 100 : 0) + (/online/i.test(v.name) ? 60 : 0) + (/google/i.test(v.name) ? 50 : 0) + (/^en[-_]GB/i.test(v.lang) ? 8 : /^en[-_]US/i.test(v.lang) ? 5 : 0);
-function loadVoices() { try { voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a)); } catch (e) { voices = []; } }
+function loadVoices() {
+  try {
+    const all = speechSynthesis.getVoices();
+    voices = all.filter(v => /^en/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a));
+    plVoices = all.filter(v => /^pl/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a));
+  } catch (e) { voices = []; plVoices = []; }
+}
 try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {}
-const canSpeak = () => english && !!window.speechSynthesis;
-function speak(t, onEnd, rate = 0.9) {
-  if (!canSpeak() || !t) { if (onEnd) onEnd(); return; }
+/** lang "pl": lektor polski (dyktando) — działa w każdym obszarze; domyślnie angielski, tylko w celach z angielskiego. */
+const canSpeak = (lang = "en") => (lang === "pl" || english) && !!window.speechSynthesis;
+function speak(t, onEnd, rate = 0.9, lang = "en") {
+  if (!canSpeak(lang) || !t) { if (onEnd) onEnd(); return; }
+  const vs = lang === "pl" ? plVoices : voices, fallback = lang === "pl" ? "pl-PL" : "en-GB";
   try {
     speechSynthesis.cancel();
     // dłuższe teksty zdanie po zdaniu (Chrome urywa długie wypowiedzi), z krótką pauzą między nimi
     const parts = t.split(/(?<=[.!?])\s+/).filter(Boolean);
     parts.forEach((part, i) => {
       const u = new SpeechSynthesisUtterance(part);
-      if (voices[0]) { u.voice = voices[0]; u.lang = voices[0].lang; } else u.lang = "en-GB";
+      if (vs[0]) { u.voice = vs[0]; u.lang = vs[0].lang; } else u.lang = fallback;
       u.rate = rate;
       if (onEnd && i === parts.length - 1) { let done = false; u.onend = u.onerror = () => { if (!done) { done = true; onEnd(); } }; }
       speechSynthesis.speak(u);
@@ -453,7 +464,7 @@ async function init() {
     card = home.data.find(c => String(c.goal.goal.id) === String(goalId));
     if (!card) { fail("Ten cel nie jest już aktywny. Wróć na start."); return; }
     S.getJSON("api/student").then(r => { if (r.data.named) studentName = r.data.name; }).catch(() => {});
-    goal = card.goal.goal; items = its.data; english = card.areaId === "angielski";
+    goal = card.goal.goal; items = its.data; english = card.areaId === "angielski"; polishGoal = card.areaId === "polski";
     prog.data.forEach(p => {
       lv[p.setId + "\u0000" + p.itemKey] = { l: p.level, err: "" };
       if (p.learned) learned.add(p.setId + "\u0000" + p.itemKey);
@@ -480,6 +491,7 @@ async function initReview() {
     const [home, rv] = await Promise.all([S.getJSON("api/home"), S.getJSON("api/review")]);
     S.getJSON("api/student").then(r => { if (r.data.named) studentName = r.data.name; }).catch(() => {});
     home.data.filter(c => c.areaId === "angielski").forEach(c => c.goal.goal.setIds.forEach(id => enSets.add(id)));
+    home.data.filter(c => c.areaId === "polski").forEach(c => c.goal.goal.setIds.forEach(id => plSets.add(id)));
     items = rv.data.items;
     goal = { name: "Codzienna powtórka", need: 1, sayTries: 0 };
     learned = new Set(items.map(k));   // powtórka nie wprowadza nowych pytań i nie liczy „poznanych”
@@ -651,8 +663,10 @@ const clockOf = s => { const m = norm(s).match(/^0?(\d{1,2})\s*[:.]\s*(\d{2})$/)
 const sameAnswer0 = (a, v) => canon(a) === canon(v) || (a.includes(":") && clockOf(a) !== null && clockOf(a) === clockOf(v));
 // bez polskich znaków też zaliczamy („Wlochy”), ale pokazujemy pisownię
 const bare = s => canon(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
-const sameAnswer = (a, v) => sameAnswer0(a, v) || bare(a) === bare(v);
-const spellNote = v => cur.answers.some(a => sameAnswer0(a, v)) ? "" : `<small>Pisze się: <b>${esc(cur.answers.find(a => bare(a) === bare(v)) || cur.answers[0])}</b></small>`;
+// polski (R-60): liczy się każda litera — ó/u, rz/ż, wielka/mała; bez znaczenia tylko spacje i kropka na końcu
+const exact = s => String(s).replace(/[’`´]/g, "'").replace(/\s+/g, " ").trim().replace(/\s*[.!?]+$/, "");
+const sameAnswer = (a, v) => polish() ? exact(a) === exact(v) : sameAnswer0(a, v) || bare(a) === bare(v);
+const spellNote = v => polish() || cur.answers.some(a => sameAnswer0(a, v)) ? "" : `<small>Pisze się: <b>${esc(cur.answers.find(a => bare(a) === bare(v)) || cur.answers[0])}</b></small>`;
 const isRight = v => cur.answers.some(a => sameAnswer(a, v));
 
 /**
@@ -688,7 +702,8 @@ function answer(v, btn) {
     if (btn) btn.classList.add(ok ? "good" : "badc");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb " + (ok ? "ok" : "no");
-    $("fb").innerHTML = ok ? "Dobrze!" + spellNote(v) : `Źle. Poprawnie: <b>${optHtml(cur.answers[0])}</b>`;
+    $("fb").innerHTML = ok ? "Dobrze!" + spellNote(v)
+      : `Źle.${$("typeForm").classList.contains("hide") ? "" : ` Napisane: <s>${esc(v)}</s>.`} Poprawnie: <b>${optHtml(cur.answers[0])}</b>`;
     $("fb").classList.remove("hide");
     lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer();
     return;
@@ -712,7 +727,8 @@ function answer(v, btn) {
     if (btn) btn.classList.add("badc");
     const tr = $("q").querySelector(".transcript"); if (tr) tr.classList.remove("hide");
     $("fb").className = "fb no";
-    $("fb").innerHTML = `Poprawnie: <b>${optHtml(cur.answers[0])}</b>${cur.hint ? `<small>${esc(cur.hint)}</small>` : ""}<small>Popraw: ${$("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
+    const typed = !$("typeForm").classList.contains("hide");
+    $("fb").innerHTML = (typed ? `Napisane: <s>${esc(v)}</s><br>` : "") + `Poprawnie: <b>${optHtml(cur.answers[0])}</b>${cur.hint ? `<small>${esc(cur.hint)}</small>` : ""}<small>Popraw: ${$("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
     if (!$("typeForm").classList.contains("hide")) { $("typeIn").value = ""; $("typeIn").focus(); }
     else $("choices").querySelectorAll("button").forEach(b => { if (!isRight(b.dataset.v)) b.disabled = true; });
   }

@@ -15,6 +15,10 @@
     {
       "id": "logika",
       "name": "Logika"
+    },
+    {
+      "id": "polski",
+      "name": "Polski"
     }
   ],
   "topics": [
@@ -106,6 +110,18 @@
       "id": "mensa-zagadki",
       "area": "logika",
       "name": "Zagadki logiczne",
+      "app": "cwicz"
+    },
+    {
+      "id": "ortografia",
+      "area": "polski",
+      "name": "Ortografia",
+      "app": "cwicz"
+    },
+    {
+      "id": "dyktando",
+      "area": "polski",
+      "name": "Dyktando: lektor czyta, ty piszesz",
       "app": "cwicz"
     }
   ],
@@ -391,6 +407,55 @@
       "name": "Zagadki logiczne",
       "reverse": false,
       "text": "Ala jest wyższa od Basi. Basia jest wyższa od Celiny. Kto jest najniższy? = Celina | Ala, Basia, nie wiadomo ; Ala > Basia > Celina\nTomek jest starszy od Jacka, a Jacek jest starszy od Piotra. Kto jest najstarszy? = Tomek | Jacek, Piotr, nie wiadomo ; Tomek > Jacek > Piotr\nWszystkie koty mają wąsy. Mruczek jest kotem. Czy Mruczek ma wąsy? = tak | nie, nie wiadomo, tylko czasem ; skoro każdy kot ma wąsy, to Mruczek też\nWszystkie róże są kwiatami. Niektóre kwiaty szybko więdną. Czy z tego wynika, że wszystkie róże szybko więdną? = nie | tak, tylko czerwone, tylko zimą ; „niektóre kwiaty” to nie muszą być róże\nW klasie jest 12 dziewczynek i dwa razy więcej chłopców. Ilu uczniów jest w klasie? = 36 | 24, 14, 48 ; chłopców 24, razem 12 + 24\nTata ma 40 lat, a syn 10. Za ile lat tata będzie 3 razy starszy od syna? = 5 | 10, 3, 20 ; za 5 lat: 45 i 15, a 45 = 3·15\nJeśli wczoraj był poniedziałek, to jaki dzień będzie pojutrze? = czwartek | środa, piątek, wtorek ; dziś wtorek, jutro środa, pojutrze czwartek\nŚlimak wspina się na słup wysokości 5 m. W dzień wchodzi 3 m, w nocy zsuwa się 2 m. Którego dnia dotrze na szczyt? = 3 / trzeciego | 5, 4, 2 ; po 1. dniu i nocy: 1 m, po 2.: 2 m, 3. dnia: 2 + 3 = 5 m — szczyt, zanim zsunie się w nocy\nW szufladzie są 4 czerwone i 4 niebieskie skarpetki. Ile trzeba wyjąć po ciemku, żeby mieć na pewno dwie w tym samym kolorze? = 3 | 2, 5, 8 ; dwie mogą być różne, ale trzecia na pewno pasuje do jednej z nich\nMama ma trzy córki, a każda córka ma jednego brata. Ile dzieci ma mama? = 4 | 6, 3, 5 ; wszystkie córki mają tego samego brata\nCegła waży 1 kg i jeszcze pół cegły. Ile kilogramów waży cała cegła? = 2 | 1.5, 1, 3 ; pół cegły = 1 kg, więc cała = 2 kg\nIle nóg mają razem 3 kury i 2 psy? = 14 | 10, 12, 20 ; 3·2 + 2·4\nA mówi: „B kłamie”. B mówi: „C kłamie”. C mówi: „A i B kłamią”. Kto mówi prawdę? = B | A, C, nikt ; gdyby C mówił prawdę, A kłamałby, więc B mówiłby prawdę — sprzeczność. Więc C kłamie, B mówi prawdę, A kłamie\nAnia, Bartek i Celina siedzą w rzędzie. Bartek nie siedzi na końcu. Kto siedzi w środku? = Bartek | Ania, Celina, nie wiadomo ; jeśli nie na końcu, to w środku\nLiczba dwucyfrowa: suma cyfr to 9, a pierwsza cyfra jest 2 razy większa od drugiej. Jaka to liczba? = 63 | 36, 72, 81 ; 6 + 3 = 9 i 6 = 2·3\nPięć maszyn robi pięć zabawek w pięć minut. Ile minut potrzebuje 100 maszyn na 100 zabawek? = 5 | 100, 20, 1 ; jedna maszyna robi jedną zabawkę w 5 minut\nOla stoi w kolejce piąta od początku i piąta od końca. Ile osób stoi w kolejce? = 9 | 10, 8, 11 ; 4 przed nią + Ola + 4 za nią\nZosia przeczytała połowę książki i jeszcze 20 stron. Zostało jej 30 stron. Ile stron ma książka? = 100 | 50, 80, 60 ; druga połowa = 20 + 30 = 50 stron\nTrzy koty łapią trzy myszy w trzy minuty. Ile myszy złapie 6 kotów w 6 minut? = 12 | 6, 9, 36 ; 1 kot łapie 1 mysz w 3 minuty → w 6 minut 2 myszy, 6 kotów: 12\nKasia ma tyle samo braci, co sióstr. Jej brat ma dwa razy więcej sióstr niż braci. Ile dzieci jest w rodzinie? = 7 | 6, 5, 8 ; 4 dziewczynki i 3 chłopców: Kasia ma 3 siostry i 3 braci, brat ma 4 siostry i 2 braci\nPociąg ma 6 wagonów. Ile wagonów jest między wagonem 2 a wagonem 5? = 2 | 3, 4, 1 ; między nimi są wagony 3 i 4\nZ kranu kapie i co minutę poziom wody w wannie się podwaja. Wanna jest pełna po 10 minutach. Po ilu minutach była pełna w połowie? = 9 | 5, 8, 2 ; minutę przed pełną — bo potem się podwoiło\nIle jest prostokątów na tablicy szachowej 2×1 (dwa kwadraty obok siebie)? = 3 | 2, 1, 4 ; dwa małe kwadraty i jeden duży prostokąt z obu\nJestem liczbą. Jeśli mnie podwoisz i dodasz 4, wyjdzie 20. Jaka to liczba? = 8 | 12, 10, 6 ; 20 − 4 = 16, 16 : 2 = 8"
+    },
+    {
+      "id": "pl-o-u",
+      "topic": "ortografia",
+      "name": "ó czy u?",
+      "reverse": false,
+      "text": "st___ł = ó | u ; ó wymienia się na o: stół – stoły\nw___z = ó | u ; ó wymienia się na o: wóz – wozy\nr___g = ó | u ; ó wymienia się na o: róg – rogi\nn___ż = ó | u ; ó wymienia się na o: nóż – noże\ns___l = ó | u ; ó wymienia się na o: sól – solić\nl___d = ó | u ; ó wymienia się na o: lód – lody\nmr___z = ó | u ; ó wymienia się na o: mróz – mrozy\nogr___d = ó | u ; ó wymienia się na o: ogród – ogrody\nsamoch___d = ó | u ; ó wymienia się na o: samochód – samochody\npszcz___łka = ó | u ; ó wymienia się na o: pszczółka – pszczoła\nk___zka = ó | u ; ó wymienia się na o: kózka – koza\ngł___wka = ó | u ; ó wymienia się na o: główka – głowa\nkot___w = ó | u ; końcówka -ów: kotów, psów, domów\nKrak___w = ó | u ; miasta na -ów: Kraków, Tarnów, Rzeszów\noł___wek = ó | u ; końcówka -ówek: ołówek, domówek\ng___ra = ó | u ; zapamiętaj: góra, górka, góry\nż___łw = ó | u ; zapamiętaj: żółw, żółty\nc___rka = ó | u ; zapamiętaj: córka\nkr___l = ó | u ; zapamiętaj: król, królik, królowa\n___cho = u | ó ; na początku wyrazu piszemy u: ucho, ulica, uczeń\n___lica = u | ó ; na początku wyrazu piszemy u: ulica, ucho\nmalu___e = u | ó ; końcówka -uje: maluje, rysuje, pracuje\nrys___nek = u | ó ; końcówka -unek: rysunek, opatrunek\nkwiat___szek = u | ó ; zdrobnienie -uszek: kwiatuszek, kożuszek\nmal___tki = u | ó ; zdrobnienie -utki: malutki, cieniutki\nlas___ = u | ó ; na końcu wyrazu piszemy u: lasu, domu, mu\nk___ra = u | ó ; zapamiętaj: kura, kurczak\nb___rza = u | ó ; zapamiętaj: burza"
+    },
+    {
+      "id": "pl-rz-z",
+      "topic": "ortografia",
+      "name": "rz czy ż?",
+      "reverse": false,
+      "text": "g___yb = rz | ż ; po g piszemy rz: grzyb, grzeczny\nk___esło = rz | ż ; po k piszemy rz: krzesło, krzak\np___yjaciel = rz | ż ; po p piszemy rz: przyjaciel, przez\nt___y = rz | ż ; po t piszemy rz: trzy, trzeba\nd___ewo = rz | ż ; po d piszemy rz: drzewo, drzwi\nch___an = rz | ż ; po ch piszemy rz: chrzan, chrząszcz\nb___eg = rz | ż ; po b piszemy rz: brzeg, brzoza\nw___esień = rz | ż ; po w piszemy rz: wrzesień, wrzos\nmo___e (z falami i plażą) = rz | ż ; rz wymienia się na r: morze – morski\ndob___e = rz | ż ; rz wymienia się na r: dobrze – dobry\nma___yć = rz | ż ; rz wymienia się na r: marzyć – mara\nleka___ = rz | ż ; zawody na -arz: lekarz, piekarz, malarz\nkalenda___ = rz | ż ; końcówka -arz: kalendarz, lekarz\nżołnie___ = rz | ż ; końcówka -erz: żołnierz, rycerz\n___eka = rz | ż ; zapamiętaj: rzeka, rzecz\nmo___na = ż | rz ; ż wymienia się na g: można – mogę\ndró___ka = ż | rz ; ż wymienia się na g: dróżka – droga\nwa___ny = ż | rz ; ż wymienia się na g: ważny – waga\nodwa___ny = ż | rz ; ż wymienia się na g: odważny – odwaga\nksią___ka = ż | rz ; ż wymienia się na g: książka – księga\nwo___ę = ż | rz ; ż wymienia się na z: wożę – wozić\ndru___yna = ż | rz ; ż wymienia się na h: drużyna – druh\n___aba = ż | rz ; zapamiętaj: żaba\npla___a = ż | rz ; zapamiętaj: plaża\n___ółty = ż | rz ; zapamiętaj: żółty, żółw\nło___ko = ż | rz ; zapamiętaj: łóżko"
+    },
+    {
+      "id": "pl-ch-h",
+      "topic": "ortografia",
+      "name": "ch czy h?",
+      "reverse": false,
+      "text": "mu___a = ch | h ; ch wymienia się na sz: mucha – muszka\nu___o = ch | h ; ch wymienia się na sz: ucho – uszko\nda___ = ch | h ; ch wymienia się na sz: dach – daszek\nme___ = ch | h ; ch wymienia się na sz: mech – meszek\ndu___ = ch | h ; na końcu wyrazu piszemy ch: duch, dach, brzuch\nbrzu___ = ch | h ; na końcu wyrazu piszemy ch: brzuch, groch\nw lasa___ = ch | h ; końcówka -ach: w lasach, w domach\n___leb = ch | h ; zapamiętaj: chleb\nku___nia = ch | h ; zapamiętaj: kuchnia, kucharz\n___łopiec = ch | h ; zapamiętaj: chłopiec\n___omik = ch | h ; zapamiętaj: chomik\n___oinka = ch | h ; zapamiętaj: choinka\n___mura = ch | h ; zapamiętaj: chmura\ndru___ = h | ch ; h wymienia się na ż: druh – drużyna\n___erbata = h | ch ; zapamiętaj: herbata\n___ipopotam = h | ch ; zapamiętaj: hipopotam\n___ulajnoga = h | ch ; zapamiętaj: hulajnoga\n___arcerz = h | ch ; zapamiętaj: harcerz\n___ałas = h | ch ; zapamiętaj: hałas\nbo___ater = h | ch ; zapamiętaj: bohater\n___otel = h | ch ; zapamiętaj: hotel\n___istoria = h | ch ; zapamiętaj: historia\n___amak = h | ch ; zapamiętaj: hamak\nwa___ać się = h | ch ; zapamiętaj: wahać się"
+    },
+    {
+      "id": "pl-wielka",
+      "topic": "ortografia",
+      "name": "Wielka czy mała litera?",
+      "reverse": false,
+      "text": "Mieszkam w ___. (stolica Polski) = Warszawie | warszawie ; nazwy miast piszemy wielką literą\nMoja siostra ma na imię ___. = Ola | ola ; imiona piszemy wielką literą\nNasz pies wabi się ___. = Burek | burek ; imiona zwierząt piszemy wielką literą\nLatem pojechaliśmy do ___. (państwo nad Adriatykiem) = Chorwacji | chorwacji ; nazwy państw piszemy wielką literą\nNajdłuższa rzeka w Polsce to ___. = Wisła | wisła ; nazwy rzek piszemy wielką literą\nZimą jeździmy na narty w ___. (góry) = Tatrach | tatrach ; nazwy gór piszemy wielką literą\nŻyjemy na planecie ___. = Ziemia | ziemia ; nazwy planet piszemy wielką literą\nMój tata jest ___. (mieszkaniec Polski) = Polakiem | polakiem ; mieszkańców państw piszemy wielką literą\nW ___ idę na basen. (dzień tygodnia) = poniedziałek | Poniedziałek ; dni tygodnia piszemy małą literą\nUrodziny mam w ___. (miesiąc) = maju | Maju ; nazwy miesięcy piszemy małą literą\nW szkole uczę się języka ___. = polskiego | Polskiego ; nazwy języków piszemy małą literą\nNa obiad była ___ zupa. (z Polski) = polska | Polska ; przymiotniki od nazw państw piszemy małą literą\nMieszkam przy ulicy ___. (nazwa ulicy) = Długiej | długiej ; nazwy ulic piszemy wielką literą, słowo „ulica” — małą literą\nNa ___ ubieramy choinkę. (święto) = Boże Narodzenie | boże narodzenie ; nazwy świąt piszemy wielką literą\n___ świeci słońce. (dziś — na początku zdania) = Dziś | dziś ; zdanie zaczynamy wielką literą\nMój kot ma ___ futro. (kolor) = rude | Rude ; zwykłe przymiotniki piszemy małą literą\nPani ___ uczy nas matematyki. (nazwisko) = Kowalska | kowalska ; nazwiska piszemy wielką literą\nLatem pływałem w ___. (morze) = Bałtyku | bałtyku ; nazwy mórz piszemy wielką literą\nNa drzewie siedział ___. (ptak) = wróbel | Wróbel ; nazwy zwierząt piszemy małą literą (imiona — wielką)\nJesienią liście są żółte, a zimą pada ___. = śnieg | Śnieg ; zwykłe rzeczowniki piszemy małą literą"
+    },
+    {
+      "id": "pl-nie",
+      "topic": "ortografia",
+      "name": "„nie” razem czy osobno?",
+      "reverse": false,
+      "text": "Ja ___ szpinaku. (nie + lubię) = nie lubię | nielubię ; „nie” z czasownikami piszemy osobno\nTomek ___ do szkoły. (nie + poszedł) = nie poszedł | nieposzedł ; „nie” z czasownikami piszemy osobno\nJa ___ tego. (nie + wiem) = nie wiem | niewiem ; „nie” z czasownikami piszemy osobno\nW lodówce ___ mleka. (nie + ma) = nie ma | niema ; „nie ma” piszemy osobno\nKot jest ___. (nie + duży) = nieduży | nie duży ; „nie” z przymiotnikami piszemy razem\nTen pies jest ___. (nie + grzeczny) = niegrzeczny | nie grzeczny ; „nie” z przymiotnikami piszemy razem\nZupa jest ___. (nie + smaczna) = niesmaczna | nie smaczna ; „nie” z przymiotnikami piszemy razem\nSklep jest ___. (nie + daleko) = niedaleko | nie daleko ; „nie” z przysłówkami od przymiotników piszemy razem\nW pokoju był straszny ___. (nie + porządek) = nieporządek | nie porządek ; „nie” z rzeczownikami piszemy razem\nTo było wielkie ___. (nie + szczęście) = nieszczęście | nie szczęście ; „nie” z rzeczownikami piszemy razem\nMam ___ jabłka, tylko trzy. (nie + pięć) = nie pięć | niepięć ; „nie” z liczebnikami piszemy osobno\nTen rower jest ___ od mojego. (nie + lepszy) = nie lepszy | nielepszy ; „nie” ze stopniem wyższym piszemy osobno\nOla ___ pająków. (nie + cierpi) = nie cierpi | niecierpi ; „nie” z czasownikami piszemy osobno\nMama się ___ o nas. (nie + pokoi) = niepokoi | nie pokoi ; wyjątek: niepokoić się piszemy razem (bez „nie” nie ma takiego słowa w tym znaczeniu)\nTen zeszyt jest ___. (nie + mój) = nie mój | niemój ; „nie” z zaimkami piszemy osobno\nDzisiaj jest ___. (nie + zimno) = niezimno | nie zimno ; „nie” z przysłówkami od przymiotników piszemy razem\nTen chłopiec to ___. (nie + jadek) = niejadek | nie jadek ; „nie” z rzeczownikami piszemy razem"
+    },
+    {
+      "id": "pl-dyktando-slowa",
+      "topic": "dyktando",
+      "name": "Dyktando: słowa",
+      "reverse": false,
+      "text": "[dyktuj rzeka] Napisz słowo, które słyszysz. = rzeka ; rz — zapamiętaj: rzeka\n[dyktuj żaba] Napisz słowo, które słyszysz. = żaba ; ż — zapamiętaj: żaba\n[dyktuj góra] Napisz słowo, które słyszysz. = góra ; ó — zapamiętaj: góra\n[dyktuj chleb] Napisz słowo, które słyszysz. = chleb ; ch — zapamiętaj: chleb\n[dyktuj herbata] Napisz słowo, które słyszysz. = herbata ; h — zapamiętaj: herbata\n[dyktuj grzyb] Napisz słowo, które słyszysz. = grzyb ; rz po g\n[dyktuj krzesło] Napisz słowo, które słyszysz. = krzesło ; rz po k\n[dyktuj żółw] Napisz słowo, które słyszysz. = żółw ; ż i ó — zapamiętaj: żółw\n[dyktuj ogród] Napisz słowo, które słyszysz. = ogród ; ó i d, bo ogrody\n[dyktuj książka] Napisz słowo, które słyszysz. = książka ; ż, bo księga\n[dyktuj hulajnoga] Napisz słowo, które słyszysz. = hulajnoga ; h — zapamiętaj: hulajnoga\n[dyktuj chomik] Napisz słowo, które słyszysz. = chomik ; ch — zapamiętaj: chomik\n[dyktuj kuchnia] Napisz słowo, które słyszysz. = kuchnia ; ch — zapamiętaj: kuchnia\n[dyktuj ucho] Napisz słowo, które słyszysz. = ucho ; u na początku, ch bo uszko\n[dyktuj drzewo] Napisz słowo, które słyszysz. = drzewo ; rz po d\n[dyktuj łóżko] Napisz słowo, które słyszysz. = łóżko ; ó i ż — zapamiętaj: łóżko\n[dyktuj hałas] Napisz słowo, które słyszysz. = hałas ; h — zapamiętaj: hałas\n[dyktuj samochód] Napisz słowo, które słyszysz. = samochód ; ó, bo samochody\n[dyktuj żółty] Napisz słowo, które słyszysz. = żółty ; ż i ó — zapamiętaj: żółty\n[dyktuj rysunek] Napisz słowo, które słyszysz. = rysunek ; u w końcówce -unek\n[dyktuj przyjaciel] Napisz słowo, które słyszysz. = przyjaciel ; rz po p\n[dyktuj bohater] Napisz słowo, które słyszysz. = bohater ; h — zapamiętaj: bohater\n[dyktuj wrzesień] Napisz słowo, które słyszysz. = wrzesień ; rz po w\n[dyktuj pszczoła] Napisz słowo, które słyszysz. = pszczoła ; sz i cz — pszczółka"
+    },
+    {
+      "id": "pl-dyktando-zdania",
+      "topic": "dyktando",
+      "name": "Dyktando: zdania",
+      "reverse": false,
+      "text": "[dyktuj Ala ma kota.] Napisz zdanie, które słyszysz. = Ala ma kota. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Żółw je sałatę.] Napisz zdanie, które słyszysz. = Żółw je sałatę. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Na drzewie siedzi ptak.] Napisz zdanie, które słyszysz. = Na drzewie siedzi ptak. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Mama piecze chleb.] Napisz zdanie, które słyszysz. = Mama piecze chleb. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Hipopotam lubi wodę.] Napisz zdanie, które słyszysz. = Hipopotam lubi wodę. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj W ogrodzie rosną róże.] Napisz zdanie, które słyszysz. = W ogrodzie rosną róże. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Tomek jedzie na hulajnodze.] Napisz zdanie, które słyszysz. = Tomek jedzie na hulajnodze. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Kraków leży nad Wisłą.] Napisz zdanie, które słyszysz. = Kraków leży nad Wisłą. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj W maju jest ciepło.] Napisz zdanie, które słyszysz. = W maju jest ciepło. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Chomik śpi w klatce.] Napisz zdanie, które słyszysz. = Chomik śpi w klatce. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Babcia pije herbatę.] Napisz zdanie, które słyszysz. = Babcia pije herbatę. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Mój przyjaciel ma psa.] Napisz zdanie, które słyszysz. = Mój przyjaciel ma psa. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Nie lubię burzy.] Napisz zdanie, które słyszysz. = Nie lubię burzy. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Grzyby rosną w lesie.] Napisz zdanie, które słyszysz. = Grzyby rosną w lesie. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Wrzesień to początek szkoły.] Napisz zdanie, które słyszysz. = Wrzesień to początek szkoły. ; zdanie zaczynamy wielką literą i kończymy kropką\n[dyktuj Królik je marchewkę.] Napisz zdanie, które słyszysz. = Królik je marchewkę. ; zdanie zaczynamy wielką literą i kończymy kropką"
     }
   ],
   "generated": [

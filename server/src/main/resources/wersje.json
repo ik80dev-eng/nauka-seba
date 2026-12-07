@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "version": "1.16.0",
+      "date": "2026-12-07",
+      "title": "Polski: ortografia i dyktando",
+      "changes": [
+        "Nowy obszar Polski: ó czy u, rz czy ż, ch czy h, wielka czy mała litera, „nie” razem czy osobno — z regułą przy każdym pytaniu",
+        "Dyktando: lektor czyta po polsku słowo albo zdanie, a ty je piszesz",
+        "W polskim liczy się każda litera: bez ogonków albo małą literą zamiast wielkiej to błąd",
+        "Po błędzie widać obok siebie, co było napisane i jak powinno być"
+      ]
+    },
+    {
       "version": "1.15.0",
       "date": "2026-12-07",
       "title": "Codzienna powtórka i seria dni nauki",
