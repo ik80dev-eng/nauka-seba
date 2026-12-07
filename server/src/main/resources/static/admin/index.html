@@ -37,8 +37,17 @@ input[type=checkbox]{width:auto;min-height:auto;margin-right:6px;transform:scale
 .inline label{margin:0}
 .inline input[type=number]{width:5em}
 .goal .inline{font-size:15px}
-.target{display:grid;grid-template-columns:auto 1fr 90px;gap:8px;align-items:center;margin:6px 0}
+.target{display:grid;grid-template-columns:auto minmax(150px,1fr) minmax(140px,1.3fr) 64px;gap:8px 10px;align-items:center;margin:8px 0}
 .target span{font-size:14px}
+.target.off input[type=range],.target.off output{opacity:.35}
+@media (max-width:640px){.target{grid-template-columns:auto 1fr 64px}.target input[type=range]{grid-column:1/-1;grid-row:2}}
+/* R-54: suwaki w formularzu celu */
+input[type=range]{padding:0;border:0;min-height:32px;accent-color:var(--blu);cursor:pointer}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.slider output,.target output{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.slider .soft{grid-column:1/-1;font-size:14px}
+#gSayMax .slider{max-width:420px}
+.goal .slider{display:inline-grid;grid-template-columns:140px auto;margin:0}
 button{font:inherit;font-weight:700;min-height:42px;border-radius:10px;border:0;padding:8px 14px;cursor:pointer;background:var(--line);color:inherit}
 button.go{background:var(--grn);color:#fff}
 button.warn{background:transparent;border:1px solid var(--line)}
@@ -142,15 +151,27 @@ table.mtab{min-width:640px}
       <label>Zakres materiału</label>
       <div id="gSets"></div>
       <div class="grid">
-        <div><label for="gPool">Ile pytań</label><input id="gPool" type="number" min="1" placeholder="wszystkie z zakresu"></div>
-        <div><label for="gNeed">Zaliczenie pytania: ile razy pod rząd</label><input id="gNeed" type="number" min="1" max="20" value="3"></div>
+        <div><label for="gPool">Ile pytań</label>
+          <div class="slider"><input id="gPool" type="range" min="1" max="1" value="1" step="1"><output for="gPool" id="gPoolOut"></output>
+          <span class="soft">Suwak do końca = wszystkie z zakresu</span></div></div>
+        <div><label for="gNeed">Zaliczenie pytania: ile razy pod rząd</label>
+          <div class="slider"><input id="gNeed" type="range" min="1" max="10" value="3" step="1"><output for="gNeed" id="gNeedOut"></output>
+          <span class="soft">Tyle dobrych odpowiedzi z rzędu w nauce, żeby pytanie było poznane</span></div></div>
+        <div><label for="gLevel">Opanowane od poziomu</label>
+          <div class="slider"><input id="gLevel" type="range" min="1" max="5" value="3" step="1"><output for="gLevel" id="gLevelOut"></output>
+          <span class="soft">Dobra odpowiedź +1, błąd −2, skala 0–5</span></div></div>
         <div><label for="gDue">Termin (opcjonalnie)</label><input id="gDue" type="date"></div>
+      </div>
+      <div class="opt">
+        <label class="chk"><input type="checkbox" id="gLearnFirst" checked>Najpierw cały materiał w trybie nauki, potem test</label>
+        <div class="soft">Włączone: „Zrób test” odblokuje się, gdy uczeń pozna w nauce wszystkie pytania z celu. Wyłączone: test dostępny od razu.</div>
       </div>
       <div class="opt" id="gSayBox">
         <label class="chk"><input type="checkbox" id="gSayOn">Wymagaj wymowy</label>
         <div class="soft">Uczeń musi powiedzieć zdanie do mikrofonu i zostać rozpoznany, zanim przejdzie dalej.</div>
-        <div class="inline hide" id="gSayMax"><label for="gSay">Najwięcej prób</label><input id="gSay" type="number" min="1" max="10" value="5">
-          <span class="soft">potem może iść dalej, nawet jeśli nie rozpoznano</span></div>
+        <div class="hide" id="gSayMax"><label for="gSay">Najwięcej prób</label>
+          <div class="slider"><input id="gSay" type="range" min="1" max="10" value="5" step="1"><output for="gSay" id="gSayOut"></output>
+          <span class="soft">potem może iść dalej, nawet jeśli nie rozpoznano</span></div></div>
       </div>
       <label>Wskaźniki do osiągnięcia</label>
       <div id="gTargets"></div>
@@ -272,11 +293,11 @@ async function api(method, path, body) {
 }
 
 const TARGETS = [
-  { id: "masteredPct", label: "Opanowane pytania (poziom 3 z 5)", unit: "%", def: 80, on: true },
-  { id: "practicedPct", label: "Pytania przećwiczone wymaganą liczbę razy", unit: "%", def: 100, on: false },
-  { id: "testScore", label: "Wynik ostatniego testu co najmniej", unit: "%", def: 90, on: true },
-  { id: "practiceDays", label: "Dni z ćwiczeniami co najmniej", unit: "dni", def: 4, on: false },
-  { id: "maxErrorPct7d", label: "Błędy w ostatnim tygodniu najwyżej", unit: "%", def: 20, on: false }
+  { id: "masteredPct", label: "Opanowane pytania (poziom ≥ 3 z 5) co najmniej", unit: "%", def: 80, on: true, min: 0, max: 100, step: 5 },
+  { id: "practicedPct", label: "Pytania przećwiczone wymaganą liczbę razy", unit: "%", def: 100, on: false, min: 0, max: 100, step: 5 },
+  { id: "testScore", label: "Wynik ostatniego testu co najmniej", unit: "%", def: 90, on: true, min: 0, max: 100, step: 5 },
+  { id: "practiceDays", label: "Dni z ćwiczeniami co najmniej", unit: " dni", def: 4, on: false, min: 1, max: 30, step: 1 },
+  { id: "maxErrorPct7d", label: "Błędy w ostatnim tygodniu najwyżej", unit: "%", def: 20, on: false, min: 0, max: 100, step: 5 }
 ];
 let tree = [];
 
@@ -288,13 +309,46 @@ document.querySelectorAll("nav [data-tab]").forEach(b => b.onclick = () => {
 });
 
 /* ---------- formularz celu ---------- */
-$("gTargets").innerHTML = TARGETS.map(t => `<div class="target"><input type="checkbox" id="t_${t.id}_on" ${t.on ? "checked" : ""} aria-label="Włącz: ${esc(t.label)}">
-  <span>${esc(t.label)}</span><input type="number" id="t_${t.id}" value="${t.def}" min="0" max="100" aria-label="${esc(t.label)} (${t.unit})"></div>`).join("");
+$("gTargets").innerHTML = TARGETS.map(t => `<div class="target${t.on ? "" : " off"}" id="t_${t.id}_row"><input type="checkbox" id="t_${t.id}_on" ${t.on ? "checked" : ""} aria-label="Włącz: ${esc(t.label)}">
+  <span id="t_${t.id}_label">${esc(t.label)}</span><input type="range" id="t_${t.id}" value="${t.def}" min="${t.min}" max="${t.max}" step="${t.step}" aria-label="${esc(t.label)}">
+  <output for="t_${t.id}" id="t_${t.id}_out"></output></div>`).join("");
+/* R-54: wartości suwaków na bieżąco */
+function renderSliders() {
+  const max = +$("gPool").max, pool = +$("gPool").value;
+  $("gPoolOut").textContent = !max || max <= 1 && !selectedCount() ? "—" : pool >= max ? `wszystkie (${max})` : pool;
+  $("gNeedOut").textContent = `${$("gNeed").value}×`;
+  $("gLevelOut").textContent = `${$("gLevel").value} z 5`;
+  $("gSayOut").textContent = $("gSay").value;
+  TARGETS.forEach(t => {
+    const on = $("t_" + t.id + "_on").checked;
+    $("t_" + t.id + "_row").classList.toggle("off", !on);
+    $("t_" + t.id).disabled = !on;
+    $("t_" + t.id + "_out").textContent = (t.id === "maxErrorPct7d" ? "≤ " : "≥ ") + $("t_" + t.id).value + t.unit;
+  });
+  $("t_masteredPct_label").textContent = `Opanowane pytania (poziom ≥ ${$("gLevel").value} z 5) co najmniej`;
+}
+const selectedCount = () => {
+  const area = tree.find(a => a.id === $("gArea").value);
+  const ids = new Set([...$("gSets").querySelectorAll("input:checked")].map(i => i.value));
+  let n = 0; if (area) for (const t of area.topics) for (const x of t.sets) if (ids.has(x.id)) n += x.items;
+  return n;
+};
+/** Suwak „Ile pytań” sięga liczby pytań w zaznaczonych zestawach; ustawiony na końcu = wszystkie. */
+function updatePoolMax() {
+  const wasAll = +$("gPool").value >= +$("gPool").max, n = selectedCount();
+  $("gPool").max = Math.max(1, n); $("gPool").disabled = !n;
+  if (wasAll || +$("gPool").value > n) $("gPool").value = Math.max(1, n);
+  renderSliders();
+}
+document.querySelectorAll("#gPool,#gNeed,#gLevel,#gSay").forEach(i => i.oninput = renderSliders);
+$("gTargets").oninput = $("gTargets").onchange = renderSliders;
+$("gSets").onchange = updatePoolMax;
 function renderAreaSets() {
   const area = tree.find(a => a.id === $("gArea").value);
   $("gSayBox").classList.toggle("hide", $("gArea").value !== "angielski");
   $("gSets").innerHTML = area ? area.topics.map(t => `<div><b>${esc(t.name)}</b>${t.sets.map(s =>
     `<label class="chk"><input type="checkbox" value="${esc(s.id)}">${esc(s.name)} <span class="soft">&nbsp;(${s.items} pytań)</span></label>`).join("")}</div>`).join("") : "";
+  $("gPool").value = $("gPool").max; updatePoolMax();
 }
 $("gArea").onchange = renderAreaSets;
 $("gSayOn").onchange = () => $("gSayMax").classList.toggle("hide", !$("gSayOn").checked);
@@ -303,7 +357,9 @@ $("gSave").onclick = async () => {
   const targets = {};
   TARGETS.forEach(t => { targets[t.id] = $("t_" + t.id + "_on").checked ? +$("t_" + t.id).value : null; });
   const body = { studentId: +curStudent(), areaId: $("gArea").value, name: $("gName").value.trim(), setIds,
-    poolSize: $("gPool").value ? +$("gPool").value : null, need: +$("gNeed").value || 3, sayTries: $("gSayOn").checked && $("gArea").value === "angielski" ? (+$("gSay").value || 5) : 0, targets, dueDate: $("gDue").value || null };
+    poolSize: +$("gPool").value < +$("gPool").max ? +$("gPool").value : null, need: +$("gNeed").value || 3,
+    masteredLevel: +$("gLevel").value || 3, learnFirst: $("gLearnFirst").checked,
+    sayTries: $("gSayOn").checked && $("gArea").value === "angielski" ? (+$("gSay").value || 5) : 0, targets, dueDate: $("gDue").value || null };
   if (!body.name) return msg("gMsg", "Wpisz nazwę celu", false);
   if (!setIds.length) return msg("gMsg", "Zaznacz co najmniej jeden zestaw", false);
   try { await api("POST", "/api/goals", body); msg("gMsg", "Cel ustawiony", true); $("gName").value = ""; loadGoals(); }
@@ -341,14 +397,14 @@ function renderGoals() {
       const g = v.goal;
       return `<div class="goal ${g.status === "aktywny" ? "aktywny" : ""}">
         <div class="row" style="margin:0;justify-content:space-between"><h3>${hl(g.name)}</h3><span class="badge ${g.status === "aktywny" ? "aktywny" : ""}">${esc(g.status)}</span></div>
-        <div class="soft">${hl(areaName(g.areaId))} · zestawy: ${g.setIds.map(id => hl(setName(id))).join(", ")} · pytań: ${v.poolSize} · powtórki: ${g.need}${g.areaId === "angielski" ? " · wymowa: " + (g.sayTries ? "wymagana (maks. " + g.sayTries + " prób)" : "nie wymagana") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
+        <div class="soft">${hl(areaName(g.areaId))} · zestawy: ${g.setIds.map(id => hl(setName(id))).join(", ")} · pytań: ${v.poolSize} · powtórki: ${g.need} · opanowane od poziomu ${g.masteredLevel || 3}${g.areaId === "angielski" ? " · wymowa: " + (g.sayTries ? "wymagana (maks. " + g.sayTries + " prób)" : "nie wymagana") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
         <div class="bar"><i style="width:${v.progressPct}%"></i></div>
         <div><b>${v.progressPct}%</b> drogi do celu${v.achieved ? ' — <b class="ok">cel osiągnięty 🎉</b>' : ""}</div>
-        <div class="soft">Poznane w trybie nauki: <b>${v.learned || 0} z ${v.poolSize}</b> · test ${v.testUnlocked ? "odblokowany 🔓" : "zablokowany 🔒 (najpierw cały materiał w nauce)"}</div>
+        <div class="soft">Poznane w trybie nauki: <b>${v.learned || 0} z ${v.poolSize}</b> · test ${g.learnFirst === false ? "dostępny od razu (bez wymogu nauki)" : v.testUnlocked ? "odblokowany 🔓" : "zablokowany 🔒 (najpierw cały materiał w nauce)"}</div>
         <table><tr><th>Wskaźnik</th><th>Teraz</th><th>Cel</th><th></th></tr>${v.metrics.map(m =>
           `<tr><td>${esc(m.label)}</td><td>${m.value == null ? "—" : m.value + m.unit}</td><td>${m.id === "bledy" ? "≤ " : "≥ "}${m.target}${m.unit}</td><td>${m.met ? "✅" : ""}</td></tr>`).join("")}</table>
         <div class="row">${g.status !== "aktywny" ? `<button data-st="aktywny" data-id="${g.id}">Ustaw jako bieżący</button>` : ""}
-          ${g.areaId === "angielski" ? `<span class="inline" style="margin:0"><label class="chk" style="margin:0"><input type="checkbox" data-sayon="${g.id}" ${g.sayTries ? "checked" : ""}>Wymagaj wymowy</label>${g.sayTries ? `<span class="soft">maks. prób</span><input type="number" min="1" max="10" value="${g.sayTries}" data-say="${g.id}" aria-label="Najwięcej prób wymowy">` : ""}</span>` : ""}
+          ${g.areaId === "angielski" ? `<span class="inline" style="margin:0"><label class="chk" style="margin:0"><input type="checkbox" data-sayon="${g.id}" ${g.sayTries ? "checked" : ""}>Wymagaj wymowy</label>${g.sayTries ? `<span class="slider"><input type="range" min="1" max="10" step="1" value="${g.sayTries}" data-say="${g.id}" aria-label="Najwięcej prób wymowy" oninput="this.nextElementSibling.textContent='maks. '+this.value+' prób'"><output>maks. ${g.sayTries} prób</output></span>` : ""}</span>` : ""}
           ${g.status === "aktywny" ? `<button data-st="osiągnięty" data-id="${g.id}">Oznacz jako osiągnięty</button><button class="warn" data-st="zakończony" data-id="${g.id}">Zakończ</button>` : ""}</div>
       </div>`;
     }).join("");

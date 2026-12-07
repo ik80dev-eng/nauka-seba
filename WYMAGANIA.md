@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -67,6 +67,7 @@ Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-51](#r-51) | Platforma | Kilku uczniów | MUSI | E2 | zrobione |
 | [R-52](#r-52) | Logika | Zadania logiczne jak w testach Mensa | POWINNA | E2 | zrobione |
 | [R-53](#r-53) | Nauka | Przerwana runda wraca w tym samym miejscu | MUSI | E2 | zrobione |
+| [R-54](#r-54) | Rodzic | Cel ustawiany suwakami; próg opanowania i wymóg nauki przed testem w celu | MUSI | E2 | zrobione |
 
 ## Szczegóły
 
@@ -664,6 +665,7 @@ Historia:
 - 2026-12-05: zatwierdzone (v0.10)
 - 2026-12-05: w toku — baza i API celów ze wskaźnikami (`/api/goals`); brakuje formularza w panelu rodzica
 - 2026-12-05: formularz celu w panelu rodzica (zakres, liczba pytań, powtórki, termin, 5 wskaźników z progami); nowy cel zastępuje poprzedni w obszarze
+- 2026-12-07: próg „opanowane” (poziom ≥ N) ustawiany w celu zamiast stałego 3; wartości formularza ustawiane suwakami (R-54)
 
 ### R-38
 
@@ -710,6 +712,7 @@ Zależy od R-37, R-38. Dane: tabela `learned` (A-02).
 Historia:
 - 2026-12-06: utworzone na prośbę rodzica: „najpierw tryb nauki całości, potem ocena, czy cały materiał jest pokryty, dopiero potem test”
 - 2026-12-06: zrobione w `apps/cwicz/` i `apps/podzielnosc/`; serwer: zdarzenie odpowiedzi z polem `learned`, `GET /api/progress` zwraca `learned`, cel zwraca `learned` i `testUnlocked`
+- 2026-12-07: wymóg „najpierw nauka, potem test” rodzic włącza lub wyłącza przy ustawianiu celu (domyślnie włączony); wyłączony = test dostępny od razu (R-54)
 
 ### R-40
 
@@ -981,6 +984,29 @@ Test (tryb sprawdzania) nie jest wznawiany.
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „przy wielu zdaniach i powtórzeniach dobrze byłoby zachować postęp”
 
+### R-54
+
+**Cel ustawiany suwakami; próg opanowania i wymóg nauki przed testem w celu**
+
+- Obszar: Rodzic (panel `/admin`, formularz celu)
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Wszystkie wartości liczbowe celu rodzic ustawia **suwakami** z widoczną bieżącą wartością (bez wpisywania liczb):
+- **Ile pytań** — od 1 do liczby pytań w zaznaczonych zestawach; suwak do końca = wszystkie;
+- **Zaliczenie pytania: ile razy pod rząd** (`need`) — 1–10, domyślnie 3;
+- **Opanowane od poziomu** — 1–5, domyślnie 3: od którego poziomu (R-19) pytanie liczy się jako opanowane we wskaźniku celu; nazwa wskaźnika pokazuje wybrany poziom;
+- **Najwięcej prób wymowy** (R-27) — 1–10, gdy wymowa jest wymagana; także na liście celów;
+- **progi wskaźników** (R-37) — opanowane, przećwiczone, wynik testu, odsetek błędów: 0–100% co 5; dni ćwiczeń: 1–30. Wyłączony wskaźnik ma wyszarzony suwak.
+
+Przy ustawianiu celu rodzic decyduje też o **wymogu nauki przed testem** (R-39): pole „Najpierw cały materiał w trybie nauki, potem test”, domyślnie włączone. Wyłączone: „Zrób test” jest dostępny od razu.
+
+Serwer sprawdza zakresy (poziom 1–5, progi procentowe 0–100, dni 1–60). Statystyki ucznia (R-50) nadal liczą „opanowane” od poziomu 3. Dane: kolumny `goal.mastered_level` i `goal.learn_first` (A-02), w istniejącej bazie dodawane przy starcie serwera.
+
+Historia:
+- 2026-12-07: utworzone i zrobione na prośbę rodzica: „to musi być ustawiane suwakami, ilość prób 3/5 jest aktualnie na sztywno, wymóg nauki przed testem też ustawiany w trakcie ustawiania celu, ilość powtórzeń itp. również”
+
 ## Analizy
 
 ### A-01
@@ -1048,3 +1074,4 @@ Historia:
 - 2026-12-06: tabela `learned` — pytania poznane w trybie nauki (R-39)
 - 2026-12-06: materiał startowy dokładany przy każdym starcie serwera — brakujące obszary, tematy i zestawy trafiają też do istniejącej bazy, zmiany rodzica zostają (R-40, R-41, R-42)
 - 2026-12-06: kolumna `goal.say_tries` — wymóg wymowy, najwyższa liczba prób (R-27); w istniejącej bazie dodawana przy starcie serwera
+- 2026-12-07: kolumny `goal.mastered_level` (próg opanowania 1–5) i `goal.learn_first` (wymóg nauki przed testem) (R-54)

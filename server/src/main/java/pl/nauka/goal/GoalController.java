@@ -81,6 +81,13 @@ public class GoalController {
         if (in.need() != null && (in.need() < 1 || in.need() > 20)) throw bad("Liczba powtórek: 1–20");
         if (in.sayTries() != null && (in.sayTries() < 0 || in.sayTries() > MAX_SAY)) throw bad("Próby wymowy: 0–" + MAX_SAY);
         if (in.poolSize() != null && in.poolSize() < 1) throw bad("Liczba pytań musi być dodatnia");
+        if (in.masteredLevel() != null && (in.masteredLevel() < 1 || in.masteredLevel() > 5)) throw bad("Poziom opanowania: 1–5");
+        GoalService.Targets t = in.targets();
+        if (t != null) {
+            for (Integer v : new Integer[]{t.masteredPct(), t.practicedPct(), t.testScore(), t.maxErrorPct7d()})
+                if (v != null && (v < 0 || v > 100)) throw bad("Wskaźniki procentowe: 0–100");
+            if (t.practiceDays() != null && (t.practiceDays() < 1 || t.practiceDays() > 60)) throw bad("Dni ćwiczeń: 1–60");
+        }
         long id = goals.create(students.require(in.studentId()), in);
         return goals.view(find(id));
     }

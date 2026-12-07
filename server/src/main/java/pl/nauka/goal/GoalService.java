@@ -32,17 +32,22 @@ public class GoalService {
     /**
      * sayTries: wymóg wymowy (R-27). 0 = bez wymogu; N = uczeń musi powiedzieć zdanie tak, żeby zostało rozpoznane,
      * najwyżej N prób — potem może iść dalej (rozpoznawanie mowy bywa zawodne).
+     * masteredLevel: od którego poziomu (1–5) pytanie liczy się jako opanowane we wskaźniku celu (R-54, domyślnie 3).
+     * learnFirst: test dopiero po poznaniu całej puli w trybie nauki (R-39); false = test od razu (R-54, domyślnie true).
      */
     public record GoalInput(String areaId, String name, List<String> setIds, Integer poolSize, Integer need, Targets targets, String dueDate,
-                            Integer sayTries, Long studentId) {}
+                            Integer sayTries, Long studentId, Integer masteredLevel, Boolean learnFirst) {}
 
     public record Goal(long id, long studentId, String areaId, String name, List<String> setIds, Integer poolSize, int need,
-                       Targets targets, String dueDate, String status, String createdAt, int sayTries) {}
+                       Targets targets, String dueDate, String status, String createdAt, int sayTries,
+                       int masteredLevel, boolean learnFirst) {}
+
+    public static final int DEFAULT_MASTERED_LEVEL = ProgressService.MASTERED_LEVEL;
 
     /** Jeden wskaźnik: wartość, próg, czy osiągnięty, ułamek drogi do progu (0–1). */
     public record Metric(String id, String label, Integer value, int target, String unit, boolean met, double fraction) {}
 
-    /** learned = pytania z puli poznane w trybie nauki; testUnlocked = cała pula poznana (R-39). */
+    /** learned = pytania z puli poznane w trybie nauki; testUnlocked = cała pula poznana (R-39) albo cel bez tego wymogu (R-54). */
     public record GoalView(Goal goal, int poolSize, int progressPct, boolean achieved, List<Metric> metrics,
                            int learned, boolean testUnlocked) {}
 
@@ -65,11 +70,13 @@ public class GoalService {
     public long create(long studentId, GoalInput in) {
         endActive(studentId, in.areaId());
         jdbc.update(
-            "INSERT INTO goal(student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_tries) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'aktywny', ?, ?)",
+            "INSERT INTO goal(student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_tries, mastered_level, learn_first) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'aktywny', ?, ?, ?, ?)",
             studentId, in.areaId(), in.name(), write(in.setIds()), in.poolSize(), in.need() == null ? 3 : in.need(),
             write(in.targets() == null ? new Targets(80, null, null, null, null) : in.targets()), in.dueDate(), Instant.now().toString(),
-            in.sayTries() == null ? 0 : in.sayTries());
+            in.sayTries() == null ? 0 : in.sayTries(),
+            in.masteredLevel() == null ? DEFAULT_MASTERED_LEVEL : in.masteredLevel(),
+            in.learnFirst() == null || in.learnFirst() ? 1 : 0);
         return jdbc.queryForObject("SELECT last_insert_rowid()", Long.class);
     }
 
@@ -92,11 +99,11 @@ public class GoalService {
 
     public List<Goal> list(Long studentId, String status) {
         return jdbc.query(
-            "SELECT id, student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_tries FROM goal "
+            "SELECT id, student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_tries, mastered_level, learn_first FROM goal "
                 + "WHERE (? IS NULL OR student_id = ?) AND (? IS NULL OR status = ?) ORDER BY id DESC",
             (rs, n) -> new Goal(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), read(rs.getString(5)),
                 rs.getObject(6) == null ? null : Integer.valueOf(rs.getInt(6)), rs.getInt(7), readTargets(rs.getString(8)),
-                rs.getString(9), rs.getString(10), rs.getString(11), rs.getInt(12)),
+                rs.getString(9), rs.getString(10), rs.getString(11), rs.getInt(12), rs.getInt(13), rs.getInt(14) != 0),
             studentId, studentId, status, status);
     }
 
@@ -115,14 +122,14 @@ public class GoalService {
             if (learnedKeys.contains(k)) learned++;
             int[] p = prog.get(k);
             if (p == null) continue;
-            if (p[0] >= ProgressService.MASTERED_LEVEL) mastered++;
+            if (p[0] >= g.masteredLevel()) mastered++;
             if (p[1] >= g.need()) practiced++;
         }
         Targets t = g.targets();
         List<Metric> metrics = new ArrayList<>();
         if (t.masteredPct() != null) {
             int v = pct(mastered, size);
-            metrics.add(upTo("opanowane", "Opanowane pytania", v, t.masteredPct(), "%"));
+            metrics.add(upTo("opanowane", "Opanowane pytania (poziom ≥ " + g.masteredLevel() + " z 5)", v, t.masteredPct(), "%"));
         }
         if (t.practicedPct() != null) {
             int v = pct(practiced, size);
@@ -148,7 +155,7 @@ public class GoalService {
         boolean achieved = !metrics.isEmpty() && metrics.stream().allMatch(Metric::met);
         int progressPct = metrics.isEmpty() ? 0
             : (int) Math.round(100 * metrics.stream().mapToDouble(Metric::fraction).average().orElse(0));
-        return new GoalView(g, size, progressPct, achieved, metrics, learned, size > 0 && learned >= size);
+        return new GoalView(g, size, progressPct, achieved, metrics, learned, !g.learnFirst() || (size > 0 && learned >= size));
     }
 
     /** R-38: tylko obszary z aktywnym celem; przy kilku celach w obszarze — najnowszy. */
