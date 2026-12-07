@@ -6,7 +6,8 @@
       "title": "Cel ustawiany suwakami",
       "changes": [
         "Panel rodzica: liczba pytań, powtórki, próby wymowy i progi wskaźników ustawiane suwakami",
-        "W celu można wybrać, od którego poziomu (1–5) pytanie liczy się jako opanowane",
+        "W celu można wybrać, od ilu gwiazdek (1–5) pytanie liczy się jako opanowane",
+        "Każde ustawienie celu ma prosty opis „co to znaczy” i żółtą ramkę „Jak to działa” z przykładem",
         "W celu można wyłączyć wymóg przejścia całego materiału w nauce przed testem"
       ]
     },

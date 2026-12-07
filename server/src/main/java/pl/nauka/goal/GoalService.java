@@ -129,7 +129,7 @@ public class GoalService {
         List<Metric> metrics = new ArrayList<>();
         if (t.masteredPct() != null) {
             int v = pct(mastered, size);
-            metrics.add(upTo("opanowane", "Opanowane pytania (poziom ≥ " + g.masteredLevel() + " z 5)", v, t.masteredPct(), "%"));
+            metrics.add(upTo("opanowane", "Opanowane pytania (" + "★".repeat(g.masteredLevel()) + " lub więcej)", v, t.masteredPct(), "%"));
         }
         if (t.practicedPct() != null) {
             int v = pct(practiced, size);

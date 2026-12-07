@@ -41,12 +41,23 @@ input[type=checkbox]{width:auto;min-height:auto;margin-right:6px;transform:scale
 .target span{font-size:14px}
 .target.off input[type=range],.target.off output{opacity:.35}
 @media (max-width:640px){.target{grid-template-columns:auto 1fr 64px}.target input[type=range]{grid-column:1/-1;grid-row:2}}
-/* R-54: suwaki w formularzu celu */
+/* R-54: suwaki w formularzu celu, każda funkcja w ramce z opisem */
+.feat{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0}
+.feat h4{margin:0 0 6px;font-size:17px}
+.feat .chk{font-weight:600}
+.feat.off{opacity:.6}
+.feat.off .how{opacity:.85}
+.now{margin:6px 0;font-weight:700;color:var(--blu);font-size:16px}
+.how{background:light-dark(#FFF7DC,#3A3218);border:1px solid light-dark(#F0D78A,#6B5A26);border-left:5px solid #E8B10E;border-radius:10px;padding:8px 12px;font-size:14px;margin-top:8px;line-height:1.45}
+.how b{font-weight:700}
+h3.sect{margin:18px 0 4px;font-size:19px}
 input[type=range]{padding:0;border:0;min-height:32px;accent-color:var(--blu);cursor:pointer}
 .slider{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
 .slider output,.target output{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .slider .soft{grid-column:1/-1;font-size:14px}
 #gSayMax .slider{max-width:420px}
+.feat .slider{max-width:560px}
+.feat output{min-width:90px}
 .goal .slider{display:inline-grid;grid-template-columns:140px auto;margin:0}
 button{font:inherit;font-weight:700;min-height:42px;border-radius:10px;border:0;padding:8px 14px;cursor:pointer;background:var(--line);color:inherit}
 button.go{background:var(--grn);color:#fff}
@@ -150,30 +161,52 @@ table.mtab{min-width:640px}
       </div>
       <label>Zakres materiału</label>
       <div id="gSets"></div>
-      <div class="grid">
-        <div><label for="gPool">Ile pytań</label>
-          <div class="slider"><input id="gPool" type="range" min="1" max="1" value="1" step="1"><output for="gPool" id="gPoolOut"></output>
-          <span class="soft">Suwak do końca = wszystkie z zakresu</span></div></div>
-        <div><label for="gNeed">Zaliczenie pytania: ile razy pod rząd</label>
-          <div class="slider"><input id="gNeed" type="range" min="1" max="10" value="3" step="1"><output for="gNeed" id="gNeedOut"></output>
-          <span class="soft">Tyle dobrych odpowiedzi z rzędu w nauce, żeby pytanie było poznane</span></div></div>
-        <div><label for="gLevel">Opanowane od poziomu</label>
-          <div class="slider"><input id="gLevel" type="range" min="1" max="5" value="3" step="1"><output for="gLevel" id="gLevelOut"></output>
-          <span class="soft">Dobra odpowiedź +1, błąd −2, skala 0–5</span></div></div>
-        <div><label for="gDue">Termin (opcjonalnie)</label><input id="gDue" type="date"></div>
+      <h3 class="sect">Jak uczeń ćwiczy</h3>
+      <div class="feat">
+        <h4>📚 Ile pytań ćwiczy</h4>
+        <div class="slider"><input id="gPool" type="range" min="1" max="1" value="1" step="1" aria-label="Ile pytań"><output for="gPool" id="gPoolOut"></output></div>
+        <p class="now" id="gPoolNow"></p>
+        <div class="how"><b>Jak to działa:</b> suwak do samego końca = wszystkie pytania z zaznaczonych zestawów. Mniej = losowe pytania,
+          ale zawsze te same w tym celu. Przykład: zestaw ma 20 pytań, suwak na 10 → uczeń ćwiczy stałe 10 z nich.</div>
       </div>
-      <div class="opt">
-        <label class="chk"><input type="checkbox" id="gLearnFirst" checked>Najpierw cały materiał w trybie nauki, potem test</label>
-        <div class="soft">Włączone: „Zrób test” odblokuje się, gdy uczeń pozna w nauce wszystkie pytania z celu. Wyłączone: test dostępny od razu.</div>
+      <div class="feat">
+        <h4>✅ Kiedy pytanie jest „poznane”</h4>
+        <div class="slider"><input id="gNeed" type="range" min="1" max="10" value="3" step="1" aria-label="Ile dobrych odpowiedzi pod rząd"><output for="gNeed" id="gNeedOut"></output></div>
+        <p class="now" id="gNeedNow"></p>
+        <div class="how"><b>Jak to działa:</b> w trybie nauki uczeń odpowiada na pytanie, aż trafi tyle razy <b>pod rząd</b>.
+          Błąd zeruje serię. Przykład dla 3: ✔ ✔ ✘ → liczy od zera; ✔ ✔ ✔ → pytanie poznane.</div>
       </div>
-      <div class="opt" id="gSayBox">
-        <label class="chk"><input type="checkbox" id="gSayOn">Wymagaj wymowy</label>
-        <div class="soft">Uczeń musi powiedzieć zdanie do mikrofonu i zostać rozpoznany, zanim przejdzie dalej.</div>
-        <div class="hide" id="gSayMax"><label for="gSay">Najwięcej prób</label>
-          <div class="slider"><input id="gSay" type="range" min="1" max="10" value="5" step="1"><output for="gSay" id="gSayOut"></output>
-          <span class="soft">potem może iść dalej, nawet jeśli nie rozpoznano</span></div></div>
+      <div class="feat">
+        <h4>⭐ Kiedy pytanie jest „opanowane”</h4>
+        <div class="slider"><input id="gLevel" type="range" min="1" max="5" value="3" step="1" aria-label="Ile gwiazdek oznacza opanowane"><output for="gLevel" id="gLevelOut"></output></div>
+        <p class="now" id="gLevelNow"></p>
+        <div class="how"><b>Jak to działa:</b> każde pytanie zbiera gwiazdki, od 0 do 5. Dobra odpowiedź <b>+1</b> ★, błąd <b>−2</b> ★.
+          Przykład dla 4 gwiazdek: ✔ ✔ ✔ ✔ → ★★★★☆ opanowane; potem jeden błąd → ★★☆☆☆, trzeba odrobić. Im wyżej, tym trwalej uczeń musi umieć.</div>
       </div>
-      <label>Wskaźniki do osiągnięcia</label>
+      <div class="feat">
+        <h4>📝 Kiedy można zrobić test</h4>
+        <label class="chk"><input type="checkbox" id="gLearnFirst" checked>Najpierw cały materiał w nauce, potem test</label>
+        <p class="now" id="gLearnNow"></p>
+        <div class="how"><b>Jak to działa:</b> nauka pokazuje każde nowe pytanie razem z odpowiedzią i ćwiczy je do skutku.
+          Test pyta bez podpowiedzi i daje wynik w procentach. Zaznaczone = przycisk „Zrób test” jest zablokowany 🔒, dopóki wszystkie pytania nie są poznane.</div>
+      </div>
+      <div class="feat" id="gSayBox">
+        <h4>🎤 Wymowa</h4>
+        <label class="chk"><input type="checkbox" id="gSayOn">Uczeń musi powiedzieć zdanie na głos</label>
+        <div class="hide" id="gSayMax">
+          <div class="slider"><input id="gSay" type="range" min="1" max="10" value="5" step="1" aria-label="Najwięcej prób wymowy"><output for="gSay" id="gSayOut"></output></div>
+        </div>
+        <p class="now" id="gSayNow"></p>
+        <div class="how"><b>Jak to działa:</b> uczeń mówi zdanie do mikrofonu, a przeglądarka sprawdza, czy je rozpoznała.
+          Rozpoznawanie czasem się myli, więc po ustawionej liczbie prób uczeń i tak może iść dalej. Mikrofon działa tylko pod adresem https.</div>
+      </div>
+      <div class="feat">
+        <h4>📅 Termin (opcjonalnie)</h4>
+        <input id="gDue" type="date" style="max-width:220px" aria-label="Termin">
+        <div class="how"><b>Jak to działa:</b> np. data sprawdzianu. Uczeń widzi ją przy celu; nic się nie blokuje po terminie.</div>
+      </div>
+      <h3 class="sect">Kiedy cel jest osiągnięty</h3>
+      <p class="soft" style="margin:0 0 6px">Zaznacz warunki, które mają być spełnione. Cel jest osiągnięty, gdy spełnione są <b>wszystkie</b> zaznaczone.</p>
       <div id="gTargets"></div>
       <div class="row"><button class="go" id="gSave">Ustaw cel</button><span class="msg" id="gMsg" aria-live="polite"></span></div>
     </section>
@@ -209,7 +242,7 @@ table.mtab{min-width:640px}
     </section>
     <section class="card">
       <h2>Opanowanie materiału</h2>
-      <p class="soft" style="margin-top:0">Zestaw jest <b>opanowany</b>, gdy co najmniej 80% pytań jest na poziomie 3 z 5 (kilka dobrych odpowiedzi pod rząd) i w ostatnim tygodniu było najwyżej 20% błędów. Opanowany, ale nie ćwiczony od 3 tygodni — <b>warto odświeżyć</b>.</p>
+      <p class="soft" style="margin-top:0">Zestaw jest <b>opanowany</b>, gdy co najmniej 80% pytań ma 3 gwiazdki lub więcej, ★★★☆☆ (dobra odpowiedź +1 ★, błąd −2 ★) i w ostatnim tygodniu było najwyżej 20% błędów. Opanowany, ale nie ćwiczony od 3 tygodni — <b>warto odświeżyć</b>.</p>
       <div class="row filters2" id="stFilter">
         <button data-f="cwiczone" aria-pressed="true">Ćwiczone</button>
         <button data-f="" aria-pressed="false">Wszystko</button>
@@ -293,12 +326,25 @@ async function api(method, path, body) {
 }
 
 const TARGETS = [
-  { id: "masteredPct", label: "Opanowane pytania (poziom ≥ 3 z 5) co najmniej", unit: "%", def: 80, on: true, min: 0, max: 100, step: 5 },
-  { id: "practicedPct", label: "Pytania przećwiczone wymaganą liczbę razy", unit: "%", def: 100, on: false, min: 0, max: 100, step: 5 },
-  { id: "testScore", label: "Wynik ostatniego testu co najmniej", unit: "%", def: 90, on: true, min: 0, max: 100, step: 5 },
-  { id: "practiceDays", label: "Dni z ćwiczeniami co najmniej", unit: " dni", def: 4, on: false, min: 1, max: 30, step: 1 },
-  { id: "maxErrorPct7d", label: "Błędy w ostatnim tygodniu najwyżej", unit: "%", def: 20, on: false, min: 0, max: 100, step: 5 }
+  { id: "masteredPct", title: "⭐ Opanowane pytania", unit: "%", def: 80, on: true, min: 0, max: 100, step: 5,
+    now: (v, c) => `Co najmniej ${v}% pytań${c.n ? ` (${part(v, c.n)} z ${c.n})` : ""} ma ${c.lvl} ${gw(c.lvl)} lub więcej: ${stars(c.lvl)}`,
+    how: "Ile pytań uczeń umie trwale. Gwiazdki ustawiasz wyżej, w „Kiedy pytanie jest opanowane”. Przykład: 12 pytań, 80% → 10 pytań musi mieć tyle gwiazdek." },
+  { id: "practicedPct", title: "🔁 Przećwiczone pytania", unit: "%", def: 100, on: false, min: 0, max: 100, step: 5,
+    now: (v, c) => `Co najmniej ${v}% pytań${c.n ? ` (${part(v, c.n)} z ${c.n})` : ""} ma w sumie ${c.need} lub więcej dobrych odpowiedzi`,
+    how: "Sprawdza, czy uczeń przeszedł cały materiał. Liczą się wszystkie dobre odpowiedzi, także nie pod rząd i z różnych dni." },
+  { id: "testScore", title: "📝 Wynik testu", unit: "%", def: 90, on: true, min: 0, max: 100, step: 5,
+    now: v => `Ostatni test: co najmniej ${v}% dobrych odpowiedzi (np. ${part(v, 20)} z 20)`,
+    how: "Liczy się tylko ostatni test zrobiony po ustawieniu celu. Słabszy wynik = trzeba poćwiczyć i zrobić test jeszcze raz." },
+  { id: "practiceDays", title: "📆 Dni ćwiczeń", unit: " dni", def: 4, on: false, min: 1, max: 30, step: 1,
+    now: v => `Uczeń ćwiczy w co najmniej ${v} ${v === 1 ? "dniu" : "różnych dniach"}`,
+    how: "Dzień się liczy, gdy jest w nim choć jedna odpowiedź z materiału celu. Kilka krótkich dni utrwala lepiej niż jeden długi wieczór." },
+  { id: "maxErrorPct7d", title: "❌ Mało błędów", unit: "%", def: 20, on: false, min: 0, max: 100, step: 5,
+    now: v => `W ostatnich 7 dniach najwyżej ${v}% błędnych odpowiedzi (np. ${part(v, 20)} na 20)`,
+    how: "Pokazuje, czy materiał już „siedzi”, a nie tylko był kiedyś przerobiony. Liczą się wszystkie odpowiedzi z ostatniego tygodnia." }
 ];
+const part = (pct, n) => Math.ceil(pct * n / 100 - 1e-9);
+const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
+const gw = n => n === 1 ? "gwiazdkę" : n < 5 ? "gwiazdki" : "gwiazdek";
 let tree = [];
 
 /* ---------- zakładki ---------- */
@@ -309,23 +355,36 @@ document.querySelectorAll("nav [data-tab]").forEach(b => b.onclick = () => {
 });
 
 /* ---------- formularz celu ---------- */
-$("gTargets").innerHTML = TARGETS.map(t => `<div class="target${t.on ? "" : " off"}" id="t_${t.id}_row"><input type="checkbox" id="t_${t.id}_on" ${t.on ? "checked" : ""} aria-label="Włącz: ${esc(t.label)}">
-  <span id="t_${t.id}_label">${esc(t.label)}</span><input type="range" id="t_${t.id}" value="${t.def}" min="${t.min}" max="${t.max}" step="${t.step}" aria-label="${esc(t.label)}">
-  <output for="t_${t.id}" id="t_${t.id}_out"></output></div>`).join("");
-/* R-54: wartości suwaków na bieżąco */
+$("gTargets").innerHTML = TARGETS.map(t => `<div class="feat${t.on ? "" : " off"}" id="t_${t.id}_row">
+  <label class="chk" style="margin:0"><input type="checkbox" id="t_${t.id}_on" ${t.on ? "checked" : ""}><span style="font-size:17px;font-weight:700">${t.title}</span></label>
+  <div class="slider"><input type="range" id="t_${t.id}" value="${t.def}" min="${t.min}" max="${t.max}" step="${t.step}" aria-label="${esc(t.title)}">
+  <output for="t_${t.id}" id="t_${t.id}_out"></output></div>
+  <p class="now" id="t_${t.id}_now"></p>
+  <div class="how"><b>Jak to działa:</b> ${esc(t.how)}</div></div>`).join("");
+/* R-54: wartości suwaków i zdania „co to znaczy” na bieżąco */
 function renderSliders() {
-  const max = +$("gPool").max, pool = +$("gPool").value;
-  $("gPoolOut").textContent = !max || max <= 1 && !selectedCount() ? "—" : pool >= max ? `wszystkie (${max})` : pool;
-  $("gNeedOut").textContent = `${$("gNeed").value}×`;
-  $("gLevelOut").textContent = `${$("gLevel").value} z 5`;
-  $("gSayOut").textContent = $("gSay").value;
+  const max = +$("gPool").max, pool = +$("gPool").value, n = selectedCount(), all = pool >= max;
+  const need = +$("gNeed").value, lvl = +$("gLevel").value, cnt = n ? (all ? n : pool) : 0;
+  $("gPoolOut").textContent = !n ? "—" : all ? `wszystkie (${n})` : pool;
+  $("gPoolNow").textContent = !n ? "Najpierw zaznacz zestawy w zakresie materiału." : all ? `Uczeń ćwiczy wszystkie ${n} pytań.` : `Uczeń ćwiczy ${pool} losowych pytań z ${n}.`;
+  $("gNeedOut").textContent = `${need}×`;
+  $("gNeedNow").textContent = `Pytanie jest poznane po ${need} ${need === 1 ? "dobrej odpowiedzi" : "dobrych odpowiedziach"} pod rząd: ${"✔ ".repeat(need).trim()}`;
+  $("gLevelOut").textContent = stars(lvl);
+  $("gLevelNow").textContent = `Pytanie jest opanowane, gdy ma ${lvl} ${gw(lvl)} lub więcej. Z zera to co najmniej ${lvl} ${lvl === 1 ? "dobra odpowiedź" : lvl < 5 ? "dobre odpowiedzi" : "dobrych odpowiedzi"} bez błędu.`;
+  $("gLearnNow").textContent = $("gLearnFirst").checked
+    ? `Test odblokuje się, gdy uczeń pozna w nauce wszystkie${cnt ? " " + cnt : ""} pytania.` : "Test jest dostępny od razu, bez nauki.";
+  const say = +$("gSay").value;
+  $("gSayOut").textContent = `${say} ${say === 1 ? "próba" : say < 5 ? "próby" : "prób"}`;
+  $("gSayNow").textContent = $("gSayOn").checked ? `Uczeń ma najwyżej ${say} ${say === 1 ? "próbę" : say < 5 ? "próby" : "prób"} na powiedzenie zdania, potem idzie dalej.` : "Wymowa nie jest wymagana.";
+  $("gSayBox").classList.toggle("off", !$("gSayOn").checked);
+  const c = { n: cnt, need, lvl };
   TARGETS.forEach(t => {
-    const on = $("t_" + t.id + "_on").checked;
+    const on = $("t_" + t.id + "_on").checked, v = +$("t_" + t.id).value;
     $("t_" + t.id + "_row").classList.toggle("off", !on);
     $("t_" + t.id).disabled = !on;
-    $("t_" + t.id + "_out").textContent = (t.id === "maxErrorPct7d" ? "≤ " : "≥ ") + $("t_" + t.id).value + t.unit;
+    $("t_" + t.id + "_out").textContent = (t.id === "maxErrorPct7d" ? "≤ " : "≥ ") + v + t.unit;
+    $("t_" + t.id + "_now").textContent = on ? t.now(v, c) : "Nie sprawdzane — zaznacz, żeby włączyć.";
   });
-  $("t_masteredPct_label").textContent = `Opanowane pytania (poziom ≥ ${$("gLevel").value} z 5) co najmniej`;
 }
 const selectedCount = () => {
   const area = tree.find(a => a.id === $("gArea").value);
@@ -341,6 +400,7 @@ function updatePoolMax() {
   renderSliders();
 }
 document.querySelectorAll("#gPool,#gNeed,#gLevel,#gSay").forEach(i => i.oninput = renderSliders);
+$("gLearnFirst").onchange = renderSliders;
 $("gTargets").oninput = $("gTargets").onchange = renderSliders;
 $("gSets").onchange = updatePoolMax;
 function renderAreaSets() {
@@ -351,7 +411,7 @@ function renderAreaSets() {
   $("gPool").value = $("gPool").max; updatePoolMax();
 }
 $("gArea").onchange = renderAreaSets;
-$("gSayOn").onchange = () => $("gSayMax").classList.toggle("hide", !$("gSayOn").checked);
+$("gSayOn").onchange = () => { $("gSayMax").classList.toggle("hide", !$("gSayOn").checked); renderSliders(); };
 $("gSave").onclick = async () => {
   const setIds = [...$("gSets").querySelectorAll("input:checked")].map(i => i.value);
   const targets = {};
@@ -397,7 +457,7 @@ function renderGoals() {
       const g = v.goal;
       return `<div class="goal ${g.status === "aktywny" ? "aktywny" : ""}">
         <div class="row" style="margin:0;justify-content:space-between"><h3>${hl(g.name)}</h3><span class="badge ${g.status === "aktywny" ? "aktywny" : ""}">${esc(g.status)}</span></div>
-        <div class="soft">${hl(areaName(g.areaId))} · zestawy: ${g.setIds.map(id => hl(setName(id))).join(", ")} · pytań: ${v.poolSize} · powtórki: ${g.need} · opanowane od poziomu ${g.masteredLevel || 3}${g.areaId === "angielski" ? " · wymowa: " + (g.sayTries ? "wymagana (maks. " + g.sayTries + " prób)" : "nie wymagana") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
+        <div class="soft">${hl(areaName(g.areaId))} · zestawy: ${g.setIds.map(id => hl(setName(id))).join(", ")} · pytań: ${v.poolSize} · powtórki: ${g.need} · opanowane od ${"★".repeat(g.masteredLevel || 3)}${g.areaId === "angielski" ? " · wymowa: " + (g.sayTries ? "wymagana (maks. " + g.sayTries + " prób)" : "nie wymagana") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
         <div class="bar"><i style="width:${v.progressPct}%"></i></div>
         <div><b>${v.progressPct}%</b> drogi do celu${v.achieved ? ' — <b class="ok">cel osiągnięty 🎉</b>' : ""}</div>
         <div class="soft">Poznane w trybie nauki: <b>${v.learned || 0} z ${v.poolSize}</b> · test ${g.learnFirst === false ? "dostępny od razu (bez wymogu nauki)" : v.testUnlocked ? "odblokowany 🔓" : "zablokowany 🔒 (najpierw cały materiał w nauce)"}</div>
@@ -634,7 +694,7 @@ function renderWeak() {
     `<table><tr><th>Pytanie</th><th>Dobra odpowiedź</th><th>Zestaw</th><th>Błędy / dobre</th><th>Poziom</th><th>Ostatnio</th></tr>` +
     w.map(x => `<tr><td>${prettyQ(x.question)}</td><td><b>${prettyQ(x.answer)}</b></td><td class="soft">${esc(x.setName)}</td>
       <td class="num"><span class="err">${x.bad}</span> / ${x.ok}</td>
-      <td class="lvl" title="poziom ${x.level} z 5">${"●".repeat(x.level)}${"○".repeat(5 - x.level)}</td><td class="num">${ago(x.lastAt)}</td></tr>`).join("") + `</table>`;
+      <td class="lvl" title="poziom ${x.level} z 5">${"★".repeat(x.level)}${"☆".repeat(5 - x.level)}</td><td class="num">${ago(x.lastAt)}</td></tr>`).join("") + `</table>`;
 }
 function renderTests() {
   const t = stats.tests;

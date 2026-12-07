@@ -1002,10 +1002,18 @@ Wszystkie wartości liczbowe celu rodzic ustawia **suwakami** z widoczną bież�
 
 Przy ustawianiu celu rodzic decyduje też o **wymogu nauki przed testem** (R-39): pole „Najpierw cały materiał w trybie nauki, potem test”, domyślnie włączone. Wyłączone: „Zrób test” jest dostępny od razu.
 
+Formularz jest podzielony na „Jak uczeń ćwiczy” i „Kiedy cel jest osiągnięty”. Każda funkcja i każdy wskaźnik ma osobną ramkę:
+- tytuł w formie prostego pytania (np. „Kiedy pytanie jest opanowane”),
+- suwak z wartością,
+- zdanie pod suwakiem, które na bieżąco mówi, co znaczy ustawienie, na liczbach z zaznaczonego materiału (np. „Co najmniej 80% pytań (10 z 12) ma 4 gwiazdki lub więcej”),
+- ramkę **„Jak to działa”** w innym kolorze (żółtym), z krótkim wyjaśnieniem i przykładem.
+Poziom opanowania jest pokazywany jako gwiazdki ★★★★☆ (dobra odpowiedź +1 ★, błąd −2 ★) — w formularzu, na liście celów, we wskaźniku na ekranie ucznia i w statystykach.
+
 Serwer sprawdza zakresy (poziom 1–5, progi procentowe 0–100, dni 1–60). Statystyki ucznia (R-50) nadal liczą „opanowane” od poziomu 3. Dane: kolumny `goal.mastered_level` i `goal.learn_first` (A-02), w istniejącej bazie dodawane przy starcie serwera.
 
 Historia:
 - 2026-12-07: utworzone i zrobione na prośbę rodzica: „to musi być ustawiane suwakami, ilość prób 3/5 jest aktualnie na sztywno, wymóg nauki przed testem też ustawiany w trakcie ustawiania celu, ilość powtórzeń itp. również”
+- 2026-12-07: przeprojektowane na prośbę rodzica: „poziom ≥4 z 5 co najmniej, potem suwak — to jest zaciemnione, trzeba to przeprojektować, żeby dziecko zrozumiało; w ramce innym kolorem opis, jak działa każdy ficzer” — ramki funkcji, zdania „co to znaczy”, ramki „Jak to działa”, gwiazdki zamiast „poziomu”
 
 ## Analizy
 
