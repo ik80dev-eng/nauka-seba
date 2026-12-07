@@ -247,6 +247,8 @@ table.mtab{min-width:640px}
           <li><code>[zegar 3:15]</code> — tarcza zegara; <code>[zegary 8:15 9:40]</code> — dwa zegary ze strzałką</li>
           <li><code>[kolor #e53935]</code> — kolorowy prostokąt</li>
           <li><code>[słuchaj Tom has got a red bike.]</code> — rozumienie ze słuchu: lektor czyta tekst, uczeń go nie widzi, dopóki nie odpowie</li>
+          <li><code>[os prp]</code> — oś czasu dla czasów angielskich: ps, pc, pci, pp, prs, prc, prp, prpc, fs, gt, fc, fp; jako odpowiedź <code>[os ps]</code> to obrazek osi do wyboru</li>
+          <li><code>[warunek 2]</code> — rysunek zdania warunkowego (0–3): kiedy i jak bardzo prawdziwe, ze wzorem</li>
           <li><code>[dyktuj rzeka] Napisz słowo, które słyszysz. = rzeka</code> — dyktando: polski lektor czyta, uczeń wpisuje; w obszarze Polski liczy się każda litera (ó/u, rz/ż, wielka/mała)</li>
           <li>odpowiedź-obrazek: <code>= [ang 1f34e] | [ang 1f34c], [ang 1f355]</code> (obrazki z <code>ang/</code>) albo <code>[flaga pl]</code></li>
           <li><code>[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪]</code> — plan 3×3 z kierunkami świata</li>
@@ -557,6 +559,8 @@ function prettyQ(q) {
     .replace(/\[kolor (#[0-9a-fA-F]{3,6})\]\s*/g, (_, h) => `<span class="sw" style="background:${h}"></span> `)
     .replace(/\[mapa [^\]]*\]\s*/g, "🗺️ ")
     .replace(/\[matryca [^\]]*\]\s*/g, "🧩 ")
+    .replace(/\[os ([a-z]+)( \?)?\]\s*/g, "📈 ")
+    .replace(/\[warunek ([0-3])\]\s*/g, "💭 ")
     .replace(/\[ciag [^\]]*\]\s*/g, "🧩 ")
     .replace(/\[figura ([A-Za-z0-9]+)\]/g, "🔷 $1")
     .replace(/\[słuchaj ([^\]]*)\]\s*/g, (_, t) => `🎧 <i>${t.length > 70 ? t.slice(0, 70) + "…" : t}</i> `)

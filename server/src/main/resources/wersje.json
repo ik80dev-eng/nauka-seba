@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "1.17.0",
+      "date": "2026-12-07",
+      "title": "Angielski: phrasal verbs, conditionals, czasy na osi, słówka IT",
+      "changes": [
+        "Phrasal verbs: ponad 60 zdań (także różne znaczenia tego samego czasownika), znaczenia i 31 pytań z obrazkami",
+        "Zdania warunkowe 0–3 z rysunkiem: kiedy i jak bardzo prawdziwe, ze wzorem — i zestaw „Który to tryb?”",
+        "Czasy na osi czasu: każdy czas ma swój rysunek; zestaw „Która oś pasuje?” z osiami do wyboru",
+        "Słownictwo IT, AI, Java i Spring z przykładowymi zdaniami",
+        "Słowa o podobnej wymowie: posłuchaj i wybierz (ship czy sheep?) oraz homofony (hear czy here?)"
+      ]
+    },
+    {
       "version": "1.16.1",
       "date": "2026-12-07",
       "title": "Poprawki postępu po przerwie",

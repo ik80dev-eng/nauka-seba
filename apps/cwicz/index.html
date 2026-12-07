@@ -57,6 +57,23 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
 .muted{color:var(--soft);font-size:16px}
 .tag{display:inline-block;background:var(--blu);color:#fff;font-size:14px;font-weight:800;border-radius:8px;padding:2px 10px;margin-bottom:6px}
 .hint{font-size:18px;color:var(--soft);margin:-8px 0 16px}
+.tl{display:block;width:100%;max-width:460px;height:auto;margin:2px auto 12px;color:var(--ink);font-family:inherit}
+.tl .ax{stroke:var(--soft);stroke-width:3}
+.tl .now{stroke:var(--red);stroke-width:3;stroke-dasharray:6 5}
+.tl .act{fill:var(--blu);stroke:var(--blu)}
+.tl .act2{fill:var(--yel);stroke:#b98900}
+.tl .lab{font-size:13px;fill:var(--soft);font-weight:700}
+.tl .big{font-size:15px;fill:var(--ink);font-weight:800}
+.tl .cloud{fill:color-mix(in srgb,var(--blu) 10%,transparent);stroke:var(--blu);stroke-width:2;stroke-dasharray:7 6}
+.tl .zone{fill:color-mix(in srgb,var(--grn) 14%,transparent)}
+.optos{display:block;width:100%;max-width:380px;margin:0 auto}
+.choices.pics:has(.optos){grid-template-columns:1fr}
+.optos .tl{margin:0}
+.choices.pics .choice:has(.optos){padding:6px}
+.tlcap{text-align:center;font-size:16px;color:var(--soft);margin:-6px 0 12px;line-height:1.4}
+.tlcap b{color:var(--ink)}
+.tlcap .formula{margin:6px 0 0}
+.formula{display:inline-block;font-size:15px;font-weight:800;background:var(--bg);border-radius:10px;padding:4px 10px;margin:0 0 12px}
 .clock{display:block;width:min(220px,60vw);height:auto;margin:4px auto 12px}
 .clock.sm,.map.sm{width:70px;display:inline-block;vertical-align:middle;margin:2px 6px}
 .map{display:grid;grid-template-columns:auto repeat(3,1fr) auto;grid-template-rows:auto repeat(3,1fr) auto;align-items:center;justify-items:center;
@@ -275,13 +292,86 @@ function seqHtml(spec, small) {
   if (small) return `<span aria-hidden="true">🧩</span> `;
   return `<div class="figseq" role="img" aria-label="ciąg figur">` + spec.trim().split(/\s+/).map(c => `<span class="cell${c === "?" ? " ask" : ""}">${figSvg(c)}</span>`).join("") + `</div>`;
 }
-/** Odpowiedź-obrazek: [ang 1f34e] (apps/obrazy/ang/…), [flaga pl] albo figura [figura t3e]. */
-const PIC_OPT = /^\[(ang|flaga|figura) ([A-Za-z0-9-]+)\]$/;
+/* ---------- czasy angielskie na osi czasu (R-62): [os ps], [os prp] … ----------
+ * Oś: przeszłość ← teraz (czerwona przerywana) → przyszłość. Kropka = jednorazowo, pasek = trwa, fala = w trakcie,
+ * strzałka do „teraz” = skutek widać teraz, kropki wzdłuż osi = zwykle / regularnie. */
+const TL = {
+  ps:   ["Past Simple", "skończone w przeszłości"],
+  pc:   ["Past Continuous", "trwało w przeszłości"],
+  pci:  ["Past Continuous + Past Simple", "trwało, gdy coś się wydarzyło"],
+  pp:   ["Past Perfect", "wcześniej niż inna przeszłość"],
+  prs:  ["Present Simple", "zwykle, regularnie, fakty"],
+  prc:  ["Present Continuous", "dzieje się teraz"],
+  prp:  ["Present Perfect", "w przeszłości, skutek teraz"],
+  prpc: ["Present Perfect Continuous", "trwa od dawna do teraz"],
+  fs:   ["Future Simple (will)", "w przyszłości: decyzja, przewidywanie"],
+  gt:   ["going to", "plan albo widać, że się stanie"],
+  fc:   ["Future Continuous", "będzie trwało w przyszłości"],
+  fp:   ["Future Perfect", "skończy się przed chwilą w przyszłości"]
+};
+const NOW = 205;
+/** opt: "small" — miniatura bez podpisu (odpowiedź do wyboru), "bare" — bez podpisu (pytanie „jaki to czas?”). */
+function tlSvg(kind, opt) {
+  const k = TL[kind]; if (!k) return "";
+  const dot = (x, c = "act") => `<circle class="${c}" cx="${x}" cy="52" r="8"/>`;
+  const bar = (a, b, c = "act") => `<rect class="${c}" x="${a}" y="46" width="${b - a}" height="12" rx="6" opacity=".85"/>`;
+  const wave = (a, b) => { let d = `M${a} 52`; for (let x = a; x < b; x += 12) d += ` q3 -9 6 0 q3 9 6 0`; return `<path d="${d}" fill="none" stroke="var(--blu)" stroke-width="4" stroke-linecap="round"/>`; };
+  const arrow = (a, b, y = 30) => `<path d="M${a} ${y}H${b - 6}" stroke="var(--grn)" stroke-width="3" fill="none"/><path d="M${b} ${y}l-9 -5v10z" fill="var(--grn)"/>`;
+  const flag = x => `<path d="M${x} 66V28" stroke="var(--ink)" stroke-width="2"/><path d="M${x} 28h16l-4 5 4 5h-16z" fill="var(--red)"/>`;
+  let g = "";
+  switch (kind) {
+    case "ps": g = dot(95); break;
+    case "pc": g = wave(55, 145); break;
+    case "pci": g = wave(55, 150) + `<path d="M110 30l-8 16h7l-6 16 14-20h-7l6-12z" fill="var(--yel)" stroke="#b98900"/>`; break;
+    case "pp": g = dot(60, "act2") + dot(140) + arrow(68, 132); break;
+    case "prs": g = [35, 85, 135, 185, 235, 285].map(x => `<circle class="act" cx="${x}" cy="52" r="6"/>`).join(""); break;
+    case "prc": g = wave(NOW - 35, NOW + 35); break;
+    case "prp": g = dot(110) + arrow(118, NOW - 2); break;
+    case "prpc": g = bar(75, NOW) + arrow(75, NOW - 2, 30); break;
+    case "fs": g = dot(270); break;
+    case "gt": g = `<text x="${NOW - 4}" y="40" font-size="16">📅</text>` + arrow(NOW + 18, 262) + dot(270); break;
+    case "fc": g = wave(240, 305); break;
+    case "fp": g = dot(240) + flag(285); break;
+  }
+  const small = opt === "small", caption = !opt;
+  return `<svg class="tl" viewBox="0 0 320 80" role="img" aria-label="${caption ? "oś czasu: " + k[0] : "oś czasu"}">
+    <path class="ax" d="M8 52H306"/><path d="M314 52l-10 -6v12z" fill="var(--soft)"/>
+    <path class="now" d="M${NOW} 18V74"/><text class="lab" x="${NOW}" y="14" text-anchor="middle" fill="var(--red)" style="fill:var(--red)">teraz</text>
+    <text class="lab" x="10" y="74">przeszłość</text><text class="lab" x="310" y="74" text-anchor="end">przyszłość</text>
+    ${g}</svg>${caption ? `<div class="tlcap"><b>${k[0]}</b> — ${k[1]}</div>` : ""}`;
+}
+/* ---------- zdania warunkowe (R-63): [warunek 0..3] — jak bardzo prawdziwe i kiedy ---------- */
+const COND = {
+  0: ["Zero Conditional", "zawsze prawda — fakt, prawo natury", "If + Present Simple, Present Simple"],
+  1: ["First Conditional", "możliwe, realne — w przyszłości", "If + Present Simple, will + czasownik"],
+  2: ["Second Conditional", "wymyślone, nierealne — teraz", "If + Past Simple, would + czasownik"],
+  3: ["Third Conditional", "wymyślona przeszłość — już się nie zmieni", "If + Past Perfect, would have + 3. forma"]
+};
+function condSvg(n, small) {
+  const c = COND[n]; if (!c) return "";
+  if (small) return `<span class="tag">${c[0]}</span> `;
+  let g = "";
+  if (n == 0) g = `<rect class="zone" x="8" y="22" width="300" height="60" rx="10"/>` +
+    [50, 130, 210, 270].map(x => `<text x="${x}" y="58" font-size="20" text-anchor="middle">🔁</text>`).join("");
+  if (n == 1) g = `<rect class="zone" x="${NOW}" y="22" width="103" height="60" rx="10"/><text x="${NOW + 18}" y="60" font-size="20">❓</text>` +
+    `<path d="M${NOW + 42} 52H${NOW + 72}" stroke="var(--grn)" stroke-width="3"/><path d="M${NOW + 80} 52l-9 -5v10z" fill="var(--grn)"/><text x="${NOW + 84}" y="60" font-size="20">✅</text>`;
+  if (n == 2) g = `<ellipse class="cloud" cx="${NOW}" cy="50" rx="62" ry="30"/><text x="${NOW}" y="58" font-size="24" text-anchor="middle">💭</text>`;
+  if (n == 3) g = `<ellipse class="cloud" cx="95" cy="50" rx="70" ry="30"/><text x="95" y="58" font-size="24" text-anchor="middle">💭</text>` +
+    `<path d="M60 26L130 76M130 26L60 76" stroke="var(--red)" stroke-width="3" opacity=".55"/>`;
+  return `<svg class="tl" viewBox="0 0 320 90" role="img" aria-label="${c[0]}: ${c[1]}">
+    <path class="ax" d="M8 52H306"/><path d="M314 52l-10 -6v12z" fill="var(--soft)"/>
+    <path class="now" d="M${NOW} 18V84"/><text class="lab" x="${NOW}" y="14" text-anchor="middle" style="fill:var(--red)">teraz</text>
+    <text class="lab" x="10" y="78">przeszłość</text><text class="lab" x="310" y="78" text-anchor="end">przyszłość</text>
+    ${g}</svg><div class="tlcap"><b>${c[0]}</b> — ${c[1]}<br><span class="formula">${c[2]}</span></div>`;
+}
+/** Odpowiedź-obrazek: [ang 1f34e] (apps/obrazy/ang/…), [flaga pl], figura [figura t3e] albo oś czasu [os prp]. */
+const PIC_OPT = /^\[(ang|flaga|figura|os) ([A-Za-z0-9-]+)\]$/;
 const isPicOpt = o => PIC_OPT.test(o.trim());
 function optHtml(o) {
   const m = o.trim().match(PIC_OPT);
   if (!m) return esc(o);
   if (m[1] === "figura") return `<span class="optfig">${figSvg(m[2])}</span>`;
+  if (m[1] === "os") return `<span class="optos">${tlSvg(m[2], "small")}</span>`;
   return `<img class="optpic" src="../../obrazy/${m[1] === "ang" ? "ang" : "flagi"}/${m[2]}.svg" alt="obrazek">`;
 }
 /** Tekst pytania jako HTML: znaki ucieczki + rysunki (zegar, mapa, obrazki). small = miniatura (lista do powtórki). */
@@ -296,7 +386,9 @@ function qHtml(text, small) {
     .replace(/\[mapa ([^\]]+)\]\s*/g, (_, rows) => mapHtml(rows, small))
     .replace(/\[obraz ([a-z0-9][a-z0-9._\/-]*)\]\s*/g, (_, src) => src.includes("..") ? "" : picHtml(src, small))
     .replace(/\[kolor (#[0-9a-fA-F]{3,6})\]\s*/g, (_, hex) => colorHtml(hex, small))
-    .replace(/\[europa ([a-z]{2})\]\s*/g, (_, c) => euroHtml(c, small));
+    .replace(/\[europa ([a-z]{2})\]\s*/g, (_, c) => euroHtml(c, small))
+    .replace(/\[os ([a-z]+)( \?)?\]\s*/g, (_, k, bare) => small ? `<span class="tag">${bare ? "📈" : TL[k] ? TL[k][0] : k}</span> ` : tlSvg(k, bare ? "bare" : ""))
+    .replace(/\[warunek ([0-3])\]\s*/g, (_, n) => condSvg(+n, small));
 }
 
 /* ---------- wymowa: czytanie na głos i mikrofon (R-27) ---------- */

@@ -82,6 +82,16 @@ class MaterialGoalTest {
             .andExpect(jsonPath("$.items", hasSize(24)))
             .andExpect(jsonPath("$.items[0].question").value("[dyktuj rzeka] Napisz słowo, które słyszysz."))
             .andExpect(jsonPath("$.items[0].wrong", hasSize(0)));
+        // R-62…R-66: angielski — phrasal verbs, conditionals, czasy na osi, słownictwo IT, podobna wymowa
+        mvc.perform(get("/api/sets/pv-zdania")).andExpect(jsonPath("$.set.topicId").value("phrasal"))
+            .andExpect(jsonPath("$.items", hasSize(61))).andExpect(jsonPath("$.items[0].answers[0]").value("turn on"));
+        mvc.perform(get("/api/sets/pv-obrazki")).andExpect(jsonPath("$.items[0].question").value(org.hamcrest.Matchers.startsWith("[obraz ang/23f0.svg]")));
+        mvc.perform(get("/api/sets/wr-2")).andExpect(jsonPath("$.items[0].question").value(org.hamcrest.Matchers.startsWith("[warunek 2]")))
+            .andExpect(jsonPath("$.items[0].answers[0]").value("were"));
+        mvc.perform(get("/api/sets/cz-osie")).andExpect(jsonPath("$.items", hasSize(22)));
+        mvc.perform(get("/api/sets/it-ogolne")).andExpect(jsonPath("$.items[?(@.question == '„wdrożyć na serwer” — po angielsku?')].answers[1]",
+            org.hamcrest.Matchers.hasItem("deploy")));
+        mvc.perform(get("/api/sets/wy-sluch")).andExpect(jsonPath("$.items", hasSize(40)));
         mvc.perform(get("/api/sets/pl-dyktando-zdania")).andExpect(jsonPath("$.items[0].answers[0]").value("Ala ma kota."));
     }
 

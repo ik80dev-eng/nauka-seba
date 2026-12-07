@@ -75,6 +75,11 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-59](#r-59) | Motywacja | Seria dni nauki | POWINNA | E2 | zrobione |
 | [R-60](#r-60) | Polski | Ortografia | POWINNA | E2 | zrobione |
 | [R-61](#r-61) | Technika | Testy przeglądarkowe w CI | POWINNA | E2 | zrobione |
+| [R-62](#r-62) | Angielski | Phrasal verbs: zdania, znaczenia, obrazki | POWINNA | E2 | zrobione |
+| [R-63](#r-63) | Angielski | Zdania warunkowe z rysunkiem | POWINNA | E2 | zrobione |
+| [R-64](#r-64) | Angielski | Czasy na osi czasu | POWINNA | E2 | zrobione |
+| [R-65](#r-65) | Angielski | Słownictwo: IT, AI, Java, Spring | MOŻE | E2 | zrobione |
+| [R-66](#r-66) | Angielski | Słowa o podobnej wymowie | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1131,6 +1136,76 @@ Na każdym wypchnięciu CI uruchamia serwer i testy Playwright najważniejszych 
 
 Historia:
 - 2026-12-07: utworzone i zatwierdzone na prośbę rodzica: „Realizuj zakres z rekomendacji” (przegląd wymagań z 2026-12-07)
+
+### R-62
+
+**Phrasal verbs: zdania, znaczenia, obrazki**
+
+- Obszar: Angielski
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Phrasal verbs w wielu zdaniach, także w różnych znaczeniach tego samego czasownika (take off: ubranie / samolot, turn up: głośniej / przyjść). Zestawy: pv-zdania (luka w zdaniu), pv-znaczenia (polski → angielski), pv-obrazki (obrazek + zdanie).
+
+Historia:
+- 2026-12-07: dodane i zrobione na prośbę rodzica (wersja 1.17.0)
+
+### R-63
+
+**Zdania warunkowe z rysunkiem**
+
+- Obszar: Angielski
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Zero, First, Second i Third Conditional, dużo przykładów. Każde pytanie ma rysunek [warunek N]: oś czasu z zaznaczeniem, kiedy i jak bardzo prawdziwe (fakt zawsze, realna przyszłość, wymyślone teraz, wymyślona przeszłość) i wzór. Zestaw „Który to tryb?”.
+
+Historia:
+- 2026-12-07: dodane i zrobione na prośbę rodzica (wersja 1.17.0)
+
+### R-64
+
+**Czasy na osi czasu**
+
+- Obszar: Angielski
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Czasy angielskie z rysunkiem osi [os …]: kropka — jednorazowo, pasek / fala — trwa, strzałka do „teraz” — skutek teraz, kropki wzdłuż osi — zwykle. Zestawy: teraźniejszy, przeszły, Present Perfect, przyszły i „Która oś / jaki czas?” (osie jako odpowiedzi do wyboru).
+
+Historia:
+- 2026-12-07: dodane i zrobione na prośbę rodzica (wersja 1.17.0)
+
+### R-65
+
+**Słownictwo: IT, AI, Java, Spring**
+
+- Obszar: Angielski
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Słówka branżowe z polskiego na angielski, z przykładowym zdaniem po angielsku w podpowiedzi. Zestawy: it-ogolne, it-ai, it-java, it-spring.
+
+Historia:
+- 2026-12-07: dodane i zrobione na prośbę rodzica (wersja 1.17.0)
+
+### R-66
+
+**Słowa o podobnej wymowie**
+
+- Obszar: Angielski
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Pary minimalne do słuchania (ship / sheep, three / tree, fifteen / fifty …) — lektor czyta zdanie, uczeń wybiera słowo; homofony w zdaniach (hear / here, write / right, their / there / they're …).
+
+Historia:
+- 2026-12-07: dodane i zrobione na prośbę rodzica (wersja 1.17.0)
 
 ## Analizy
 - 2026-12-07: zrobione (wersja 1.16.1): e2e/ z Playwright — pierwsze uruchomienie, rodzic i cel, runda nauki z poprawą błędu i wznowieniem, seria dni, dyktando, statystyki i kopia; w CI na kontenerze z obrazu. Testy od razu wykryły dwa błędy postępu po przerwie (poprawione)
