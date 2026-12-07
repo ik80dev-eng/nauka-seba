@@ -1,0 +1,24 @@
+# nazwa: Mapa: Europa Zachodnia i Północna
+[europa gb] Jaki kraj jest zaznaczony na mapie? = Wielka Brytania / Zjednoczone Królestwo | Irlandia, Francja, Holandia ; stolica: Londyn
+[europa ie] Jaki kraj jest zaznaczony na mapie? = Irlandia | Wielka Brytania, Islandia, Francja ; stolica: Dublin
+[europa fr] Jaki kraj jest zaznaczony na mapie? = Francja | Hiszpania, Belgia, Niemcy ; stolica: Paryż
+[europa es] Jaki kraj jest zaznaczony na mapie? = Hiszpania | Portugalia, Francja, Andora ; stolica: Madryt
+[europa pt] Jaki kraj jest zaznaczony na mapie? = Portugalia | Hiszpania, Francja, Andora ; stolica: Lizbona
+[europa de] Jaki kraj jest zaznaczony na mapie? = Niemcy | Polska, Czechy, Austria ; stolica: Berlin
+[europa nl] Jaki kraj jest zaznaczony na mapie? = Holandia / Niderlandy | Belgia, Niemcy, Luksemburg ; stolica: Amsterdam
+[europa be] Jaki kraj jest zaznaczony na mapie? = Belgia | Holandia, Francja, Niemcy ; stolica: Bruksela
+[europa lu] Jaki kraj jest zaznaczony na mapie? = Luksemburg | Belgia, Francja, Niemcy ; stolica: Luksemburg
+[europa ch] Jaki kraj jest zaznaczony na mapie? = Szwajcaria | Francja, Niemcy, Austria ; stolica: Berno
+[europa at] Jaki kraj jest zaznaczony na mapie? = Austria | Niemcy, Czechy, Słowacja ; stolica: Wiedeń
+[europa it] Jaki kraj jest zaznaczony na mapie? = Włochy | Francja, Szwajcaria, Austria ; stolica: Rzym
+[europa dk] Jaki kraj jest zaznaczony na mapie? = Dania | Niemcy, Szwecja, Norwegia ; stolica: Kopenhaga
+[europa no] Jaki kraj jest zaznaczony na mapie? = Norwegia | Szwecja, Finlandia, Dania ; stolica: Oslo
+[europa se] Jaki kraj jest zaznaczony na mapie? = Szwecja | Norwegia, Finlandia, Dania ; stolica: Sztokholm
+[europa fi] Jaki kraj jest zaznaczony na mapie? = Finlandia | Szwecja, Norwegia, Rosja ; stolica: Helsinki
+[europa is] Jaki kraj jest zaznaczony na mapie? = Islandia | Norwegia, Wielka Brytania, Irlandia ; stolica: Reykjavik
+[europa mt] Jaki kraj jest zaznaczony na mapie? = Malta | Włochy, Grecja, Cypr ; stolica: Valletta
+[europa mc] Jaki kraj jest zaznaczony na mapie? = Monako | Francja, Włochy, Liechtenstein ; stolica: Monako
+[europa ad] Jaki kraj jest zaznaczony na mapie? = Andora | Francja, Hiszpania, Szwecja ; stolica: Andora
+[europa li] Jaki kraj jest zaznaczony na mapie? = Liechtenstein | Szwajcaria, Austria, Rumunia ; stolica: Vaduz
+[europa sm] Jaki kraj jest zaznaczony na mapie? = San Marino | Włochy, Irlandia, Cypr ; stolica: San Marino
+[europa va] Jaki kraj jest zaznaczony na mapie? = Watykan | Włochy, San Marino, Holandia ; stolica: Watykan

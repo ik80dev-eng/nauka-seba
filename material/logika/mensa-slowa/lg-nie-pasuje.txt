@@ -1,0 +1,21 @@
+# nazwa: Co nie pasuje?
+Co nie pasuje? jabłko, gruszka, marchewka, śliwka = marchewka | jabłko, gruszka, śliwka ; marchewka to warzywo, reszta to owoce
+Co nie pasuje? 2, 4, 7, 8 = 7 | 2, 4, 8 ; 7 jest nieparzysta
+Co nie pasuje? 9, 16, 20, 25 = 20 | 9, 16, 25 ; 20 nie jest kwadratem liczby (3·3, 4·4, 5·5)
+Co nie pasuje? 11, 13, 15, 17 = 15 | 11, 13, 17 ; 15 = 3·5, pozostałe to liczby pierwsze
+Co nie pasuje? trójkąt, kwadrat, sześcian, prostokąt = sześcian | trójkąt, kwadrat, prostokąt ; sześcian to bryła, reszta to figury płaskie
+Co nie pasuje? Wisła, Odra, Bałtyk, Warta = Bałtyk | Wisła, Odra, Warta ; Bałtyk to morze, reszta to rzeki
+Co nie pasuje? pies, kot, wróbel, chomik = wróbel | pies, kot, chomik ; wróbel to ptak, reszta to ssaki
+Co nie pasuje? styczeń, luty, czerwiec, wtorek = wtorek | styczeń, luty, czerwiec ; wtorek to dzień tygodnia
+Co nie pasuje? skrzypce, gitara, bęben, wiolonczela = bęben | skrzypce, gitara, wiolonczela ; bęben nie ma strun
+Co nie pasuje? kilogram, metr, gram, tona = metr | kilogram, gram, tona ; metr mierzy długość, reszta to masa
+Co nie pasuje? 21, 35, 49, 54 = 54 | 21, 35, 49 ; 54 nie dzieli się przez 7
+Co nie pasuje? Mars, Księżyc, Jowisz, Wenus = Księżyc | Mars, Jowisz, Wenus ; Księżyc nie jest planetą
+Co nie pasuje? biegać, skakać, szybki, pływać = szybki | biegać, skakać, pływać ; szybki to przymiotnik, reszta to czynności
+Co nie pasuje? ołówek, kredka, długopis, gumka = gumka | ołówek, kredka, długopis ; gumką się nie pisze
+Co nie pasuje? rower, hulajnoga, samochód, deskorolka = samochód | rower, hulajnoga, deskorolka ; samochód ma silnik
+Co nie pasuje? oko, ucho, nos, kolano = kolano | oko, ucho, nos ; kolano nie jest na głowie
+Co nie pasuje? Kraków, Gdańsk, Warszawa, Praga = Praga | Kraków, Gdańsk, Warszawa ; Praga leży w Czechach
+Co nie pasuje? RADAR, KAJAK, KOTEK, ANNA = KOTEK | RADAR, KAJAK, ANNA ; pozostałe czyta się tak samo od tyłu
+Co nie pasuje? 8, 27, 64, 100 = 100 | 8, 27, 64 ; pozostałe to sześciany: 2·2·2, 3·3·3, 4·4·4
+Co nie pasuje? wieloryb, rekin, delfin, foka = rekin | wieloryb, delfin, foka ; rekin to ryba, reszta to ssaki

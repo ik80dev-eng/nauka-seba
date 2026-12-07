@@ -1,0 +1,13 @@
+# nazwa: Do czy Does?
+___ you like pizza? = Do | Does ; czy lubisz pizzę?
+___ he play football? = Does | Do ; czy on gra w piłkę?
+___ she read books? = Does | Do ; czy ona czyta książki?
+___ they swim on Sundays? = Do | Does ; czy oni pływają w niedziele?
+___ your cat sleep a lot? = Does | Do ; czy twój kot dużo śpi?
+___ we have English today? = Do | Does ; czy mamy dziś angielski?
+___ Anna sing songs? = Does | Do ; czy Anna śpiewa piosenki?
+___ I know you? = Do | Does ; czy ja cię znam?
+___ your dad drink coffee? = Does | Do ; czy twój tata pije kawę?
+___ Tom and Anna ride bikes? = Do | Does ; czy Tom i Anna jeżdżą na rowerach?
+___ it rain in April? = Does | Do ; czy w kwietniu pada deszcz?
+___ your friends play games? = Do | Does ; czy twoi przyjaciele grają w gry?

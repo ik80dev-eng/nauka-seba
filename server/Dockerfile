@@ -8,6 +8,8 @@ WORKDIR /build
 COPY server/pom.xml .
 RUN mvn -q -B dependency:go-offline
 COPY server/src src
+# materiał (zestawy pytań) z katalogu material/ — pom.xml czyta go z ../material
+COPY material /material
 RUN mvn -q -B package -DskipTests
 
 FROM eclipse-temurin:17-jre

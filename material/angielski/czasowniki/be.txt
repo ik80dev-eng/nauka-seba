@@ -1,0 +1,13 @@
+# nazwa: to be: am / is / are
+I ___ happy. = am | is, are ; ja jestem szczęśliwy
+You ___ my friend. = are | am, is ; ty jesteś moim przyjacielem
+He ___ tall. = is | am, are ; on jest wysoki
+She ___ at school. = is | am, are ; ona jest w szkole
+It ___ a cat. = is | am, are ; to jest kot
+We ___ hungry. = are | am, is ; my jesteśmy głodni
+They ___ at home. = are | am, is ; oni są w domu
+My dad ___ tired. = is | am, are ; mój tata jest zmęczony
+Tom and Anna ___ in the garden. = are | am, is ; Tom i Anna są w ogrodzie
+My friends ___ nice. = are | am, is ; moi przyjaciele są mili
+I ___ ten years old. = am | is, are ; mam dziesięć lat
+My cat ___ grey. = is | am, are ; mój kot jest szary

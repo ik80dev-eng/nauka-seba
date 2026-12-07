@@ -1,0 +1,24 @@
+# nazwa: Flagi: Europa Zachodnia i Północna
+[obraz flagi/gb.svg] Czyja to flaga? = Wielka Brytania / Zjednoczone Królestwo | Islandia, Norwegia, Francja ; Union Jack: krzyże na niebieskim
+[obraz flagi/ie.svg] Czyja to flaga? = Irlandia | Włochy, Francja, Belgia ; zielony, biały, pomarańczowy — pionowo
+[obraz flagi/fr.svg] Czyja to flaga? = Francja | Holandia, Luksemburg, Włochy ; niebieski, biały, czerwony — pionowo
+[obraz flagi/es.svg] Czyja to flaga? = Hiszpania | Portugalia, Andora, Włochy ; czerwony, szeroki żółty, czerwony + herb
+[obraz flagi/pt.svg] Czyja to flaga? = Portugalia | Hiszpania, Włochy, Irlandia ; zielony i czerwony + tarcza herbowa
+[obraz flagi/de.svg] Czyja to flaga? = Niemcy | Belgia, Austria ; czarny, czerwony, złoty — poziomo
+[obraz flagi/nl.svg] Czyja to flaga? = Holandia / Niderlandy | Luksemburg, Francja, Rosja ; czerwony, biały, niebieski — poziomo
+[obraz flagi/be.svg] Czyja to flaga? = Belgia | Niemcy, Rumunia, Francja ; czarny, żółty, czerwony — pionowo
+[obraz flagi/lu.svg] Czyja to flaga? = Luksemburg | Holandia, Francja, Rosja ; jak Holandia, ale niebieski jaśniejszy
+[obraz flagi/ch.svg] Czyja to flaga? = Szwajcaria | Dania, Austria, Malta ; biały krzyż na czerwonym — kwadratowa
+[obraz flagi/at.svg] Czyja to flaga? = Austria | Łotwa, Polska, Dania ; czerwony, biały, czerwony — poziomo
+[obraz flagi/it.svg] Czyja to flaga? = Włochy | Irlandia, Francja, Węgry ; zielony, biały, czerwony — pionowo
+[obraz flagi/dk.svg] Czyja to flaga? = Dania | Norwegia, Szwajcaria, Szwecja ; biały krzyż na czerwonym
+[obraz flagi/no.svg] Czyja to flaga? = Norwegia | Islandia, Dania, Finlandia ; niebiesko-biały krzyż na czerwonym
+[obraz flagi/se.svg] Czyja to flaga? = Szwecja | Finlandia, Dania, Norwegia ; żółty krzyż na niebieskim
+[obraz flagi/fi.svg] Czyja to flaga? = Finlandia | Szwecja, Islandia, Dania ; niebieski krzyż na białym
+[obraz flagi/is.svg] Czyja to flaga? = Islandia | Norwegia, Finlandia, Szwecja ; czerwono-biały krzyż na niebieskim
+[obraz flagi/mt.svg] Czyja to flaga? = Malta | Polska, Monako, Szwajcaria ; biało-czerwona pionowo + krzyż w rogu
+[obraz flagi/mc.svg] Czyja to flaga? = Monako | Polska, Malta, Austria ; czerwono-biała: czerwony na górze
+[obraz flagi/ad.svg] Czyja to flaga? = Andora | Mołdawia, Rumunia, Belgia ; niebieski, żółty, czerwony + herb
+[obraz flagi/li.svg] Czyja to flaga? = Liechtenstein | Andora, Rumunia, Ukraina ; niebieski nad czerwonym + złota korona
+[obraz flagi/sm.svg] Czyja to flaga? = San Marino | Watykan, Ukraina, Bośnia i Hercegowina ; biały nad błękitnym + herb
+[obraz flagi/va.svg] Czyja to flaga? = Watykan | San Marino, Ukraina, Monako ; żółto-biała, kwadratowa, z kluczami

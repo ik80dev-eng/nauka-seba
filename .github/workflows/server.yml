@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "server/**"
+      - "material/**"
+      - "tools/material/**"
       - "apps/**"
       - "index.html"
       - "deploy/docker/**"

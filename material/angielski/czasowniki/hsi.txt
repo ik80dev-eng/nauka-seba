@@ -1,0 +1,23 @@
+# nazwa: he, she, it: końcówka czasownika
+He ___ football. (play) = plays | play ; grać w piłkę
+He ___ pizza. (like) = likes | like ; lubić pizzę
+He ___ books. (read) = reads | read ; czytać książki
+He ___ apples. (eat) = eats | eat ; jeść jabłka
+He ___ milk. (drink) = drinks | drink ; pić mleko
+He ___ on Sundays. (swim) = swims | swim ; pływać w niedziele
+He ___ a bike. (ride) = rides | ride ; jeździć na rowerze
+He ___ a lot. (sleep) = sleeps | sleep ; dużo spać
+He ___ songs. (sing) = sings | sing ; śpiewać piosenki
+He ___ bread. (buy) = buys | buy ; kupować chleb
+He ___ TV. (watch) = watches | watch ; oglądać telewizję
+He ___ to school. (go) = goes | go ; chodzić do szkoły
+He ___ homework. (do) = does | do ; odrabiać lekcje
+He ___ the car. (wash) = washes | wash ; myć samochód
+He ___ bikes. (fix) = fixes | fix ; naprawiać rowery
+He ___ the ball. (catch) = catches | catch ; łapać piłkę
+He ___ English. (teach) = teaches | teach ; uczyć angielskiego
+He ___ a kite. (fly) = flies | fly ; puszczać latawca
+He ___ English. (study) = studies | study ; uczyć się angielskiego
+He ___ at night. (cry) = cries | cry ; płakać w nocy
+He ___ a bag. (carry) = carries | carry ; nosić torbę
+He ___ the room. (tidy) = tidies | tidy ; sprzątać pokój

@@ -1,0 +1,19 @@
+# nazwa: Długość: mm, cm, dm, m, km
+1 cm to ___ mm = 10 | 100, 1, 1000 ; 1 cm to 10 mm
+3 cm to ___ mm = 30 | 300, 3, 3000 ; 1 cm to 10 mm
+1 dm to ___ cm = 10 | 100, 1, 1000 ; 1 dm to 10 cm
+4 dm to ___ cm = 40 | 400, 4, 4000 ; 1 dm to 10 cm
+1 m to ___ cm = 100 | 1000, 10, 10000 ; 1 m to 100 cm
+2 m to ___ cm = 200 | 2000, 20, 20000 ; 1 m to 100 cm
+1 m to ___ dm = 10 | 100, 1, 1000 ; 1 m to 10 dm
+5 m to ___ dm = 50 | 500, 5, 5000 ; 1 m to 10 dm
+1 km to ___ m = 1000 | 10000, 100, 100000 ; 1 km to 1000 m
+3 km to ___ m = 3000 | 30000, 300, 300000 ; 1 km to 1000 m
+1 m to ___ mm = 1000 | 10000, 100, 100000 ; 1 m to 1000 mm
+50 mm to ___ cm = 5 | 50, 500 ; 1 cm to 10 mm
+300 cm to ___ m = 3 | 30, 300 ; 1 m to 100 cm
+4000 m to ___ km = 4 | 40, 400 ; 1 km to 1000 m
+70 cm to ___ dm = 7 | 70, 700 ; 1 dm to 10 cm
+0,5 m to ___ cm = 50 | 500, 5, 5000 ; 1 m to 100 cm
+1,5 km to ___ m = 1500 | 15000, 150, 150000 ; 1 km to 1000 m
+2 dm to ___ mm = 200 | 2000, 20, 20000 ; 1 dm to 100 mm

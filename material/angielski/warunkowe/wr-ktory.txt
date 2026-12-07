@@ -1,0 +1,17 @@
+# nazwa: Który to tryb warunkowy?
+Jaki to tryb? „If you heat butter, it melts.” = Zero Conditional | First Conditional, Second Conditional, Third Conditional ; fakt: Present Simple + Present Simple
+Jaki to tryb? „If water reaches 0 degrees, it freezes.” = Zero Conditional | First Conditional, Second Conditional, Third Conditional ; fakt: Present Simple + Present Simple
+Jaki to tryb? „If I mix blue and yellow, I get green.” = Zero Conditional | First Conditional, Second Conditional, Third Conditional ; fakt: Present Simple + Present Simple
+Jaki to tryb? „If it rains, the streets get wet.” = Zero Conditional | First Conditional, Second Conditional, Third Conditional ; fakt: Present Simple + Present Simple
+Jaki to tryb? „If it's sunny tomorrow, we'll have a picnic.” = First Conditional | Zero Conditional, Second Conditional, Third Conditional ; realna przyszłość: Present Simple + will
+Jaki to tryb? „If you help me, I'll help you.” = First Conditional | Zero Conditional, Second Conditional, Third Conditional ; realna przyszłość: Present Simple + will
+Jaki to tryb? „If we miss the bus, we'll walk.” = First Conditional | Zero Conditional, Second Conditional, Third Conditional ; realna przyszłość: Present Simple + will
+Jaki to tryb? „I'll call you if I need help.” = First Conditional | Zero Conditional, Second Conditional, Third Conditional ; realna przyszłość: Present Simple + will
+Jaki to tryb? „If I were rich, I'd travel the world.” = Second Conditional | Zero Conditional, First Conditional, Third Conditional ; nierealne teraz: Past Simple + would
+Jaki to tryb? „If I had wings, I would fly.” = Second Conditional | Zero Conditional, First Conditional, Third Conditional ; nierealne teraz: Past Simple + would
+Jaki to tryb? „If he knew the answer, he would tell us.” = Second Conditional | Zero Conditional, First Conditional, Third Conditional ; nierealne teraz: Past Simple + would
+Jaki to tryb? „If I were you, I'd go to bed.” = Second Conditional | Zero Conditional, First Conditional, Third Conditional ; nierealne teraz: Past Simple + would
+Jaki to tryb? „If I had known, I would have come.” = Third Conditional | Zero Conditional, First Conditional, Second Conditional ; nierealna przeszłość: Past Perfect + would have
+Jaki to tryb? „If we had run, we would have won.” = Third Conditional | Zero Conditional, First Conditional, Second Conditional ; nierealna przeszłość: Past Perfect + would have
+Jaki to tryb? „If she hadn't fallen, she wouldn't have cried.” = Third Conditional | Zero Conditional, First Conditional, Second Conditional ; nierealna przeszłość: Past Perfect + would have
+Jaki to tryb? „If you had told me, I'd have helped.” = Third Conditional | Zero Conditional, First Conditional, Second Conditional ; nierealna przeszłość: Past Perfect + would have

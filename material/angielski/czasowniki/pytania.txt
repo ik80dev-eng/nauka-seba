@@ -1,0 +1,11 @@
+# nazwa: Zrób pytanie (Do / Does)
+He plays football. → ? = Does he play football? | Does he plays football?, Do he play football? ; pytanie o on: Does + play bez -s
+You like pizza. → ? = Do you like pizza? | Does you like pizza?, Do you likes pizza?
+She reads books. → ? = Does she read books? | Does she reads books?, Do she read books? ; po Does bez -s
+They swim on Sundays. → ? = Do they swim on Sundays? | Does they swim on Sundays?
+My cat sleeps a lot. → ? = Does my cat sleep a lot? | Does my cat sleeps a lot?, Do my cat sleep a lot?
+We have a dog. → ? = Do we have a dog? | Does we have a dog?, Do we has a dog?
+She has a sister. → ? = Does she have a sister? | Does she has a sister?, Do she have a sister? ; has → have po Does
+He watches TV. → ? = Does he watch TV? | Does he watches TV?, Do he watch TV?
+Anna goes to school. → ? = Does Anna go to school? | Does Anna goes to school?, Do Anna go to school?
+They study English. → ? = Do they study English? | Does they study English?, Do they studies English?

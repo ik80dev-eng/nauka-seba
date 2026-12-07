@@ -1,0 +1,10 @@
+# nazwa: Przykład: słówka — zwierzęta
+# w-obie-strony: tak
+kot = cat
+pies = dog
+koń = horse
+ptak = bird
+ryba = fish
+mysz = mouse
+królik = rabbit
+krowa = cow

@@ -1,0 +1,15 @@
+# nazwa: Zegar: która godzina?
+[zegar 3:00] Która godzina? = 3:00 / 15:00 | 12:15, 4:00, 2:00 ; duża wskazówka na 12 — pełna godzina
+[zegar 6:30] Która godzina? = 6:30 / 18:30 | 7:30, 5:30 ; duża wskazówka na 6 → 30 min; mała wskazówka minęła 6
+[zegar 9:15] Która godzina? = 9:15 / 21:15 | 10:15, 9:45, 8:15 ; duża wskazówka na 3 → 15 min; mała wskazówka minęła 9
+[zegar 12:45] Która godzina? = 12:45 | 1:45, 12:15, 11:45 ; duża wskazówka na 9 → 45 min; mała wskazówka minęła 12
+[zegar 7:20] Która godzina? = 7:20 / 19:20 | 8:20, 7:40, 6:20 ; duża wskazówka na 4 → 20 min; mała wskazówka minęła 7
+[zegar 10:50] Która godzina? = 10:50 / 22:50 | 11:50, 10:10, 9:50 ; duża wskazówka na 10 → 50 min; mała wskazówka minęła 10
+[zegar 4:05] Która godzina? = 4:05 / 16:05 | 5:05, 4:55, 3:05 ; duża wskazówka na 1 → 5 min; mała wskazówka minęła 4
+[zegar 1:35] Która godzina? = 1:35 / 13:35 | 2:35, 1:25, 12:35 ; duża wskazówka na 7 → 35 min; mała wskazówka minęła 1
+[zegar 11:40] Która godzina? = 11:40 / 23:40 | 12:40, 11:20, 10:40 ; duża wskazówka na 8 → 40 min; mała wskazówka minęła 11
+[zegar 2:10] Która godzina? = 2:10 / 14:10 | 3:10, 2:50, 1:10 ; duża wskazówka na 2 → 10 min; mała wskazówka minęła 2
+[zegar 8:25] Która godzina? = 8:25 / 20:25 | 9:25, 8:35, 7:25 ; duża wskazówka na 5 → 25 min; mała wskazówka minęła 8
+[zegar 5:55] Która godzina? = 5:55 / 17:55 | 6:55, 5:05, 4:55 ; duża wskazówka na 11 → 55 min; mała wskazówka minęła 5
+[zegar 6:00] Która godzina? = 6:00 / 18:00 | 12:30, 7:00, 5:00 ; duża wskazówka na 12 — pełna godzina
+[zegar 12:30] Która godzina? = 12:30 | 1:30, 11:30 ; duża wskazówka na 6 → 30 min; mała wskazówka minęła 12

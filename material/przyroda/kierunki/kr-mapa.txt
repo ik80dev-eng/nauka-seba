@@ -1,0 +1,23 @@
+# nazwa: Na mapie: X jest na ___ od Y
+[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Szkoła jest na ___ od domu = północny zachód / NW | południowy wschód, północny wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Park jest na ___ od domu = północny wschód / NE | południowy zachód, północny zachód, wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Kościół jest na ___ od domu = południowy zachód / SW | północny wschód, południowy wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Sklep jest na ___ od domu = południowy wschód / SE | północny zachód, południowy zachód, wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Szkoła jest na ___ od sklepu = północny zachód / NW | południowy wschód, północny wschód, zachód ; patrz od drugiego obiektu
+[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Boisko jest na ___ od domu = północny zachód / NW | południowy wschód, północny wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Staw jest na ___ od domu = północ / N | południe, północny wschód, północny zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Poczta jest na ___ od domu = zachód / W | wschód, północny zachód, południowy zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Szkoła jest na ___ od domu = wschód / E | zachód, północny wschód, południowy wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Szpital jest na ___ od domu = południowy wschód / SE | północny zachód, południowy zachód, wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Boisko jest na ___ od szpitala = północny zachód / NW | południowy wschód, północny wschód, zachód ; patrz od drugiego obiektu
+[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Sklep jest na ___ od szkoły = północ / N | południe, północny wschód, północny zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Park jest na ___ od szkoły = zachód / W | wschód, północny zachód, południowy zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Boisko jest na ___ od szkoły = wschód / E | zachód, północny wschód, południowy wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Dom jest na ___ od szkoły = południowy zachód / SW | północny wschód, południowy wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Kościół jest na ___ od szkoły = południowy wschód / SE | północny zachód, południowy zachód, wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Sklep jest na ___ od kościoła = północny zachód / NW | południowy wschód, północny wschód, zachód ; patrz od drugiego obiektu
+[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Staw jest na ___ od parku = północny zachód / NW | południowy wschód, północny wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Poczta jest na ___ od parku = północny wschód / NE | południowy zachód, północny zachód, wschód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Szpital jest na ___ od parku = południowy zachód / SW | północny wschód, południowy wschód, zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Dom jest na ___ od parku = południe / S | północ, południowy wschód, południowy zachód ; na mapie: góra = N, dół = S, prawo = E, lewo = W
+[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Staw jest na ___ od domu = północny zachód / NW | południowy wschód, północny wschód, zachód ; patrz od drugiego obiektu

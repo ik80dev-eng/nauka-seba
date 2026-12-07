@@ -1,0 +1,77 @@
+{
+  "name": "Cechy podzielności: 2, 3, 4, 5, 6, 9, 10, 25, 100",
+  "items": [
+    {
+      "key": "2",
+      "question": "Podzielność przez 2",
+      "answers": [
+        "Liczba dzieli się przez 2, gdy jej ostatnia cyfra jest parzysta: 0, 2, 4, 6 lub 8."
+      ],
+      "hint": "348 → ostatnia cyfra 8 jest parzysta ✓"
+    },
+    {
+      "key": "3",
+      "question": "Podzielność przez 3",
+      "answers": [
+        "Liczba dzieli się przez 3, gdy suma jej cyfr dzieli się przez 3."
+      ],
+      "hint": "471 → 4 + 7 + 1 = 12, a 12 dzieli się przez 3 ✓"
+    },
+    {
+      "key": "4",
+      "question": "Podzielność przez 4",
+      "answers": [
+        "Liczba dzieli się przez 4, gdy liczba utworzona z dwóch ostatnich cyfr dzieli się przez 4."
+      ],
+      "hint": "1536 → 36 : 4 = 9 ✓"
+    },
+    {
+      "key": "5",
+      "question": "Podzielność przez 5",
+      "answers": [
+        "Liczba dzieli się przez 5, gdy jej ostatnia cyfra to 0 lub 5."
+      ],
+      "hint": "1235 → ostatnia cyfra 5 ✓"
+    },
+    {
+      "key": "6",
+      "question": "Podzielność przez 6",
+      "answers": [
+        "Liczba dzieli się przez 6, gdy dzieli się jednocześnie przez 2 i przez 3."
+      ],
+      "hint": "1242 → parzysta ✓ i 1 + 2 + 4 + 2 = 9 dzieli się przez 3 ✓"
+    },
+    {
+      "key": "9",
+      "question": "Podzielność przez 9",
+      "answers": [
+        "Liczba dzieli się przez 9, gdy suma jej cyfr dzieli się przez 9."
+      ],
+      "hint": "3672 → 3 + 6 + 7 + 2 = 18, a 18 dzieli się przez 9 ✓"
+    },
+    {
+      "key": "10",
+      "question": "Podzielność przez 10",
+      "answers": [
+        "Liczba dzieli się przez 10, gdy jej ostatnia cyfra to 0."
+      ],
+      "hint": "2470 → kończy się zerem ✓"
+    },
+    {
+      "key": "25",
+      "question": "Podzielność przez 25",
+      "answers": [
+        "Liczba dzieli się przez 25, gdy jej dwie ostatnie cyfry to 00, 25, 50 lub 75."
+      ],
+      "hint": "1375 → końcówka 75 ✓"
+    },
+    {
+      "key": "100",
+      "question": "Podzielność przez 100",
+      "answers": [
+        "Liczba dzieli się przez 100, gdy kończy się dwoma zerami."
+      ],
+      "hint": "4300 → końcówka 00 ✓"
+    }
+  ]
+}

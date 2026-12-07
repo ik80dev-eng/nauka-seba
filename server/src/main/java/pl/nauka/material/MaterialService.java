@@ -17,7 +17,15 @@ import java.util.Map;
 @Service
 public class MaterialService {
 
-    public record SetInfo(String id, String topicId, String name, boolean reverse, boolean generated, int version, int items) {}
+    /** origin: „repo” — z katalogu material/ w repozytorium (tylko do odczytu w panelu), „wlasny” — zestaw rodzica. */
+    public record SetInfo(String id, String topicId, String name, boolean reverse, boolean generated, int version, int items,
+                          String origin, String level, List<String> tags) {
+        public boolean repo() { return "repo".equals(origin); }
+    }
+
+    /** Przeniesienie postępu przy zmianie treści: pytanie zmienione (stary → nowy), usunięte, dodane. */
+    public record Moved(String from, String to) {}
+    public record Migration(int kept, List<Moved> moved, List<String> removed, List<String> added, int progressLost) {}
 
     public record TopicInfo(String id, String name, String app, List<SetInfo> sets) {}
 
@@ -40,9 +48,9 @@ public class MaterialService {
     public List<AreaInfo> tree() {
         List<SetInfo> sets = jdbc.query(
             "SELECT s.id, s.topic_id, s.name, s.reverse, s.source_text IS NULL AS gen, s.version, "
-                + "(SELECT COUNT(*) FROM item i WHERE i.set_id = s.id) AS n FROM item_set s ORDER BY s.sort, s.id",
+                + "(SELECT COUNT(*) FROM item i WHERE i.set_id = s.id) AS n, s.origin, s.level, s.tags FROM item_set s ORDER BY s.sort, s.id",
             (rs, n) -> new SetInfo(rs.getString(1), rs.getString(2), rs.getString(3), rs.getInt(4) == 1,
-                rs.getInt(5) == 1, rs.getInt(6), rs.getInt(7)));
+                rs.getInt(5) == 1, rs.getInt(6), rs.getInt(7), rs.getString(8), rs.getString(9), readList(rs.getString(10))));
         Map<String, List<TopicInfo>> topicsByArea = new LinkedHashMap<>();
         jdbc.query("SELECT id, area_id, name, app FROM topic ORDER BY sort, id", rs -> {
             String topicId = rs.getString(1);
@@ -94,39 +102,163 @@ public class MaterialService {
             id, areaId, name, app, sort);
     }
 
-    /** Zapis zestawu z tekstu w formacie importu. Pytania o tym samym kluczu zachowują postęp ucznia. */
+    /** Zapis zestawu z tekstu w formacie importu. Postęp ucznia przechodzi na zmienione pytania (R-69). */
     @Transactional
-    public SetParser.Result saveTextSet(String id, String topicId, String name, boolean reverse, String text, int sort) {
+    public Migration saveTextSet(String id, String topicId, String name, boolean reverse, String text, int sort,
+                                 String origin, String level, List<String> tags) {
         SetParser.Result parsed = SetParser.parse(text, reverse);
-        upsertSet(id, topicId, name, reverse, text, sort);
-        replaceItems(id, parsed.items().stream()
-            .map(i -> new ItemDto(i.key(), i.question(), i.answers(), i.wrong(), i.hint(), i.reversed())).toList());
-        return parsed;
+        upsertSet(id, topicId, name, reverse, text, sort, origin, level, tags);
+        return replaceItems(id, toDtos(parsed));
     }
 
-    /** Zapis zestawu generowanego przez aplikację (np. cechy podzielności) — bez tekstu źródłowego. */
+    /** Zapis zestawu generowanego (np. cechy podzielności) — bez tekstu źródłowego. */
     @Transactional
-    public void saveGeneratedSet(String id, String topicId, String name, List<ItemDto> items, int sort) {
-        upsertSet(id, topicId, name, false, null, sort);
-        replaceItems(id, items);
+    public Migration saveGeneratedSet(String id, String topicId, String name, List<ItemDto> items, int sort, String origin) {
+        upsertSet(id, topicId, name, false, null, sort, origin, null, List.of());
+        return replaceItems(id, items);
     }
 
-    private void upsertSet(String id, String topicId, String name, boolean reverse, String text, int sort) {
-        jdbc.update("INSERT INTO item_set(id, topic_id, name, reverse, source_text, version, sort, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?) "
+    /** Co się stanie z pytaniami i postępem, jeśli zestaw dostanie nowy tekst — bez zapisu (podgląd w panelu). */
+    public Migration preview(String setId, String text, boolean reverse) {
+        List<ItemDto> old = items(List.of(setId));
+        List<ItemDto> neu = unique(toDtos(SetParser.parse(text, reverse)));
+        return plan(setId, old, neu).migration();
+    }
+
+    public String sourceText(String id) {
+        List<String> t = jdbc.queryForList("SELECT source_text FROM item_set WHERE id = ?", String.class, id);
+        return t.isEmpty() ? null : t.get(0);
+    }
+
+    public void setOrigin(String id, String origin, String repoHash) {
+        jdbc.update("UPDATE item_set SET origin = ?, repo_hash = ? WHERE id = ?", origin, repoHash, id);
+    }
+
+    public void deleteSet(String id) {
+        jdbc.update("DELETE FROM item WHERE set_id = ?", id);
+        jdbc.update("DELETE FROM item_set WHERE id = ?", id);
+    }
+
+    private static List<ItemDto> toDtos(SetParser.Result parsed) {
+        return parsed.items().stream()
+            .map(i -> new ItemDto(i.key(), i.question(), i.answers(), i.wrong(), i.hint(), i.reversed())).toList();
+    }
+
+    /** sort &lt; 0 — zostaw dotychczasową kolejność (nowy zestaw idzie na koniec). */
+    private void upsertSet(String id, String topicId, String name, boolean reverse, String text, int sort,
+                           String origin, String level, List<String> tags) {
+        jdbc.update("INSERT INTO item_set(id, topic_id, name, reverse, source_text, version, sort, updated_at, origin, level, tags) "
+                + "VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?) "
                 + "ON CONFLICT(id) DO UPDATE SET topic_id = excluded.topic_id, name = excluded.name, reverse = excluded.reverse, "
-                + "source_text = excluded.source_text, version = item_set.version + 1, updated_at = excluded.updated_at",
-            id, topicId, name, reverse ? 1 : 0, text, sort, Instant.now().toString());
+                + "source_text = excluded.source_text, version = item_set.version + 1, updated_at = excluded.updated_at, "
+                + "sort = CASE WHEN excluded.sort < 0 THEN item_set.sort ELSE excluded.sort END, origin = excluded.origin, level = excluded.level, tags = excluded.tags",
+            id, topicId, name, reverse ? 1 : 0, text, sort < 0 ? 1000 : sort, Instant.now().toString(), origin,
+            level == null || level.isBlank() ? null : level.trim(), write(tags == null ? List.of() : tags));
     }
 
-    private void replaceItems(String setId, List<ItemDto> items) {
+    private static List<ItemDto> unique(List<ItemDto> items) {
+        Map<String, ItemDto> u = new LinkedHashMap<>();
+        items.forEach(i -> u.putIfAbsent(i.key(), i));
+        return new ArrayList<>(u.values());
+    }
+
+    private record Plan(Map<String, String> moves, Migration migration) {}
+
+    /**
+     * Dopasowanie starych pytań do nowych, żeby postęp nie przepadał przy poprawkach (R-69). Klucz pytania to
+     * „pytanie→pierwsza odpowiedź”, więc każda poprawka literówki zmienia klucz. Kolejno: ten sam klucz; to samo pytanie
+     * po ujednoliceniu (spacje, wielkość liter, interpunkcja na końcu); to samo pytanie z inną odpowiedzią; ta sama odpowiedź
+     * i podobne pytanie (≥ 60% wspólnych znaków); to samo miejsce w zestawie i podobne pytanie (≥ 40%). Każde nowe pytanie
+     * przejmuje postęp najwyżej jednego starego.
+     */
+    private Plan plan(String setId, List<ItemDto> old, List<ItemDto> neu) {
+        Map<String, ItemDto> newByKey = new LinkedHashMap<>();
+        neu.forEach(i -> newByKey.put(i.key(), i));
+        java.util.Set<String> taken = new java.util.HashSet<>();
+        Map<String, String> moves = new LinkedHashMap<>();
+        List<ItemDto> rest = new ArrayList<>();
+        int kept = 0;
+        for (ItemDto o : old) {
+            if (newByKey.containsKey(o.key())) { taken.add(o.key()); kept++; } else rest.add(o);
+        }
+        java.util.function.BiPredicate<ItemDto, ItemDto> sameDir = (o, n) -> o.reversed() == n.reversed();
+        List<java.util.function.BiPredicate<ItemDto, ItemDto>> rules = List.of(
+            (o, n) -> norm(o.question()).equals(norm(n.question())) && norm(first(o)).equals(norm(first(n))),
+            (o, n) -> norm(o.question()).equals(norm(n.question())),
+            (o, n) -> norm(first(o)).equals(norm(first(n))) && similar(o.question(), n.question()) >= 0.6,
+            (o, n) -> old.indexOf(o) == neu.indexOf(n) && similar(o.question() + first(o), n.question() + first(n)) >= 0.4);
+        for (var rule : rules) {
+            for (java.util.Iterator<ItemDto> it = rest.iterator(); it.hasNext(); ) {
+                ItemDto o = it.next();
+                List<ItemDto> c = neu.stream().filter(n -> !taken.contains(n.key()) && sameDir.test(o, n) && rule.test(o, n)).toList();
+                if (c.size() == 1) {
+                    moves.put(o.key(), c.get(0).key());
+                    taken.add(c.get(0).key());
+                    it.remove();
+                }
+            }
+        }
+        List<Moved> moved = new ArrayList<>();
+        Map<String, ItemDto> oldByKey = new LinkedHashMap<>();
+        old.forEach(o -> oldByKey.put(o.key(), o));
+        moves.forEach((a, b) -> moved.add(new Moved(label(oldByKey.get(a)), label(newByKey.get(b)))));
+        List<String> removedKeys = rest.stream().map(ItemDto::key).toList();
+        int lost = 0;
+        for (String k : removedKeys) {
+            Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM progress WHERE set_id = ? AND item_key = ?", Integer.class, setId, k);
+            lost += n == null ? 0 : n;
+        }
+        List<String> added = neu.stream().filter(n -> !taken.contains(n.key())).map(MaterialService::label).toList();
+        return new Plan(moves, new Migration(kept, moved, rest.stream().map(MaterialService::label).toList(), added, lost));
+    }
+
+    private Migration replaceItems(String setId, List<ItemDto> items) {
+        List<ItemDto> neu = unique(items);
+        Plan plan = plan(setId, items(List.of(setId)), neu);
         jdbc.update("DELETE FROM item WHERE set_id = ?", setId);
-        Map<String, ItemDto> unique = new LinkedHashMap<>();
-        items.forEach(i -> unique.putIfAbsent(i.key(), i));
         int ord = 0;
-        for (ItemDto i : unique.values()) {
+        for (ItemDto i : neu) {
             jdbc.update("INSERT INTO item(set_id, item_key, ord, question, answers, wrong, hint, reversed) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 setId, i.key(), ord++, i.question(), write(i.answers()), write(i.wrong()), i.hint() == null ? "" : i.hint(), i.reversed() ? 1 : 0);
         }
+        plan.moves().forEach((from, to) -> {
+            for (String table : List.of("progress", "learned")) {
+                jdbc.update("UPDATE OR IGNORE " + table + " SET item_key = ? WHERE set_id = ? AND item_key = ?", to, setId, from);
+                jdbc.update("DELETE FROM " + table + " WHERE set_id = ? AND item_key = ?", setId, from);
+            }
+            jdbc.update("UPDATE answer_event SET item_key = ? WHERE set_id = ? AND item_key = ?", to, setId, from);
+        });
+        return plan.migration();
+    }
+
+    private static String first(ItemDto i) {
+        return i.answers().isEmpty() ? "" : i.answers().get(0);
+    }
+
+    private static String label(ItemDto i) {
+        return i.question() + " → " + first(i);
+    }
+
+    static String norm(String s) {
+        return s.toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+", " ").replaceAll("[\\s.!?…]+$", "").trim();
+    }
+
+    /** Podobieństwo napisów 0…1 (1 − odległość edycyjna / dłuższy). */
+    static double similar(String a, String b) {
+        a = norm(a);
+        b = norm(b);
+        int max = Math.max(a.length(), b.length());
+        if (max == 0) return 1;
+        int[] prev = new int[b.length() + 1], cur = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) prev[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            cur[0] = i;
+            for (int j = 1; j <= b.length(); j++) {
+                cur[j] = Math.min(Math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
+            }
+            int[] t = prev; prev = cur; cur = t;
+        }
+        return 1.0 - (double) prev[b.length()] / max;
     }
 
     List<String> readList(String json) {

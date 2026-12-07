@@ -1,0 +1,19 @@
+# nazwa: Colours: kolory
+[kolor #E53935] What colour is it? It's ___. = red | pink, orange, blue ; czerwony
+[kolor #1E88E5] What colour is it? It's ___. = blue | purple, green, red ; niebieski
+[kolor #43A047] What colour is it? It's ___. = green | blue, yellow, red ; zielony
+[kolor #FDD835] What colour is it? It's ___. = yellow | orange, green, red ; żółty
+[kolor #FB8C00] What colour is it? It's ___. = orange | yellow, red ; pomarańczowy
+[kolor #EC407A] What colour is it? It's ___. = pink | red, purple ; różowy
+[kolor #8E24AA] What colour is it? It's ___. = purple | pink, blue, red ; fioletowy
+[kolor #6D4C41] What colour is it? It's ___. = brown | orange, black, red ; brązowy
+[kolor #111111] What colour is it? It's ___. = black | grey, brown, red ; czarny
+[kolor #FFFFFF] What colour is it? It's ___. = white | grey, yellow, red ; biały
+[kolor #9E9E9E] What colour is it? It's ___. = grey / gray | black, white, red ; szary
+[obraz ang/1f34c.svg] What colour is the banana? It's ___. = yellow | orange, green, blue ; banan — kolor po angielsku
+[obraz ang/1f353.svg] What colour is the strawberry? It's ___. = red | pink, orange, blue ; truskawka — kolor po angielsku
+[obraz ang/1f438.svg] What colour is the frog? It's ___. = green | blue, yellow ; żaba — kolor po angielsku
+[obraz ang/1f418.svg] What colour is the elephant? It's ___. = grey / gray | black, white, blue ; słoń — kolor po angielsku
+[obraz ang/1f955.svg] What colour is the carrot? It's ___. = orange | yellow, red, blue ; marchewka — kolor po angielsku
+[obraz ang/2601.svg] What colour is the cloud? It's ___. = white | grey, yellow, blue ; chmura — kolor po angielsku
+[obraz ang/1f342.svg] What colour is the leaf? It's ___. = brown | orange, black, blue ; liść — kolor po angielsku

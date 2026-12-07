@@ -1,0 +1,21 @@
+# nazwa: Słuchanie: krótkie zdania
+[słuchaj I'm riding my bike in the park.] What is he doing? Wybierz obrazek. = [ang 1f6b4] | [ang 1f3ca], [ang 1f3c3], [ang 1f697] ; riding a bike — jazda na rowerze
+[słuchaj She is swimming in the sea.] What is she doing? Wybierz obrazek. = [ang 1f3ca] | [ang 1f3c4], [ang 1f3a3], [ang 1f6b4] ; swimming — pływanie
+[słuchaj It's snowing today. Let's build a snowman!] What's the weather like? Wybierz obrazek. = [ang 2744] | [ang 2600], [ang 1f327], [ang 2601] ; snowing — pada śnieg
+[słuchaj Take your umbrella. It's raining.] What's the weather like? Wybierz obrazek. = [ang 1f327] | [ang 2744], [ang 2600], [ang 1f32c] ; raining — pada deszcz
+[słuchaj It's hot and sunny. Let's go to the beach.] What's the weather like? Wybierz obrazek. = [ang 2600] | [ang 1f327], [ang 2744], [ang 2601] ; hot and sunny — gorąco i słonecznie
+[słuchaj For breakfast I usually have pancakes.] What does he have for breakfast? Wybierz obrazek. = [ang 1f95e] | [ang 1f96a], [ang 1f95a], [ang 1f355] ; pancakes — naleśniki
+[słuchaj The cat is under the table.] Where is the cat? = under the table | on the table, next to the table, in the box ; under — pod
+[słuchaj The book is on the chair.] Where is the book? = on the chair | under the chair, in the bag, behind the chair ; on — na
+[słuchaj My brother is twelve years old.] How old is her brother? = 12 / twelve | 11, 20, 2 ; twelve — dwanaście
+[słuchaj I get up at seven o'clock.] What time does he get up? = 7:00 / at seven / seven | 11:00, 7:30, 6:00 ; seven o'clock — siódma
+[słuchaj It's half past three.] What time is it? = 3:30 / 15:30 | 3:15, 4:30, 2:30 ; half past three — wpół do czwartej
+[słuchaj It's quarter to nine.] What time is it? = 8:45 / 20:45 | 9:15, 9:45, 8:15 ; quarter to nine — za kwadrans dziewiąta
+[słuchaj My favourite subject is maths.] What is her favourite subject? = maths / math | music, art, PE ; maths — matematyka
+[słuchaj There are three apples on the plate.] How many apples are there? = 3 / three | 2, 4, 13 ; three — trzy
+[słuchaj Tom has got a black dog.] What colour is Tom's dog? = black | brown, white, grey ; black — czarny
+[słuchaj I don't like milk, but I love orange juice.] What does she love? = orange juice | milk, apple juice, tea ; orange juice — sok pomarańczowy
+[słuchaj We go to school by bus.] How do they go to school? = by bus | by car, by bike, on foot ; by bus — autobusem
+[słuchaj My birthday is in May.] When is his birthday? = in May / May | in March, in June, in August ; May — maj
+[słuchaj Can you close the window, please? It's cold.] What does she want? = close the window | open the window, close the door, open the door ; close — zamknąć
+[słuchaj The shop opens at nine and closes at five.] When does the shop close? = at five / 5:00 / five | at nine, at seven, at four ; closes — zamyka się

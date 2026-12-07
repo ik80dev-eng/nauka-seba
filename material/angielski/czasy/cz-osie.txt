@@ -1,0 +1,23 @@
+# nazwa: Oś czasu: który to czas?
+[os ps ?] Jaki czas pokazuje oś? = Past Simple | Past Perfect, Future Perfect, Future Continuous ; np. I visited Rome last year.
+[os pc ?] Jaki czas pokazuje oś? = Past Continuous | Present Continuous, Future Perfect, Past Simple ; np. At 7 pm I was reading.
+[os pp ?] Jaki czas pokazuje oś? = Past Perfect | Future Perfect, Present Perfect Continuous, Future Continuous ; np. The film had started before we arrived.
+[os prs ?] Jaki czas pokazuje oś? = Present Simple | Future Perfect, going to, Past Perfect ; np. I play tennis every Monday.
+[os prc ?] Jaki czas pokazuje oś? = Present Continuous | Future Perfect, going to, Past Perfect ; np. I am writing now.
+[os prp ?] Jaki czas pokazuje oś? = Present Perfect | Future Simple (will), Past Perfect, Future Continuous ; np. I have broken my arm.
+[os prpc ?] Jaki czas pokazuje oś? = Present Perfect Continuous | Present Continuous, Present Simple, Future Continuous ; np. I have been waiting for an hour.
+[os fs ?] Jaki czas pokazuje oś? = Future Simple (will) | Present Simple, Past Perfect, Future Perfect ; np. I will help you.
+[os gt ?] Jaki czas pokazuje oś? = going to | Present Perfect Continuous, Future Simple (will), Past Continuous ; np. I'm going to visit Grandma.
+[os fc ?] Jaki czas pokazuje oś? = Future Continuous | Present Perfect Continuous, Past Simple, Past Continuous ; np. Tomorrow at 5 I will be flying.
+[os fp ?] Jaki czas pokazuje oś? = Future Perfect | Past Continuous, Past Simple, Present Continuous ; np. By Friday I will have finished.
+Która oś pasuje? „I visited Rome last year.” = [os ps] | [os prc], [os fs], [os prp] ; Past Simple
+Która oś pasuje? „At 7 pm I was reading.” = [os pc] | [os fs], [os gt], [os prp] ; Past Continuous
+Która oś pasuje? „The film had started before we arrived.” = [os pp] | [os fc], [os prs], [os pc] ; Past Perfect
+Która oś pasuje? „I play tennis every Monday.” = [os prs] | [os pp], [os prc], [os gt] ; Present Simple
+Która oś pasuje? „I am writing now.” = [os prc] | [os fc], [os pc], [os prp] ; Present Continuous
+Która oś pasuje? „I have broken my arm.” = [os prp] | [os prs], [os fp], [os ps] ; Present Perfect
+Która oś pasuje? „I have been waiting for an hour.” = [os prpc] | [os pc], [os prc], [os fs] ; Present Perfect Continuous
+Która oś pasuje? „I will help you.” = [os fs] | [os gt], [os prs], [os ps] ; Future Simple (will)
+Która oś pasuje? „I'm going to visit Grandma.” = [os gt] | [os ps], [os pp], [os prc] ; going to
+Która oś pasuje? „Tomorrow at 5 I will be flying.” = [os fc] | [os prp], [os gt], [os pp] ; Future Continuous
+Która oś pasuje? „By Friday I will have finished.” = [os fp] | [os pc], [os prp], [os pp] ; Future Perfect

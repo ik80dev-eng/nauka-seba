@@ -1,0 +1,19 @@
+# nazwa: Na mapie: co jest na ___ od Y?
+[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Co jest na północny zachód od domu? ___ = szkoła | park, kościół, sklep ; od domu idź w stronę: północny zachód
+[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Co jest na północny wschód od domu? ___ = park | szkoła, kościół, sklep ; od domu idź w stronę: północny wschód
+[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Co jest na południowy zachód od domu? ___ = kościół | szkoła, park, sklep ; od domu idź w stronę: południowy zachód
+[mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] Co jest na południowy wschód od domu? ___ = sklep | szkoła, park, kościół ; od domu idź w stronę: południowy wschód
+[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Co jest na północny zachód od domu? ___ = boisko | staw, poczta, szkoła ; od domu idź w stronę: północny zachód
+[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Co jest na północ od domu? ___ = staw | boisko, poczta, szkoła ; od domu idź w stronę: północ
+[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Co jest na zachód od domu? ___ = poczta | boisko, staw, szkoła ; od domu idź w stronę: zachód
+[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Co jest na wschód od domu? ___ = szkoła | boisko, staw, poczta ; od domu idź w stronę: wschód
+[mapa ⚽ 🦆 ·/📮 🏠 🏫/· · 🏥] Co jest na południowy wschód od domu? ___ = szpital | boisko, staw, poczta ; od domu idź w stronę: południowy wschód
+[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Co jest na północ od szkoły? ___ = sklep | park, boisko, dom ; od szkoły idź w stronę: północ
+[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Co jest na zachód od szkoły? ___ = park | sklep, boisko, dom ; od szkoły idź w stronę: zachód
+[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Co jest na wschód od szkoły? ___ = boisko | sklep, park, dom ; od szkoły idź w stronę: wschód
+[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Co jest na południowy zachód od szkoły? ___ = dom | sklep, park, boisko ; od szkoły idź w stronę: południowy zachód
+[mapa · 🏪 ·/🌳 🏫 ⚽/🏠 · ⛪] Co jest na południowy wschód od szkoły? ___ = kościół | sklep, park, boisko ; od szkoły idź w stronę: południowy wschód
+[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Co jest na północny zachód od parku? ___ = staw | poczta, szpital, dom ; od parku idź w stronę: północny zachód
+[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Co jest na północny wschód od parku? ___ = poczta | staw, szpital, dom ; od parku idź w stronę: północny wschód
+[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Co jest na południowy zachód od parku? ___ = szpital | staw, poczta, dom ; od parku idź w stronę: południowy zachód
+[mapa 🦆 · 📮/· 🌳 ·/🏥 🏠 ·] Co jest na południe od parku? ___ = dom | staw, poczta, szpital ; od parku idź w stronę: południe

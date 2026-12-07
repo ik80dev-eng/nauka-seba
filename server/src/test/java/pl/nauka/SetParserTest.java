@@ -38,15 +38,32 @@ class SetParserTest {
         assertEquals(4, r.errors().get(0).line());
     }
 
-    /** Każdy zestaw z materiału startowego parsuje się bez błędów (np. „=” w pytaniu rozbiłoby linię). */
+    /** Każdy zestaw z repozytorium (material/) parsuje się bez błędów (np. „=” w pytaniu rozbiłoby linię). */
     @Test
-    void seedSetsParseWithoutErrors() throws Exception {
-        com.fasterxml.jackson.databind.JsonNode root = new com.fasterxml.jackson.databind.ObjectMapper()
-            .readTree(getClass().getResourceAsStream("/seed/materials.json"));
-        for (com.fasterxml.jackson.databind.JsonNode s : root.path("sets")) {
-            SetParser.Result r = SetParser.parse(s.path("text").asText(), s.path("reverse").asBoolean(false));
-            assertEquals(List.of(), r.errors(), "zestaw " + s.path("id").asText());
-            assertTrue(r.items().stream().allMatch(it -> !it.wrong().contains(it.answers().get(0))), "zestaw " + s.path("id").asText());
+    void repoSetsParseWithoutErrors() {
+        pl.nauka.material.MaterialFiles files = new pl.nauka.material.MaterialFiles(new com.fasterxml.jackson.databind.ObjectMapper());
+        int n = 0;
+        for (var a : files.areas()) for (var t : a.topics()) for (var s : t.sets()) {
+            n++;
+            if (s.generated()) { assertTrue(!s.items().isEmpty(), "zestaw " + s.id()); continue; }
+            SetParser.Result r = SetParser.parse(s.text(), s.reverse());
+            assertEquals(List.of(), r.errors(), "zestaw " + s.id());
+            assertTrue(!r.items().isEmpty(), "zestaw " + s.id());
+            assertTrue(r.items().stream().allMatch(it -> !it.wrong().contains(it.answers().get(0))), "zestaw " + s.id());
+            assertTrue(!s.name().equals(s.id()), "zestaw " + s.id() + " bez „# nazwa:”");
         }
+        assertTrue(n > 60);
+    }
+
+    @Test
+    void headerOfSetFile() {
+        var h = pl.nauka.material.MaterialFiles.header("# nazwa: Słówka\n# w-obie-strony: tak\n# poziom: A1\n# tagi: dom, zwierzęta\n# komentarz\nkot = cat\n", "x");
+        assertEquals("Słówka", h.name());
+        assertTrue(h.reverse());
+        assertEquals("A1", h.level());
+        assertEquals(List.of("dom", "zwierzęta"), h.tags());
+        assertEquals("# komentarz\nkot = cat", h.body());
+        assertEquals("# nazwa: Słówka\n# w-obie-strony: tak\n# poziom: A1\n# tagi: dom, zwierzęta\nkot = cat\n",
+            pl.nauka.material.MaterialFiles.withHeader("Słówka", true, "A1", List.of("dom", "zwierzęta"), "kot = cat"));
     }
 }

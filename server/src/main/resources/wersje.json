@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "1.19.0",
+      "date": "2026-12-07",
+      "title": "Materiał w repozytorium, postęp zostaje przy poprawkach",
+      "changes": [
+        "Wszystkie zestawy leżą w katalogu material/ — jeden plik na zestaw; serwer sam wczytuje zmiany po aktualizacji",
+        "Poprawka literówki w pytaniu nie kasuje już postępu ucznia — postęp przechodzi na poprawione pytanie",
+        "Zestawy z repozytorium są tylko do odczytu; do przerobienia — „własna kopia”",
+        "Zestawy własne: eksport do pliku i import, poziom (klasa) i tagi",
+        "Generatory zestawów przeniesione do repozytorium (tools/material/)"
+      ]
+    },
+    {
       "version": "1.18.0",
       "date": "2026-12-07",
       "title": "Panel rodzica: co teraz, ile czasu, jaki etap",

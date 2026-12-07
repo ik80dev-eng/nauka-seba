@@ -1,0 +1,13 @@
+# nazwa: Ciągi figur: co dalej?
+[ciag aNe aEe aSe aWe ?] Co będzie dalej? = [figura aNe] | [figura aEe], [figura aSe], [figura aNf] ; strzałka obraca się w prawo: góra, prawo, dół, lewo — i znowu góra
+[ciag aNf aSf aNf aSf ?] Co będzie dalej? = [figura aNf] | [figura aSf], [figura aEf], [figura aNe] ; na zmianę: w górę, w dół
+[ciag aEe aEe aSe aSe aWe ?] Co będzie dalej? = [figura aWe] | [figura aNe], [figura aSe], [figura aEe] ; każdy kierunek dwa razy, obrót w prawo
+[ciag o1e o2e o3e ?] Co będzie dalej? = [figura o4e] | [figura o3e], [figura o1e], [figura o4f] ; za każdym razem o jedno koło więcej
+[ciag s1f s1e s1f s1e ?] Co będzie dalej? = [figura s1f] | [figura s1e], [figura s1h], [figura o1f] ; na zmianę pełny i pusty
+[ciag t1e t2h t3f t1e t2h ?] Co będzie dalej? = [figura t3f] | [figura t3e], [figura t1e], [figura t2f] ; powtarza się trójka: 1 pusty, 2 szare, 3 pełne
+[ciag o1f s1f t1f o1f s1f ?] Co będzie dalej? = [figura t1f] | [figura o1f], [figura d1f], [figura t1e] ; powtarza się: koło, kwadrat, trójkąt
+[ciag d4f d3f d2f ?] Co będzie dalej? = [figura d1f] | [figura d4f], [figura d2f], [figura d1e] ; za każdym razem o jeden romb mniej
+[ciag o1e s2e t3e ?] Co będzie dalej? = [figura d4e] | [figura o4e], [figura d3e], [figura t4e] ; kształt się zmienia (koło, kwadrat, trójkąt, romb), a figur przybywa o jedną
+[ciag x1e x1h x1f x2e x2h ?] Co będzie dalej? = [figura x2f] | [figura x3e], [figura x2e], [figura x1f] ; wypełnienie: puste, szare, pełne — po pełnym przybywa gwiazdka
+[ciag aNe aNf aEe aEf aSe ?] Co będzie dalej? = [figura aSf] | [figura aSe], [figura aWe], [figura aWf] ; każdy kierunek najpierw pusty, potem pełny — potem obrót w prawo
+[ciag s1e s1e s2e s2e s3e ?] Co będzie dalej? = [figura s3e] | [figura s4e], [figura s2e], [figura s3f] ; każda liczba kwadratów pojawia się dwa razy

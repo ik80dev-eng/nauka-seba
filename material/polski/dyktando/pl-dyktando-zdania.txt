@@ -1,0 +1,17 @@
+# nazwa: Dyktando: zdania
+[dyktuj Ala ma kota.] Napisz zdanie, które słyszysz. = Ala ma kota. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Żółw je sałatę.] Napisz zdanie, które słyszysz. = Żółw je sałatę. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Na drzewie siedzi ptak.] Napisz zdanie, które słyszysz. = Na drzewie siedzi ptak. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Mama piecze chleb.] Napisz zdanie, które słyszysz. = Mama piecze chleb. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Hipopotam lubi wodę.] Napisz zdanie, które słyszysz. = Hipopotam lubi wodę. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj W ogrodzie rosną róże.] Napisz zdanie, które słyszysz. = W ogrodzie rosną róże. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Tomek jedzie na hulajnodze.] Napisz zdanie, które słyszysz. = Tomek jedzie na hulajnodze. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Kraków leży nad Wisłą.] Napisz zdanie, które słyszysz. = Kraków leży nad Wisłą. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj W maju jest ciepło.] Napisz zdanie, które słyszysz. = W maju jest ciepło. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Chomik śpi w klatce.] Napisz zdanie, które słyszysz. = Chomik śpi w klatce. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Babcia pije herbatę.] Napisz zdanie, które słyszysz. = Babcia pije herbatę. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Mój przyjaciel ma psa.] Napisz zdanie, które słyszysz. = Mój przyjaciel ma psa. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Nie lubię burzy.] Napisz zdanie, które słyszysz. = Nie lubię burzy. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Grzyby rosną w lesie.] Napisz zdanie, które słyszysz. = Grzyby rosną w lesie. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Wrzesień to początek szkoły.] Napisz zdanie, które słyszysz. = Wrzesień to początek szkoły. ; zdanie zaczynamy wielką literą i kończymy kropką
+[dyktuj Królik je marchewkę.] Napisz zdanie, które słyszysz. = Królik je marchewkę. ; zdanie zaczynamy wielką literą i kończymy kropką

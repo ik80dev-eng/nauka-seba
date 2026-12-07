@@ -1,0 +1,25 @@
+# nazwa: Activities: czynności (What are you doing?)
+[obraz ang/1f3ca.svg] What are you doing? I'm ___. = swimming | running, surfing, walking ; pływam
+[obraz ang/1f6b4.svg] What are you doing? I'm ___. = riding a bike | writing, playing the guitar, playing computer games ; jadę na rowerze
+[obraz ang/1f3c3.svg] What are you doing? I'm ___. = running | dancing, walking, eating ; biegam
+[obraz ang/1f3a8.svg] What are you doing? I'm ___. = painting | writing, reading, surfing ; maluję
+[obraz ang/1f3a4.svg] What are you doing? I'm ___. = singing | dancing, playing the piano, fishing ; śpiewam
+[obraz ang/1f483.svg] What are you doing? I'm ___. = dancing | riding a bike, playing the guitar, fishing ; tańczę
+[obraz ang/1f634.svg] What are you doing? I'm ___. = sleeping | cooking, playing the piano, eating ; śpię
+[obraz ang/1f9d7.svg] What are you doing? I'm ___. = climbing | cleaning, fishing, playing the guitar ; wspinam się
+[obraz ang/26f7.svg] What are you doing? I'm ___. = skiing | skating, surfing, having a bath ; jeżdżę na nartach
+[obraz ang/26f8.svg] What are you doing? I'm ___. = skating | dancing, skiing, doing yoga ; jeżdżę na łyżwach
+[obraz ang/1f3a3.svg] What are you doing? I'm ___. = fishing | walking, painting, surfing ; łowię ryby
+[obraz ang/270d.svg] What are you doing? I'm ___. = writing | painting, reading, riding a bike ; piszę
+[obraz ang/1f3ae.svg] What are you doing? I'm ___. = playing computer games | singing, climbing, playing football ; gram w gry komputerowe
+[obraz ang/26bd.svg] What are you doing? I'm ___. = playing football | playing computer games, surfing, running ; gram w piłkę nożną
+[obraz ang/1f6c0.svg] What are you doing? I'm ___. = having a bath | dancing, cleaning, playing computer games ; biorę kąpiel
+[obraz ang/1f9f9.svg] What are you doing? I'm ___. = cleaning | reading, skiing, singing ; sprzątam
+[obraz ang/1f3c4.svg] What are you doing? I'm ___. = surfing | swimming, skiing, cleaning ; surfuję
+[obraz ang/1f9d8.svg] What are you doing? I'm ___. = doing yoga | playing the guitar, playing football, writing ; ćwiczę jogę
+[obraz ang/1f4da.svg] What are you doing? I'm ___. = reading | sleeping, writing, having a bath ; czytam
+[obraz ang/1f3b9.svg] What are you doing? I'm ___. = playing the piano | singing, playing the guitar, running ; gram na pianinie
+[obraz ang/1f6b6.svg] What are you doing? I'm ___. = walking | running, climbing, skating ; spaceruję
+[obraz ang/1f9d1-200d-1f373.svg] What are you doing? I'm ___. = cooking | cleaning, eating, surfing ; gotuję
+[obraz ang/1f37d.svg] What are you doing? I'm ___. = eating | sleeping, cooking, skating ; jem
+[obraz ang/1f3b8.svg] What are you doing? I'm ___. = playing the guitar | singing, playing the piano, dancing ; gram na gitarze

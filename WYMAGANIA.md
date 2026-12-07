@@ -81,6 +81,8 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-65](#r-65) | Angielski | Słownictwo: IT, AI, Java, Spring | MOŻE | E2 | zrobione |
 | [R-66](#r-66) | Angielski | Słowa o podobnej wymowie | POWINNA | E2 | zrobione |
 | [R-67](#r-67) | Panel rodzica | Co uczeń robi teraz, czas nauki, etap celu | POWINNA | E2 | zrobione |
+| [R-68](#r-68) | Materiał | Materiał jako pliki w repozytorium | MUSI | E2 | zrobione |
+| [R-69](#r-69) | Materiał | Postęp ucznia zostaje przy poprawkach treści | MUSI | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1221,6 +1223,34 @@ Karta „Co ostatnio” w zakładce Cele: „uczy się teraz” (odświeżane co
 
 Historia:
 - 2026-12-07: dodane i zrobione na prośbę rodzica (wersja 1.18.0): GET /api/stats/time
+
+### R-68
+
+**Materiał jako pliki w repozytorium**
+
+- Obszar: Materiał
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Jedno źródło prawdy dla materiału: katalog material/ w repozytorium — struktura.json (obszary, tematy, kolejność zestawów) i jeden plik na zestaw (&lt;obszar&gt;/&lt;temat&gt;/&lt;zestaw&gt;.txt z nagłówkiem „# nazwa:”, opcjonalnie „# w-obie-strony:”, „# poziom:”, „# tagi:”; zestawy generowane jako .json). Generatory zestawów w tools/material/ (wspólna biblioteka lib.py). Serwer przy starcie dodaje nowe zestawy, aktualizuje zmienione (skrót pliku), a usunięte z repozytorium zostawia jako własne. Zestawy z repozytorium w panelu są tylko do odczytu; rodzic robi „własną kopię”. Zestawy własne żyją w bazie, z eksportem do pliku i importem (eksport zawiera gotowe pliki do katalogu material/).
+
+Historia:
+- 2026-12-07: zatwierdzone po analizie zarządzania treścią; zrobione w wersji 1.19.0
+
+### R-69
+
+**Postęp ucznia zostaje przy poprawkach treści**
+
+- Obszar: Materiał
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Klucz pytania to „pytanie→pierwsza odpowiedź”, więc poprawka literówki zmieniała klucz i gubiła postęp. Przy zapisie zestawu (z panelu albo z repozytorium) stare pytania dopasowuje się do nowych: ten sam klucz; to samo pytanie po ujednoliceniu; to samo pytanie z inną odpowiedzią; ta sama odpowiedź i podobne pytanie (≥ 60%); to samo miejsce i podobne (≥ 40%). Postęp, poznane pytania i historia odpowiedzi przechodzą na nowy klucz. Podgląd przed zapisem pokazuje: bez zmian, poprawione (stare → nowe), nowe, usunięte i ile wpisów postępu by przepadło.
+
+Historia:
+- 2026-12-07: zatwierdzone po analizie zarządzania treścią; zrobione w wersji 1.19.0 (POST /api/sets/{id}/preview)
 
 ## Analizy
 - 2026-12-07: zrobione (wersja 1.16.1): e2e/ z Playwright — pierwsze uruchomienie, rodzic i cel, runda nauki z poprawą błędu i wznowieniem, seria dni, dyktando, statystyki i kopia; w CI na kontenerze z obrazu. Testy od razu wykryły dwa błędy postępu po przerwie (poprawione)

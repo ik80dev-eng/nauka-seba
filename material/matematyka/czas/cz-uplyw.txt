@@ -1,0 +1,16 @@
+# nazwa: Upływ czasu: ile minut, o której
+Od 8:15 do 9:40 mija ___ min = 85 | 125, 95, 75 ; do pełnej godziny i dalej: 8:15 → 9:00 → 9:40
+Od 7:50 do 8:20 mija ___ min = 30 | 70, 40, 20 ; do pełnej godziny i dalej: 7:50 → 8:00 → 8:20
+Od 10:45 do 11:30 mija ___ min = 45 | 85, 55, 35 ; do pełnej godziny i dalej: 10:45 → 11:00 → 11:30
+Od 14:40 do 16:05 mija ___ min = 85 | 165, 95, 75 ; do pełnej godziny i dalej: 14:40 → 15:00 → 16:05
+Od 12:20 do 13:05 mija ___ min = 45 | 85, 55, 35 ; do pełnej godziny i dalej: 12:20 → 13:00 → 13:05
+Lekcja zaczyna się o 8:00 i trwa 45 min. Kończy się o ___ = 8:45 | 9:45, 8:15, 8:55 ; 8:00 + 45 min
+Film zaczyna się o 18:30 i trwa 1 h 45 min. Kończy się o ___ = 20:15 | 21:15, 19:45, 18:75 ; 18:30 + 1 h 45 min
+Mecz zaczyna się o 17:00 i trwa 90 min. Kończy się o ___ = 18:30 | 19:30, 18:00, 18:40 ; 17:00 + 1 h 30 min
+Wycieczka rowerowa zaczyna się o 9:40 i trwa 35 min. Kończy się o ___ = 10:15 | 11:15, 9:45, 9:75 ; 9:40 + 35 min
+Przerwa trwa 10 min i kończy się o 9:55. Zaczęła się o ___ = 9:45 | 10:05, 9:50 ; 9:55 − 10 min
+Jest 11:50. Za 25 min będzie ___ = 12:15 | 11:75, 12:25 ; 11:50 + 10 min = 12:00, + 15 min
+Jest 15:10. 40 min temu była ___ = 14:30 | 14:70, 15:50 ; 15:10 − 10 min = 15:00, − 30 min
+Od 21:00 do 7:00 rano mija ___ h = 10 | 14, 8 ; 21 → 24 to 3 h, 0 → 7 to 7 h
+Seba zasypia o 21:30 i wstaje o 7:00. Śpi ___ = 9 h 30 min / 9 h 30 / 570 min | 10 h 30 min, 8 h 30 min ; 21:30 → 24:00 to 2 h 30 min, plus 7 h
+Od 22:30 do 6:30 rano mija ___ h = 8 | 16, 9 ; 22:30 → 0:30 to 2 h, potem 6 h

@@ -30,7 +30,11 @@ CREATE TABLE IF NOT EXISTS item_set (
     source_text TEXT,                    -- tekst w formacie importu, NULL = materiał generowany
     version     INTEGER NOT NULL DEFAULT 1,
     sort        INTEGER NOT NULL DEFAULT 0,
-    updated_at  TEXT NOT NULL
+    updated_at  TEXT NOT NULL,
+    origin      TEXT NOT NULL DEFAULT 'wlasny',  -- 'repo' = z katalogu material/ (R-68), 'wlasny' = zestaw rodzica
+    repo_hash   TEXT,                    -- skrót pliku z repozytorium: zmiana = aktualizacja przy starcie
+    level       TEXT,                    -- klasa / poziom (np. „kl. 5”, „A2”)
+    tags        TEXT NOT NULL DEFAULT '[]'  -- JSON: ["gramatyka"]
 );
 CREATE TABLE IF NOT EXISTS item (
     set_id   TEXT    NOT NULL REFERENCES item_set(id),

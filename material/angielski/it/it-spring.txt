@@ -1,0 +1,25 @@
+# nazwa: Spring
+„bean (obiekt zarządzany przez Springa)” — po angielsku? = bean | security, to map, to autowire ; bean — Spring creates the bean for you.
+„wstrzykiwanie zależności” — po angielsku? = dependency injection | property, transaction, bean ; dependency injection — Dependency injection gives the class what it needs.
+„kontroler (obsługuje żądania)” — po angielsku? = controller | response, service, to autowire ; controller — The controller handles GET /api/home.
+„serwis (logika biznesowa)” — po angielsku? = service | dependency injection, request, to map ; service — Put the logic in a service.
+„repozytorium (dostęp do danych)” — po angielsku? = repository | security, health check, endpoint ; repository — The repository reads users from the database.
+„punkt końcowy API” — po angielsku? = endpoint | transaction, repository, query ; endpoint — This endpoint returns the list of goals.
+„żądanie” — po angielsku? = request | query, health check, to inject ; request — The browser sends a request.
+„odpowiedź” — po angielsku? = response | scheduler, transaction, starter ; response — The server sends a JSON response.
+„konfiguracja” — po angielsku? = configuration | to inject, controller, response ; configuration — The configuration is in application.properties.
+„właściwość (ustawienie)” — po angielsku? = property | scheduler, query, to map ; property — Set the property server.port.
+„zależność (biblioteka)” — po angielsku? = dependency | property, to map, profile ; dependency — Add the dependency to pom.xml.
+„bezpieczeństwo” — po angielsku? = security | endpoint, query, to map ; security — Spring Security protects the admin page.
+„uwierzytelnianie (kim jesteś)” — po angielsku? = authentication | configuration, property, health check ; authentication — Authentication checks your password.
+„autoryzacja (co ci wolno)” — po angielsku? = authorization | authentication, context, request ; authorization — Authorization decides if you can see the page.
+„wstrzyknąć automatycznie” — po angielsku? = to autowire / autowire | property, repository, to map ; to autowire — Spring autowires the repository.
+„harmonogram zadań” — po angielsku? = scheduler | query, configuration, starter ; scheduler — The scheduler makes a backup at 3 am.
+„transakcja” — po angielsku? = transaction | scheduler, request, authorization ; transaction — The transaction saves both records or none.
+„zapytanie (do bazy)” — po angielsku? = query | to map, service, transaction ; query — This query counts students.
+„mapować, przypisać” — po angielsku? = to map / map | bean, context, authentication ; to map — Map the URL to a method.
+„starter (gotowy zestaw zależności)” — po angielsku? = starter | bean, query, dependency injection ; starter — Add the web starter.
+„kontekst aplikacji” — po angielsku? = context | transaction, authentication, query ; context — The application context holds all beans.
+„profil (zestaw ustawień)” — po angielsku? = profile | to map, service, scheduler ; profile — Use the test profile for tests.
+„sprawdzenie stanu” — po angielsku? = health check | controller, to inject, endpoint ; health check — The health check returns ok.
+„wstrzyknąć” — po angielsku? = to inject / inject | controller, query, to autowire ; to inject — Inject the service into the controller.

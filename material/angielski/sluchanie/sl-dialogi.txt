@@ -1,0 +1,13 @@
+# nazwa: Słuchanie: dialogi
+[słuchaj Tom: Hi Anna! Where are you going? Anna: To the library. I want to borrow a book about horses.] Why is Anna going to the library? = She wants to borrow a book. | She wants to buy a horse., She wants to meet Tom., She works there. ; borrow a book — wypożyczyć książkę
+[słuchaj Waiter: What would you like? Boy: A cheese sandwich and a glass of water, please.] What does the boy want to drink? = water / a glass of water | milk, juice, tea ; a glass of water — szklanka wody
+[słuchaj Mum: Where's your jacket, Leo? Leo: I think it's in my bedroom, on the bed.] Where is Leo's jacket? = on the bed | under the bed, in the kitchen, in the car ; on the bed — na łóżku
+[słuchaj Girl: How much is this T-shirt? Man: It's eight pounds. Girl: OK, I'll take it.] How much is the T-shirt? = 8 pounds / eight pounds / 8 | 18 pounds, 80 pounds, 9 pounds ; eight — osiem
+[słuchaj Kate: Can you come to my party on Saturday? Ben: Sorry, I can't. I'm visiting my grandma.] Why can't Ben go to the party? = He is visiting his grandma. | He is ill., He has got a test., He doesn't like parties. ; visiting my grandma — odwiedzam babcię
+[słuchaj Dad: What time is the film? Son: It starts at half past six. Dad: OK, let's leave at six.] When does the film start? = 6:30 / at half past six / 18:30 | 6:00, 7:30, 5:30 ; half past six — wpół do siódmej
+[słuchaj Teacher: Open your books at page twenty-four, please. Pupil: Page fourteen? Teacher: No, twenty-four.] Which page? = 24 / twenty-four | 14, 40, 4 ; twenty-four — dwadzieścia cztery
+[słuchaj Amy: What's your favourite animal? Jack: I love giraffes because they are so tall.] What is Jack's favourite animal? = [ang 1f992] | [ang 1f418], [ang 1f981], [ang 1f412] ; giraffe — żyrafa
+[słuchaj Lucy: Do you play any sports? Max: Yes, I play tennis on Mondays and I go swimming on Fridays.] What does Max do on Fridays? = He goes swimming. | He plays tennis., He plays football., He goes skiing. ; on Fridays — w piątki
+[słuchaj Mum: Is it cold outside? Sara: Yes, very cold and windy. Wear your hat and scarf!] What's the weather like? = cold and windy | hot and sunny, warm and rainy, snowy ; cold and windy — zimno i wietrznie
+[słuchaj Boy: Excuse me, where is the post office? Woman: Go straight on and turn left. It's next to the bank.] Where is the post office? = next to the bank | behind the bank, opposite the school, next to the park ; next to — obok
+[słuchaj Grandpa: What do you want for your birthday, Ola? Ola: A new skateboard, please! My old one is broken.] What does Ola want? = [ang 1f6f9] | [ang 1f6b2], [ang 26bd], [ang 1fa81] ; skateboard — deskorolka

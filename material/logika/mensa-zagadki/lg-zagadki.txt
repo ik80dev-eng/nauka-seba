@@ -1,0 +1,25 @@
+# nazwa: Zagadki logiczne
+Ala jest wyższa od Basi. Basia jest wyższa od Celiny. Kto jest najniższy? = Celina | Ala, Basia, nie wiadomo ; Ala > Basia > Celina
+Tomek jest starszy od Jacka, a Jacek jest starszy od Piotra. Kto jest najstarszy? = Tomek | Jacek, Piotr, nie wiadomo ; Tomek > Jacek > Piotr
+Wszystkie koty mają wąsy. Mruczek jest kotem. Czy Mruczek ma wąsy? = tak | nie, nie wiadomo, tylko czasem ; skoro każdy kot ma wąsy, to Mruczek też
+Wszystkie róże są kwiatami. Niektóre kwiaty szybko więdną. Czy z tego wynika, że wszystkie róże szybko więdną? = nie | tak, tylko czerwone, tylko zimą ; „niektóre kwiaty” to nie muszą być róże
+W klasie jest 12 dziewczynek i dwa razy więcej chłopców. Ilu uczniów jest w klasie? = 36 | 24, 14, 48 ; chłopców 24, razem 12 + 24
+Tata ma 40 lat, a syn 10. Za ile lat tata będzie 3 razy starszy od syna? = 5 | 10, 3, 20 ; za 5 lat: 45 i 15, a 45 = 3·15
+Jeśli wczoraj był poniedziałek, to jaki dzień będzie pojutrze? = czwartek | środa, piątek, wtorek ; dziś wtorek, jutro środa, pojutrze czwartek
+Ślimak wspina się na słup wysokości 5 m. W dzień wchodzi 3 m, w nocy zsuwa się 2 m. Którego dnia dotrze na szczyt? = 3 / trzeciego | 5, 4, 2 ; po 1. dniu i nocy: 1 m, po 2.: 2 m, 3. dnia: 2 + 3 = 5 m — szczyt, zanim zsunie się w nocy
+W szufladzie są 4 czerwone i 4 niebieskie skarpetki. Ile trzeba wyjąć po ciemku, żeby mieć na pewno dwie w tym samym kolorze? = 3 | 2, 5, 8 ; dwie mogą być różne, ale trzecia na pewno pasuje do jednej z nich
+Mama ma trzy córki, a każda córka ma jednego brata. Ile dzieci ma mama? = 4 | 6, 3, 5 ; wszystkie córki mają tego samego brata
+Cegła waży 1 kg i jeszcze pół cegły. Ile kilogramów waży cała cegła? = 2 | 1.5, 1, 3 ; pół cegły = 1 kg, więc cała = 2 kg
+Ile nóg mają razem 3 kury i 2 psy? = 14 | 10, 12, 20 ; 3·2 + 2·4
+A mówi: „B kłamie”. B mówi: „C kłamie”. C mówi: „A i B kłamią”. Kto mówi prawdę? = B | A, C, nikt ; gdyby C mówił prawdę, A kłamałby, więc B mówiłby prawdę — sprzeczność. Więc C kłamie, B mówi prawdę, A kłamie
+Ania, Bartek i Celina siedzą w rzędzie. Bartek nie siedzi na końcu. Kto siedzi w środku? = Bartek | Ania, Celina, nie wiadomo ; jeśli nie na końcu, to w środku
+Liczba dwucyfrowa: suma cyfr to 9, a pierwsza cyfra jest 2 razy większa od drugiej. Jaka to liczba? = 63 | 36, 72, 81 ; 6 + 3 = 9 i 6 = 2·3
+Pięć maszyn robi pięć zabawek w pięć minut. Ile minut potrzebuje 100 maszyn na 100 zabawek? = 5 | 100, 20, 1 ; jedna maszyna robi jedną zabawkę w 5 minut
+Ola stoi w kolejce piąta od początku i piąta od końca. Ile osób stoi w kolejce? = 9 | 10, 8, 11 ; 4 przed nią + Ola + 4 za nią
+Zosia przeczytała połowę książki i jeszcze 20 stron. Zostało jej 30 stron. Ile stron ma książka? = 100 | 50, 80, 60 ; druga połowa = 20 + 30 = 50 stron
+Trzy koty łapią trzy myszy w trzy minuty. Ile myszy złapie 6 kotów w 6 minut? = 12 | 6, 9, 36 ; 1 kot łapie 1 mysz w 3 minuty → w 6 minut 2 myszy, 6 kotów: 12
+Kasia ma tyle samo braci, co sióstr. Jej brat ma dwa razy więcej sióstr niż braci. Ile dzieci jest w rodzinie? = 7 | 6, 5, 8 ; 4 dziewczynki i 3 chłopców: Kasia ma 3 siostry i 3 braci, brat ma 4 siostry i 2 braci
+Pociąg ma 6 wagonów. Ile wagonów jest między wagonem 2 a wagonem 5? = 2 | 3, 4, 1 ; między nimi są wagony 3 i 4
+Z kranu kapie i co minutę poziom wody w wannie się podwaja. Wanna jest pełna po 10 minutach. Po ilu minutach była pełna w połowie? = 9 | 5, 8, 2 ; minutę przed pełną — bo potem się podwoiło
+Ile jest prostokątów na tablicy szachowej 2×1 (dwa kwadraty obok siebie)? = 3 | 2, 1, 4 ; dwa małe kwadraty i jeden duży prostokąt z obu
+Jestem liczbą. Jeśli mnie podwoisz i dodasz 4, wyjdzie 20. Jaka to liczba? = 8 | 12, 10, 6 ; 20 − 4 = 16, 16 : 2 = 8

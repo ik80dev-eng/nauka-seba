@@ -1,0 +1,26 @@
+# nazwa: Java
+„klasa” — po angielsku? = class | array, loop, inheritance ; class — Every Java program has at least one class.
+„obiekt” — po angielsku? = object | method, stream, interface ; object — A dog object has a name and an age.
+„metoda” — po angielsku? = method | to return, interface, stream ; method — The method returns the sum.
+„zmienna” — po angielsku? = variable | static, stream, boolean ; variable — Store the score in a variable.
+„interfejs” — po angielsku? = interface | method, garbage collector, to compile ; interface — The class implements an interface.
+„dziedziczenie” — po angielsku? = inheritance | to compile, parameter, array ; inheritance — Inheritance lets a class reuse code.
+„wyjątek (błąd w czasie działania)” — po angielsku? = exception | inheritance, thread, class ; exception — The method throws an exception.
+„skompilować” — po angielsku? = to compile / compile | parameter, static, thread ; to compile — Compile the code before you run it.
+„pętla” — po angielsku? = loop | object, inheritance, to compile ; loop — Use a for loop to count to ten.
+„tablica” — po angielsku? = array | loop, boolean, static ; array — The array holds five numbers.
+„napis, łańcuch znaków” — po angielsku? = string | thread, null, generic type ; string — "Hello" is a string.
+„liczba całkowita” — po angielsku? = integer | inheritance, constructor, thread ; integer — int stores an integer.
+„wartość logiczna (prawda/fałsz)” — po angielsku? = boolean | to compile, method, package ; boolean — A boolean is true or false.
+„konstruktor” — po angielsku? = constructor | annotation, boolean, interface ; constructor — The constructor sets the name.
+„pakiet” — po angielsku? = package | to return, exception, stream ; package — Put the classes in one package.
+„zwracać (wynik)” — po angielsku? = to return / return | class, boolean, static ; to return — The method returns a number.
+„parametr” — po angielsku? = parameter | private, stream, null ; parameter — The method takes two parameters.
+„brak wartości (null)” — po angielsku? = null | string, package, stream ; null — Check if the value is null.
+„statyczny (należy do klasy)” — po angielsku? = static | exception, variable, annotation ; static — main is a static method.
+„prywatny” — po angielsku? = private | stream, thread, variable ; private — Make the field private.
+„typ generyczny” — po angielsku? = generic type | exception, to compile, boolean ; generic type — List<String> uses a generic type.
+„strumień (danych)” — po angielsku? = stream | method, array, null ; stream — Use a stream to filter the list.
+„odśmiecacz pamięci” — po angielsku? = garbage collector | string, loop, thread ; garbage collector — The garbage collector frees memory.
+„wątek” — po angielsku? = thread | class, integer, parameter ; thread — This task runs in a separate thread.
+„adnotacja” — po angielsku? = annotation | method, object, package ; annotation — @Override is an annotation.

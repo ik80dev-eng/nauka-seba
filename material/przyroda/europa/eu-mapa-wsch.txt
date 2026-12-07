@@ -1,0 +1,24 @@
+# nazwa: Mapa: Europa Środkowa, Wschodnia i Bałkany
+[europa pl] Jaki kraj jest zaznaczony na mapie? = Polska | Niemcy, Czechy, Słowacja ; stolica: Warszawa
+[europa cz] Jaki kraj jest zaznaczony na mapie? = Czechy / Republika Czeska | Polska, Niemcy, Austria ; stolica: Praga
+[europa sk] Jaki kraj jest zaznaczony na mapie? = Słowacja | Polska, Czechy, Austria ; stolica: Bratysława
+[europa hu] Jaki kraj jest zaznaczony na mapie? = Węgry | Austria, Słowacja, Ukraina ; stolica: Budapeszt
+[europa si] Jaki kraj jest zaznaczony na mapie? = Słowenia | Włochy, Austria, Węgry ; stolica: Lublana
+[europa hr] Jaki kraj jest zaznaczony na mapie? = Chorwacja | Słowenia, Węgry, Serbia ; stolica: Zagrzeb
+[europa ba] Jaki kraj jest zaznaczony na mapie? = Bośnia i Hercegowina / Bośnia | Chorwacja, Serbia, Czarnogóra ; stolica: Sarajewo
+[europa rs] Jaki kraj jest zaznaczony na mapie? = Serbia | Węgry, Rumunia, Bułgaria ; stolica: Belgrad
+[europa me] Jaki kraj jest zaznaczony na mapie? = Czarnogóra | Chorwacja, Bośnia i Hercegowina, Serbia ; stolica: Podgorica
+[europa xk] Jaki kraj jest zaznaczony na mapie? = Kosowo | Serbia, Czarnogóra, Albania ; stolica: Prisztina
+[europa al] Jaki kraj jest zaznaczony na mapie? = Albania | Czarnogóra, Kosowo, Macedonia Północna ; stolica: Tirana
+[europa mk] Jaki kraj jest zaznaczony na mapie? = Macedonia Północna / Macedonia | Serbia, Kosowo, Albania ; stolica: Skopje
+[europa gr] Jaki kraj jest zaznaczony na mapie? = Grecja | Albania, Macedonia Północna, Bułgaria ; stolica: Ateny
+[europa bg] Jaki kraj jest zaznaczony na mapie? = Bułgaria | Rumunia, Serbia, Macedonia Północna ; stolica: Sofia
+[europa ro] Jaki kraj jest zaznaczony na mapie? = Rumunia | Węgry, Ukraina, Mołdawia ; stolica: Bukareszt
+[europa md] Jaki kraj jest zaznaczony na mapie? = Mołdawia | Rumunia, Ukraina, Szwecja ; stolica: Kiszyniów
+[europa ua] Jaki kraj jest zaznaczony na mapie? = Ukraina | Polska, Słowacja, Węgry ; stolica: Kijów
+[europa by] Jaki kraj jest zaznaczony na mapie? = Białoruś | Polska, Litwa, Łotwa ; stolica: Mińsk
+[europa lt] Jaki kraj jest zaznaczony na mapie? = Litwa | Łotwa, Białoruś, Polska ; stolica: Wilno
+[europa lv] Jaki kraj jest zaznaczony na mapie? = Łotwa | Estonia, Litwa, Białoruś ; stolica: Ryga
+[europa ee] Jaki kraj jest zaznaczony na mapie? = Estonia | Łotwa, Rosja, Finlandia ; stolica: Tallin
+[europa ru] Jaki kraj jest zaznaczony na mapie? = Rosja | Ukraina, Białoruś, Estonia ; stolica: Moskwa
+[europa cy] Jaki kraj jest zaznaczony na mapie? = Cypr | Grecja, Malta, Słowacja ; stolica: Nikozja

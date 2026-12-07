@@ -1,0 +1,32 @@
+# nazwa: Kierunki: kompas, Słońce, prawa i lewa ręka
+Na mapie północ jest zwykle na ___ = górze / u góry | dole, prawo ; na mapie: góra = północ
+Na mapie południe jest na ___ = dole / u dołu | górze, lewo ; przeciwnie do północy
+Na mapie wschód jest po ___ stronie = prawej | lewej ; N u góry → E po prawej
+Na mapie zachód jest po ___ stronie = lewej | prawej ; N u góry → W po lewej
+Słońce wschodzi na ___ = wschodzie | zachodzie, północy ; wschód — tam słońce wschodzi
+Słońce zachodzi na ___ = zachodzie | wschodzie, południu ; zachód — tam słońce zachodzi
+W Polsce w południe Słońce jest na ___ = południu | północy, wschodzie ; stąd nazwa: południe
+Igła kompasu wskazuje ___ = północ | południe, wschód ; czerwony koniec igły → północ
+Przeciwny kierunek do północy to ___ = południe | wschód, zachód
+Przeciwny kierunek do wschodu to ___ = zachód | północ, południe
+Skrót N oznacza ___ = północ | południe, zachód ; N = North
+Skrót S oznacza ___ = południe | północ, wschód ; S = South
+Skrót E oznacza ___ = wschód | zachód, północ ; E = East
+Skrót W oznacza ___ = zachód | wschód, południe ; W = West
+Kierunek między północą a wschodem to ___ = północny wschód | północny zachód, południowy wschód ; NE
+Kierunek między południem a zachodem to ___ = południowy zachód | południowy wschód, północny zachód ; SW
+Skrót NW oznacza ___ = północny zachód | północny wschód, południowy zachód ; N + W
+Skrót SE oznacza ___ = południowy wschód | południowy zachód, północny wschód ; S + E
+Stoisz twarzą na północ. Po prawej ręce masz ___ = wschód | zachód, południe ; zgodnie ze wskazówkami zegara: N → E → S → W
+Stoisz twarzą na wschód. Po prawej ręce masz ___ = południe | północ, zachód ; zgodnie ze wskazówkami zegara: N → E → S → W
+Stoisz twarzą na południe. Po prawej ręce masz ___ = zachód | wschód, północ ; zgodnie ze wskazówkami zegara: N → E → S → W
+Stoisz twarzą na zachód. Po prawej ręce masz ___ = północ | południe, wschód ; zgodnie ze wskazówkami zegara: N → E → S → W
+Stoisz twarzą na północ. Po lewej ręce masz ___ = zachód | wschód, południe ; w lewo = przeciwnie do wskazówek zegara
+Stoisz twarzą na północ. Za plecami masz ___ = południe | wschód, zachód ; za plecami = kierunek przeciwny
+Stoisz twarzą na wschód. Po lewej ręce masz ___ = północ | południe, zachód ; w lewo = przeciwnie do wskazówek zegara
+Stoisz twarzą na wschód. Za plecami masz ___ = zachód | południe, północ ; za plecami = kierunek przeciwny
+Idziesz na północ i skręcasz w prawo. Teraz idziesz na ___ = wschód | zachód, południe ; w prawo: N → E → S → W
+Idziesz na zachód i skręcasz w lewo. Teraz idziesz na ___ = południe | północ, wschód ; w lewo: N → W → S → E
+Idziesz na południe i skręcasz w prawo. Teraz idziesz na ___ = zachód | wschód, północ ; w prawo: N → E → S → W
+Idziesz na wschód i skręcasz w lewo. Teraz idziesz na ___ = północ | południe, zachód ; w lewo: N → W → S → E
+Idziesz na zachód i zawracasz. Teraz idziesz na ___ = wschód | północ, zachód ; zawrócić = iść w przeciwną stronę

@@ -1,0 +1,25 @@
+# nazwa: AI: sztuczna inteligencja
+„sztuczna inteligencja” — po angielsku? = artificial intelligence | hallucination, machine learning, to recognise ; artificial intelligence — Artificial intelligence can translate texts.
+„uczenie maszynowe” — po angielsku? = machine learning | accuracy, neural network, to generate ; machine learning — Machine learning finds patterns in data.
+„model (wytrenowany program AI)” — po angielsku? = model | robot, token, fine-tuning ; model — This model can recognise cats.
+„trenowanie (uczenie modelu)” — po angielsku? = training | prompt, prediction, to generate ; training — Training a big model takes weeks.
+„zbiór danych” — po angielsku? = dataset | algorithm, bias, chatbot ; dataset — We need a bigger dataset.
+„sieć neuronowa” — po angielsku? = neural network | prediction, image recognition, to generate ; neural network — A neural network has many layers.
+„polecenie dla AI” — po angielsku? = prompt | hallucination, token, agent ; prompt — Write a clear prompt to get a good answer.
+„token (kawałek tekstu)” — po angielsku? = token | speech recognition, prompt, image recognition ; token — The text has 500 tokens.
+„czatbot” — po angielsku? = chatbot | token, inference, prediction ; chatbot — I asked the chatbot about dinosaurs.
+„zmyślenie (błędna odpowiedź AI)” — po angielsku? = hallucination | prompt, dataset, bias ; hallucination — Check the facts — it could be a hallucination.
+„trafność, dokładność” — po angielsku? = accuracy | to recognise, machine learning, overfitting ; accuracy — The model's accuracy is 95%.
+„przewidywanie, prognoza” — po angielsku? = prediction | model, chatbot, neural network ; prediction — The prediction was correct.
+„rozpoznawać” — po angielsku? = to recognise / recognise | training, algorithm, bias ; to recognise — The app can recognise faces.
+„rozpoznawanie obrazów” — po angielsku? = image recognition | chatbot, prompt, speech recognition ; image recognition — Image recognition finds dogs in photos.
+„rozpoznawanie mowy” — po angielsku? = speech recognition | to recognise, agent, fine-tuning ; speech recognition — Speech recognition turns your voice into text.
+„algorytm” — po angielsku? = algorithm | bias, to generate, accuracy ; algorithm — An algorithm is a list of steps.
+„stronniczość, uprzedzenie (w danych)” — po angielsku? = bias | overfitting, robot, speech recognition ; bias — Bias in data makes the model unfair.
+„dostrajanie modelu” — po angielsku? = fine-tuning | accuracy, model, machine learning ; fine-tuning — Fine-tuning teaches the model a new task.
+„osadzenie (liczby opisujące znaczenie)” — po angielsku? = embedding | chatbot, robot, machine learning ; embedding — Similar words have similar embeddings.
+„wnioskowanie (działanie modelu)” — po angielsku? = inference | to generate, overfitting, chatbot ; inference — Inference is fast on this GPU.
+„robot” — po angielsku? = robot | embedding, prediction, hallucination ; robot — The robot cleans the floor.
+„agent (AI wykonujący zadania)” — po angielsku? = agent | robot, embedding, artificial intelligence ; agent — The agent booked a table for us.
+„generować, tworzyć” — po angielsku? = to generate / generate | robot, dataset, to recognise ; to generate — AI can generate pictures.
+„przeuczenie modelu” — po angielsku? = overfitting | speech recognition, prompt, artificial intelligence ; overfitting — Overfitting means the model only remembers the training data.

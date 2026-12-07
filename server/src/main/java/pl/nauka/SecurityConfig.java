@@ -39,6 +39,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/api/settings").hasRole("ADMIN")
                 // materiał i cele: odczyt publiczny, zmiany tylko rodzic
                 .requestMatchers(HttpMethod.PUT, "/api/sets/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/sets/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/sets/**").hasRole("ADMIN")
+                .requestMatchers("/api/material", "/api/material/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/goals/*/items").permitAll()
                 .requestMatchers("/api/goals", "/api/goals/**").hasRole("ADMIN")
                 .requestMatchers("/api/obrazy", "/api/obrazy/**").hasRole("ADMIN")

@@ -1,0 +1,24 @@
+# nazwa: Flagi: Europa Środkowa, Wschodnia i Bałkany
+[obraz flagi/pl.svg] Czyja to flaga? = Polska | Monako, Austria, Czarnogóra ; biało-czerwona: biały na górze
+[obraz flagi/cz.svg] Czyja to flaga? = Czechy / Republika Czeska | Słowacja, Rosja, Słowenia ; niebieski trójkąt przy maszcie
+[obraz flagi/sk.svg] Czyja to flaga? = Słowacja | Słowenia, Rosja, Czechy ; biały, niebieski, czerwony + herb z krzyżem
+[obraz flagi/hu.svg] Czyja to flaga? = Węgry | Włochy, Bułgaria, Irlandia ; czerwony, biały, zielony — poziomo
+[obraz flagi/si.svg] Czyja to flaga? = Słowenia | Słowacja, Rosja, Serbia ; biały, niebieski, czerwony + herb z górami
+[obraz flagi/hr.svg] Czyja to flaga? = Chorwacja | Serbia, Słowacja, Holandia ; czerwony, biały, niebieski + szachownica
+[obraz flagi/ba.svg] Czyja to flaga? = Bośnia i Hercegowina / Bośnia | Kosowo, Ukraina, Szwecja ; niebieska z żółtym trójkątem i gwiazdkami
+[obraz flagi/rs.svg] Czyja to flaga? = Serbia | Rosja, Słowacja, Słowenia ; czerwony, niebieski, biały + herb z orłem
+[obraz flagi/me.svg] Czyja to flaga? = Czarnogóra | Albania, Macedonia Północna, Serbia ; czerwona ze złotą ramką i orłem
+[obraz flagi/xk.svg] Czyja to flaga? = Kosowo | Bośnia i Hercegowina, Szwecja, Ukraina ; niebieska z żółtym konturem kraju
+[obraz flagi/al.svg] Czyja to flaga? = Albania | Czarnogóra, Macedonia Północna, Szwajcaria ; czarny dwugłowy orzeł na czerwonym
+[obraz flagi/mk.svg] Czyja to flaga? = Macedonia Północna / Macedonia | Czarnogóra, Albania, Hiszpania ; żółte słońce z promieniami na czerwonym
+[obraz flagi/gr.svg] Czyja to flaga? = Grecja | Finlandia, Cypr, Islandia ; niebiesko-białe paski + biały krzyż
+[obraz flagi/bg.svg] Czyja to flaga? = Bułgaria | Węgry, Włochy, Rosja ; biały, zielony, czerwony — poziomo
+[obraz flagi/ro.svg] Czyja to flaga? = Rumunia | Mołdawia, Belgia, Francja ; niebieski, żółty, czerwony — pionowo
+[obraz flagi/md.svg] Czyja to flaga? = Mołdawia | Rumunia, Belgia, Andora ; jak Rumunia, ale z herbem pośrodku
+[obraz flagi/ua.svg] Czyja to flaga? = Ukraina | Szwecja, Rumunia, Estonia ; niebieski nad żółtym — niebo nad polem zboża
+[obraz flagi/by.svg] Czyja to flaga? = Białoruś | Litwa, Rosja, Ukraina ; czerwony i zielony z wzorem przy maszcie
+[obraz flagi/lt.svg] Czyja to flaga? = Litwa | Estonia, Łotwa, Białoruś ; żółty, zielony, czerwony — poziomo
+[obraz flagi/lv.svg] Czyja to flaga? = Łotwa | Austria, Polska, Litwa ; ciemnoczerwona z białym paskiem
+[obraz flagi/ee.svg] Czyja to flaga? = Estonia | Litwa, Łotwa, Finlandia ; niebieski, czarny, biały — poziomo
+[obraz flagi/ru.svg] Czyja to flaga? = Rosja | Słowenia, Słowacja, Serbia ; biały, niebieski, czerwony — bez herbu
+[obraz flagi/cy.svg] Czyja to flaga? = Cypr | Kosowo, Grecja, Malta ; biała z miedzianym kształtem wyspy

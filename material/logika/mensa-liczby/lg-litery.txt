@@ -1,0 +1,15 @@
+# nazwa: Ciągi liter i szyfry
+Co będzie dalej? A C E G ___ (alfabet: A B C D E … Z) = I | H, J, K ; co druga litera: A (b) C (d) E (f) G (h) I
+Co będzie dalej? B E H K ___ (alfabet: A B C D E … Z) = N | M, L, O ; co trzecia litera: B +3 E +3 H +3 K +3 N
+Co będzie dalej? Z X V T ___ (alfabet: A B C D E … Z) = R | S, Q, U ; od końca alfabetu, co druga litera
+Co będzie dalej? A B D G K ___ (alfabet: A B C D E … Z) = P | O, N, M ; odstępy rosną: +1, +2, +3, +4, +5
+Co będzie dalej? AZ BY CX ___ (alfabet: A B C D E … Z) = DW | DX, EW, DV ; pierwsza litera idzie od początku alfabetu, druga od końca
+Co będzie dalej? A1 C3 E5 ___ (alfabet: A B C D E … Z) = G7 | F6, G6, H8 ; co druga litera i jej numer w alfabecie: A=1, C=3, E=5, G=7
+Co będzie dalej? A A B B B C ___ (alfabet: A B C D E … Z) = C | D, B, A ; A dwa razy, B trzy razy, C… powinno być cztery razy
+Co będzie dalej? AB CD EF ___ (alfabet: A B C D E … Z) = GH | FG, GI, HI ; pary kolejnych liter
+Co będzie dalej? M N M O M P ___ (alfabet: A B C D E … Z) = M | Q, N, O ; co druga litera to M, pomiędzy: N, O, P…
+Co będzie dalej? KOT LPU ___ (alfabet: A B C D E … Z) = MQV | MPV, LQV, MQU ; każda litera przesuwa się o jedną dalej w alfabecie
+Szyfr: każdą literę zamieniamy na następną w alfabecie (A→B, B→C…). KOT → LPU. Jak zaszyfrujesz PIES? = QJFT | QJET, OHDR, PJFT ; P→Q, I→J, E→F, S→T
+Szyfr: A→1, B→2, C→3… Jakie słowo to 4 15 7? = DOG | CAT, DOT, BOG ; 4=D, 15=O, 7=G
+Szyfr: A→1, B→2, C→3… Ile wynosi suma liter słowa CAB? = 6 | 5, 7, 312 ; C=3, A=1, B=2 → 3+1+2
+Szyfr: słowa piszemy od tyłu. LOK to KOL. Jak zaszyfrować LAS? = SAL | ASL, LSA, SLA ; czytamy od końca: S, A, L

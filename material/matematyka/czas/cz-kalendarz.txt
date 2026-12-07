@@ -1,0 +1,34 @@
+# nazwa: Kalendarz: jutro, pojutrze, ile dni
+Dziś jest poniedziałek. Jutro będzie ___ = wtorek | środa, poniedziałek, niedziela ; jutro = 1 dzień później
+Dziś jest poniedziałek. Pojutrze będzie ___ = środa | czwartek, wtorek, sobota ; pojutrze = 2 dni później
+Dziś jest piątek. Jutro będzie ___ = sobota | niedziela, piątek, czwartek ; jutro = 1 dzień później
+Dziś jest sobota. Pojutrze będzie ___ = poniedziałek | wtorek, niedziela, czwartek ; pojutrze = 2 dni później
+Dziś jest środa. Wczoraj był dzień: ___ = wtorek | środa, poniedziałek, czwartek ; wczoraj = 1 dzień wcześniej
+Dziś jest poniedziałek. Przedwczoraj był dzień: ___ = sobota | niedziela, piątek, środa ; przedwczoraj = 2 dni wcześniej
+Dziś jest niedziela. Jutro będzie ___ = poniedziałek | wtorek, niedziela, sobota ; jutro = 1 dzień później
+Dziś jest środa. Za 3 dni będzie ___ = sobota | niedziela, piątek ; policz dni po kolei
+Dziś jest piątek. Za tydzień będzie ___ = piątek | sobota, czwartek ; tydzień ma 7 dni
+Dziś jest czwartek. 3 dni temu był dzień: ___ = poniedziałek | wtorek, niedziela ; policz dni po kolei
+Wczoraj był piątek. Jutro będzie ___ = niedziela | sobota, poniedziałek ; dziś jest sobota
+Pojutrze będzie środa. Dziś jest ___ = poniedziałek | wtorek, piątek ; 2 dni przed środą
+Dziś jest 30 kwietnia. Jutro będzie ___ = 1 maja | 31 kwietnia, 1 kwietnia ; kwiecień ma 30 dni
+Dziś jest 31 grudnia. Jutro będzie ___ = 1 stycznia | 32 grudnia, 1 grudnia ; grudzień ma 31 dni
+Dziś jest 28 lutego (rok nie jest przestępny). Pojutrze będzie ___ = 2 marca | 30 lutego, 1 marca ; luty ma 28 dni
+Dziś jest 30 czerwca. Pojutrze będzie ___ = 2 lipca | 32 czerwca, 1 lipca ; czerwiec ma 30 dni
+Dziś jest 1 marca (rok nie jest przestępny). Wczoraj był ___ = 28 lutego | 30 lutego, 31 lutego ; luty ma 28 dni
+Ile dni ma kwiecień? ___ = 30 | 31, 28 ; knykcie: miesiąc na knykciu ma 31 dni
+Ile dni ma maj? ___ = 31 | 30, 28 ; knykcie: miesiąc na knykciu ma 31 dni
+Ile dni ma wrzesień? ___ = 30 | 31, 28 ; knykcie: miesiąc na knykciu ma 31 dni
+Ile dni ma listopad? ___ = 30 | 31, 28 ; knykcie: miesiąc na knykciu ma 31 dni
+Ile dni ma lipiec? ___ = 31 | 30, 28 ; knykcie: miesiąc na knykciu ma 31 dni
+Ile dni ma luty w roku, który nie jest przestępny? ___ = 28 | 29, 30 ; w roku przestępnym 29
+Ile dni mija od 3 maja do 10 maja? ___ = 7 | 8, 6 ; policz, ile razy przejdziesz do następnego dnia
+Ile dni mija od 25 marca do 2 kwietnia? ___ = 8 | 9, 7 ; policz, ile razy przejdziesz do następnego dnia
+Ile dni mija od 20 grudnia do 24 grudnia? ___ = 4 | 5, 3 ; policz, ile razy przejdziesz do następnego dnia
+Ile dni mija od 28 stycznia do 3 lutego? ___ = 6 | 7, 5 ; policz, ile razy przejdziesz do następnego dnia
+Ile dni ma tydzień? ___ = 7 | 5, 10
+Ile tygodni to 21 dni? ___ = 3 | 2, 4 ; 21 : 7
+Ile miesięcy ma rok? ___ = 12 | 10, 4
+Jaki miesiąc jest po październiku? ___ = listopad | wrzesień, grudzień
+Teraz jest listopad. Za 3 miesiące będzie ___ = luty | styczeń, marzec ; listopad → grudzień → styczeń → luty
+Teraz jest marzec. 2 miesiące temu był ___ = styczeń | luty, maj ; marzec → luty → styczeń

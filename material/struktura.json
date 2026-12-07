@@ -1,0 +1,256 @@
+{
+  "areas": [
+    {
+      "id": "angielski",
+      "name": "Angielski",
+      "topics": [
+        {
+          "id": "czasowniki",
+          "name": "Czasowniki i gramatyka",
+          "app": "angielski",
+          "sets": [
+            "be",
+            "s",
+            "es",
+            "dodoes",
+            "pytania",
+            "dont",
+            "hsi"
+          ]
+        },
+        {
+          "id": "slowka",
+          "name": "Słówka",
+          "app": "angielski",
+          "sets": [
+            "zw"
+          ]
+        },
+        {
+          "id": "obrazki",
+          "name": "Słówka z obrazków",
+          "app": "cwicz",
+          "sets": [
+            "ob-przedmioty",
+            "ob-czynnosci",
+            "ob-kolory",
+            "ob-pory"
+          ]
+        },
+        {
+          "id": "sluchanie",
+          "name": "Rozumienie ze słuchu",
+          "app": "cwicz",
+          "sets": [
+            "sl-slowa",
+            "sl-zdania",
+            "sl-dialogi",
+            "sl-teksty"
+          ]
+        },
+        {
+          "id": "gra-hsi",
+          "name": "Gra: he, she, it (reguły)",
+          "app": "he-she-it",
+          "sets": [
+            "hsi-reguly"
+          ]
+        },
+        {
+          "id": "phrasal",
+          "name": "Phrasal verbs",
+          "app": "cwicz",
+          "sets": [
+            "pv-zdania",
+            "pv-znaczenia",
+            "pv-obrazki"
+          ]
+        },
+        {
+          "id": "warunkowe",
+          "name": "Zdania warunkowe (Conditionals)",
+          "app": "cwicz",
+          "sets": [
+            "wr-0",
+            "wr-1",
+            "wr-2",
+            "wr-3",
+            "wr-ktory"
+          ]
+        },
+        {
+          "id": "czasy",
+          "name": "Czasy na osi czasu",
+          "app": "cwicz",
+          "sets": [
+            "cz-teraz",
+            "cz-przeszlosc",
+            "cz-perfect",
+            "cz-przyszlosc",
+            "cz-osie"
+          ]
+        },
+        {
+          "id": "it",
+          "name": "Słownictwo: IT, AI, Java, Spring",
+          "app": "cwicz",
+          "sets": [
+            "it-ogolne",
+            "it-ai",
+            "it-java",
+            "it-spring"
+          ]
+        },
+        {
+          "id": "wymowa",
+          "name": "Słowa o podobnej wymowie",
+          "app": "cwicz",
+          "sets": [
+            "wy-sluch",
+            "wy-homofony"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "matematyka",
+      "name": "Matematyka",
+      "topics": [
+        {
+          "id": "podzielnosc",
+          "name": "Cechy podzielności",
+          "app": "podzielnosc",
+          "sets": [
+            "pdz"
+          ]
+        },
+        {
+          "id": "tabliczka",
+          "name": "Tabliczka mnożenia",
+          "app": "tabliczka",
+          "sets": [
+            "tab"
+          ]
+        },
+        {
+          "id": "jednostki",
+          "name": "Zamiana jednostek",
+          "app": "cwicz",
+          "sets": [
+            "jd-dlugosc",
+            "jd-masa",
+            "jd-czas",
+            "jd-mieszane"
+          ]
+        },
+        {
+          "id": "czas",
+          "name": "Data i czas",
+          "app": "cwicz",
+          "sets": [
+            "cz-zegar",
+            "cz-godziny",
+            "cz-uplyw",
+            "cz-kalendarz",
+            "cz-zegary"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "przyroda",
+      "name": "Przyroda",
+      "topics": [
+        {
+          "id": "kierunki",
+          "name": "Kierunki świata",
+          "app": "cwicz",
+          "sets": [
+            "kr-podstawy",
+            "kr-mapa",
+            "kr-co"
+          ]
+        },
+        {
+          "id": "europa",
+          "name": "Europa: kraje na mapie i flagi",
+          "app": "cwicz",
+          "sets": [
+            "eu-mapa-zach",
+            "eu-mapa-wsch",
+            "eu-flagi-zach",
+            "eu-flagi-wsch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "logika",
+      "name": "Logika",
+      "topics": [
+        {
+          "id": "mensa-figury",
+          "name": "Figury: matryce i ciągi (jak w testach Mensa)",
+          "app": "cwicz",
+          "sets": [
+            "lg-matryce",
+            "lg-ciagi-figur"
+          ]
+        },
+        {
+          "id": "mensa-liczby",
+          "name": "Liczby i litery: ciągi, szyfry",
+          "app": "cwicz",
+          "sets": [
+            "lg-ciagi-liczb",
+            "lg-litery"
+          ]
+        },
+        {
+          "id": "mensa-slowa",
+          "name": "Słowa: analogie i co nie pasuje",
+          "app": "cwicz",
+          "sets": [
+            "lg-analogie",
+            "lg-nie-pasuje"
+          ]
+        },
+        {
+          "id": "mensa-zagadki",
+          "name": "Zagadki logiczne",
+          "app": "cwicz",
+          "sets": [
+            "lg-zagadki"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polski",
+      "name": "Polski",
+      "topics": [
+        {
+          "id": "ortografia",
+          "name": "Ortografia",
+          "app": "cwicz",
+          "sets": [
+            "pl-o-u",
+            "pl-rz-z",
+            "pl-ch-h",
+            "pl-wielka",
+            "pl-nie"
+          ]
+        },
+        {
+          "id": "dyktando",
+          "name": "Dyktando: lektor czyta, ty piszesz",
+          "app": "cwicz",
+          "sets": [
+            "pl-dyktando-slowa",
+            "pl-dyktando-zdania"
+          ]
+        }
+      ]
+    }
+  ]
+}

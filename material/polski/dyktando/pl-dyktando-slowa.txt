@@ -1,0 +1,25 @@
+# nazwa: Dyktando: słowa
+[dyktuj rzeka] Napisz słowo, które słyszysz. = rzeka ; rz — zapamiętaj: rzeka
+[dyktuj żaba] Napisz słowo, które słyszysz. = żaba ; ż — zapamiętaj: żaba
+[dyktuj góra] Napisz słowo, które słyszysz. = góra ; ó — zapamiętaj: góra
+[dyktuj chleb] Napisz słowo, które słyszysz. = chleb ; ch — zapamiętaj: chleb
+[dyktuj herbata] Napisz słowo, które słyszysz. = herbata ; h — zapamiętaj: herbata
+[dyktuj grzyb] Napisz słowo, które słyszysz. = grzyb ; rz po g
+[dyktuj krzesło] Napisz słowo, które słyszysz. = krzesło ; rz po k
+[dyktuj żółw] Napisz słowo, które słyszysz. = żółw ; ż i ó — zapamiętaj: żółw
+[dyktuj ogród] Napisz słowo, które słyszysz. = ogród ; ó i d, bo ogrody
+[dyktuj książka] Napisz słowo, które słyszysz. = książka ; ż, bo księga
+[dyktuj hulajnoga] Napisz słowo, które słyszysz. = hulajnoga ; h — zapamiętaj: hulajnoga
+[dyktuj chomik] Napisz słowo, które słyszysz. = chomik ; ch — zapamiętaj: chomik
+[dyktuj kuchnia] Napisz słowo, które słyszysz. = kuchnia ; ch — zapamiętaj: kuchnia
+[dyktuj ucho] Napisz słowo, które słyszysz. = ucho ; u na początku, ch bo uszko
+[dyktuj drzewo] Napisz słowo, które słyszysz. = drzewo ; rz po d
+[dyktuj łóżko] Napisz słowo, które słyszysz. = łóżko ; ó i ż — zapamiętaj: łóżko
+[dyktuj hałas] Napisz słowo, które słyszysz. = hałas ; h — zapamiętaj: hałas
+[dyktuj samochód] Napisz słowo, które słyszysz. = samochód ; ó, bo samochody
+[dyktuj żółty] Napisz słowo, które słyszysz. = żółty ; ż i ó — zapamiętaj: żółty
+[dyktuj rysunek] Napisz słowo, które słyszysz. = rysunek ; u w końcówce -unek
+[dyktuj przyjaciel] Napisz słowo, które słyszysz. = przyjaciel ; rz po p
+[dyktuj bohater] Napisz słowo, które słyszysz. = bohater ; h — zapamiętaj: bohater
+[dyktuj wrzesień] Napisz słowo, które słyszysz. = wrzesień ; rz po w
+[dyktuj pszczoła] Napisz słowo, które słyszysz. = pszczoła ; sz i cz — pszczółka

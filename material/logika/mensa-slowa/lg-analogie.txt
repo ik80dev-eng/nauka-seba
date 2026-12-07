@@ -1,0 +1,23 @@
+# nazwa: Analogie: A ma się do B tak jak C do …
+Ptak : gniazdo tak jak pszczoła : ___ = ul | mrowisko, nora, kwiat ; gdzie mieszka
+Ręka : rękawiczka tak jak stopa : ___ = skarpetka / but | kapelusz, szalik, pasek ; co zakładamy na tę część ciała
+Gorący : zimny tak jak wysoki : ___ = niski | duży, szeroki, długi ; przeciwieństwa
+Pies : szczeniak tak jak kot : ___ = kocię / kociak / kotek | piesek, źrebię, cielę ; dorosłe zwierzę i jego młode
+Lekarz : szpital tak jak nauczyciel : ___ = szkoła | biblioteka, sklep, poczta ; gdzie pracuje
+Ryba : woda tak jak ptak : ___ = powietrze | gniazdo, drzewo, ziemia ; w czym się porusza
+Nożyczki : ciąć tak jak ołówek : ___ = pisać / rysować | gumka, czytać, liczyć ; do czego służy
+Dzień : noc tak jak lato : ___ = zima | jesień, wiosna, słońce ; przeciwieństwa
+3 : 9 tak jak 4 : ___ = 16 | 12, 8, 20 ; liczba razy ona sama: 3·3 = 9, 4·4 = 16
+2 : 6 tak jak 5 : ___ = 15 | 10, 25, 11 ; razy 3
+Kwadrat : sześcian tak jak koło : ___ = kula | walec, stożek, okrąg ; figura płaska i bryła
+Minuta : godzina tak jak dzień : ___ = tydzień | sekunda, noc, poranek ; część i większa całość
+Oko : widzieć tak jak ucho : ___ = słyszeć | mówić, patrzeć, czuć ; do czego służy
+Malarz : pędzel tak jak pisarz : ___ = pióro / długopis | książka, farba, obraz ; narzędzie pracy
+Krowa : mleko tak jak kura : ___ = jajko / jajka | pióro, kurczak, ziarno ; co daje
+Wróbel : ptak tak jak karp : ___ = ryba | rzeka, płetwa, staw ; do jakiej grupy należy
+Polska : Warszawa tak jak Francja : ___ = Paryż | Berlin, Londyn, Rzym ; stolica
+Temperatura : termometr tak jak czas : ___ = zegar | waga, linijka, kompas ; czym mierzymy
+Lewo : prawo tak jak góra : ___ = dół | bok, szczyt, przód ; przeciwieństwa
+Litera : słowo tak jak słowo : ___ = zdanie | litera, alfabet, głoska ; z czego się składa
+Mały : malutki tak jak duży : ___ = ogromny / olbrzymi | mały, średni, wysoki ; to samo, tylko bardziej
+10 : 5 tak jak 8 : ___ = 4 | 3, 6, 16 ; połowa

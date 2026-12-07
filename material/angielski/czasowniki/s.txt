@@ -1,0 +1,11 @@
+# nazwa: play czy plays? (he, she, it)
+He ___ football. (play) = plays | play ; on gra w piłkę
+I ___ pizza. (like) = like | likes ; lubię pizzę
+She ___ books. (read) = reads | read ; ona czyta książki
+We ___ apples. (eat) = eat | eats ; jemy jabłka
+My dad ___ coffee. (drink) = drinks | drink ; mój tata pije kawę
+They ___ on Sundays. (swim) = swim | swims ; oni pływają w niedziele
+Anna ___ songs. (sing) = sings | sing ; Anna śpiewa piosenki
+You ___ a bike. (ride) = ride | rides ; jeździsz na rowerze
+My cat ___ a lot. (sleep) = sleeps | sleep ; mój kot dużo śpi
+Tom and Anna ___ bread. (buy) = buy | buys ; Tom i Anna kupują chleb

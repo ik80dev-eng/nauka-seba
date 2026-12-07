@@ -1,0 +1,19 @@
+# nazwa: Seasons: pory roku
+[obraz ang/26c4.svg] What season is it? It's ___. = winter | spring, summer, autumn ; zima
+[obraz ang/2744.svg] What season is it? It's ___. = winter | spring, summer, autumn ; zima
+[obraz ang/1f3bf.svg] What season is it? It's ___. = winter | spring, summer, autumn ; zima
+[obraz ang/1f337.svg] What season is it? It's ___. = spring | winter, summer, autumn ; wiosna
+[obraz ang/1f338.svg] What season is it? It's ___. = spring | winter, summer, autumn ; wiosna
+[obraz ang/1f423.svg] What season is it? It's ___. = spring | winter, summer, autumn ; wiosna
+[obraz ang/2600.svg] What season is it? It's ___. = summer | winter, spring, autumn ; lato
+[obraz ang/1f3d6.svg] What season is it? It's ___. = summer | winter, spring, autumn ; lato
+[obraz ang/1f349.svg] What season is it? It's ___. = summer | winter, spring, autumn ; lato
+[obraz ang/1f342.svg] What season is it? It's ___. = autumn / fall | winter, spring, summer ; jesień
+[obraz ang/1f341.svg] What season is it? It's ___. = autumn / fall | winter, spring, summer ; jesień
+[obraz ang/1f344.svg] What season is it? It's ___. = autumn / fall | winter, spring, summer ; jesień
+It's cold and there is snow. It's ___. = winter | summer, autumn, spring ; zimno i śnieg — zima
+It's hot and we go to the beach. It's ___. = summer | winter, spring, autumn ; gorąco, plaża — lato
+Leaves are falling from the trees. It's ___. = autumn / fall | spring, summer, winter ; liście spadają — jesień
+Flowers grow and birds come back. It's ___. = spring | autumn, winter, summer ; kwiaty, ptaki wracają — wiosna
+December January and February are in ___. = winter | summer, spring, autumn ; grudzień–luty — zima
+June July and August are in ___. = summer | winter, spring, autumn ; czerwiec–sierpień — lato
