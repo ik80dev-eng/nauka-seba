@@ -645,6 +645,7 @@ Historia:
 - 2026-12-05: utworzone (wynika z hostingu na laptopie, R-24)
 - 2026-12-05: zatwierdzone (v0.7)
 - 2026-12-05: w toku — kolejka odpowiedzi w przeglądarce, wysyłanie po powrocie serwera (ponowienie co 30 s), ostatnio pobrany cel i pytania z pamięci przeglądarki
+- 2026-12-07: poprawka po zgłoszeniu rodzica („zrobiłem test, nie ma o tym info”): ekran startowy i przycisk powrotu z ćwiczenia najpierw wysyłają kolejkę (najwyżej 3 s), dopiero potem pokazują postęp; dane odrzucone przez serwer jako błędne (400) są usuwane z kolejki, żeby nie blokowały reszty
 
 ### R-37
 

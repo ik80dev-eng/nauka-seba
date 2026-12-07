@@ -58,8 +58,18 @@
   }
   const post = (path, body, id) => send("POST", path, body, id);
 
-  let flushing = false, timer = null;
-  async function flush() {
+  let flushing = false, timer = null, flushP = null;
+  /** 400 = serwer odrzucił dane jako błędne; ponawianie nic nie da, a zablokowałoby resztę kolejki. */
+  function dropIfRejected(e) {
+    if (e && e.status === 400) { console.warn("Serwer odrzucił dane z kolejki:", e.message); return; }
+    throw e;
+  }
+  /** Jedno wysyłanie naraz; kto woła w trakcie, czeka na to samo. */
+  function flush() {
+    if (!flushP) flushP = doFlush().finally(() => { flushP = null; });
+    return flushP;
+  }
+  async function doFlush() {
     if (!isServer || flushing) return;
     const q = load(QUEUE, { events: [], sessions: [] });
     if (!q.events.length && !q.sessions.length) return;
@@ -71,7 +81,7 @@
         if (!cur.length) break;
         const who0 = cur[0].sid || "";
         const batch = cur.filter(e => (e.sid || "") === who0).slice(0, 500);
-        await post("api/events", batch.map(({ sid: _, ...e }) => e), who0);
+        await post("api/events", batch.map(({ sid: _, ...e }) => e), who0).catch(dropIfRejected);
         const now = load(QUEUE, { events: [], sessions: [] });
         const sent = new Set(batch.map(e => e.id));
         now.events = now.events.filter(e => !sent.has(e.id));
@@ -80,7 +90,7 @@
       const q2 = load(QUEUE, { events: [], sessions: [] });
       for (const s of q2.sessions.slice()) {
         const { sid: who1, ...body } = s;
-        await post("api/sessions", body, who1 || "");
+        await post("api/sessions", body, who1 || "").catch(dropIfRejected);
         const now = load(QUEUE, { events: [], sessions: [] });
         now.sessions = now.sessions.filter(x => x.id !== s.id);
         store(QUEUE, now);
@@ -113,6 +123,9 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   if (isServer) setTimeout(flush, 1000);
 
+  /** Wysyła kolejkę teraz i czeka na koniec, ale najwyżej ms (serwer niedostępny nie blokuje ekranu). */
+  const flushSoon = ms => Promise.race([flush().catch(() => {}), new Promise(r => setTimeout(r, ms))]);
+
   window.NaukaSync = { isServer, url, getJSON, post, put: (p, b) => send("PUT", p, b), student: who, studentId: sid, setStudent,
-    studentKey: k => sid() ? k + ":" + sid() : k, answer, session, flush, pending, param: n => new URLSearchParams(location.search).get(n) };
+    studentKey: k => sid() ? k + ":" + sid() : k, answer, session, flush, flushSoon, pending, param: n => new URLSearchParams(location.search).get(n) };
 })();
