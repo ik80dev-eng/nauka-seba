@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.16.1",
+      "date": "2026-12-07",
+      "title": "Poprawki postępu po przerwie",
+      "changes": [
+        "Po przerwanej i wznowionej rundzie licznik „poznane” liczy też odpowiedzi, które jeszcze nie zdążyły dojść do serwera",
+        "Strona startowa najpierw wysyła zaległe odpowiedzi, a dopiero potem pokazuje postęp celów — od razu aktualny"
+      ]
+    },
+    {
       "version": "1.16.0",
       "date": "2026-12-07",
       "title": "Polski: ortografia i dyktando",

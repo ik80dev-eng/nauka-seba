@@ -469,6 +469,8 @@ async function init() {
       lv[p.setId + "\u0000" + p.itemKey] = { l: p.level, err: "" };
       if (p.learned) learned.add(p.setId + "\u0000" + p.itemKey);
     });
+    // odpowiedzi jeszcze niewysłane (np. runda przerwana chwilę temu) też się liczą
+    if (S.pendingLearned) S.pendingLearned().forEach(x => learned.add(x));
     $("title").textContent = goal.name + (mode === "test" ? " — test" : " — nauka");
     if (!items.length) { fail("Ten cel nie ma pytań. Poproś rodzica o sprawdzenie materiału."); return; }
     if (items.some(it => it.question.includes("[europa ")))

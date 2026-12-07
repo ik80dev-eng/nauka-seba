@@ -1,0 +1,11 @@
+{
+  "name": "nauka-e2e",
+  "private": true,
+  "description": "Testy end-to-end w przeglądarce (R-61): uruchamiane w CI na obrazie Dockera",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

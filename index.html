@@ -237,10 +237,11 @@ function renderDaily(st, rv) {
 }
 function home() {
   hide("pick", "nameCard");
-  // najpierw wysyłamy zaległe odpowiedzi (np. z dopiero co skończonej powtórki), żeby karta pokazała aktualny stan
-  Promise.resolve(S.flush()).catch(() => {}).then(() => Promise.all([S.getJSON("api/streak").then(r => r.data).catch(() => null), S.getJSON("api/review").then(r => r.data).catch(() => null)]))
+  // najpierw wysyłamy zaległe odpowiedzi (np. z dopiero co skończonej rundy), żeby karty pokazały aktualny stan
+  const sent = Promise.resolve(S.flush()).catch(() => {});
+  sent.then(() => Promise.all([S.getJSON("api/streak").then(r => r.data).catch(() => null), S.getJSON("api/review").then(r => r.data).catch(() => null)]))
     .then(([st, rv]) => renderDaily(st, rv));
-  S.getJSON("api/home").then(r => render(r.data, r.offline))
+  sent.then(() => S.getJSON("api/home")).then(r => render(r.data, r.offline))
     .catch(e => { if (e.unknownStudent) { S.setStudent(null); pickStudent(); } else showApps(); });
 }
 if (S && S.isServer) {

@@ -74,7 +74,7 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-58](#r-58) | Nauka | Codzienna powtórka w odstępach | POWINNA | E2 | zrobione |
 | [R-59](#r-59) | Motywacja | Seria dni nauki | POWINNA | E2 | zrobione |
 | [R-60](#r-60) | Polski | Ortografia | POWINNA | E2 | zrobione |
-| [R-61](#r-61) | Technika | Testy przeglądarkowe w CI | POWINNA | E2 | zatwierdzone |
+| [R-61](#r-61) | Technika | Testy przeglądarkowe w CI | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1125,7 +1125,7 @@ Historia:
 - Obszar: Technika
 - Priorytet: POWINNA
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Na każdym wypchnięciu CI uruchamia serwer i testy Playwright najważniejszych ścieżek: start i wybór ucznia, runda nauki z „Poznaj”, wznowienie przerwanej rundy, test, panel rodzica (logowanie, cel, statystyki, kopie).
 
@@ -1133,6 +1133,7 @@ Historia:
 - 2026-12-07: utworzone i zatwierdzone na prośbę rodzica: „Realizuj zakres z rekomendacji” (przegląd wymagań z 2026-12-07)
 
 ## Analizy
+- 2026-12-07: zrobione (wersja 1.16.1): e2e/ z Playwright — pierwsze uruchomienie, rodzic i cel, runda nauki z poprawą błędu i wznowieniem, seria dni, dyktando, statystyki i kopia; w CI na kontenerze z obrazu. Testy od razu wykryły dwa błędy postępu po przerwie (poprawione)
 
 ### A-01
 

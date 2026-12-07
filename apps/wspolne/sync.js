@@ -58,9 +58,15 @@
   }
   const post = (path, body, id) => send("POST", path, body, id);
 
-  let flushing = false, timer = null;
-  async function flush() {
-    if (!isServer || flushing) return;
+  let flushing = false, timer = null, running = null;
+  /** Wysyła kolejkę; gdy wysyłka już trwa, zwraca tę samą obietnicę (można na nią poczekać przed odczytem postępu). */
+  function flush() {
+    if (!isServer) return Promise.resolve();
+    if (!running) running = doFlush().finally(() => { running = null; });
+    return running;
+  }
+  async function doFlush() {
+    if (flushing) return;
     const q = load(QUEUE, { events: [], sessions: [] });
     if (!q.events.length && !q.sessions.length) return;
     flushing = true;
@@ -107,6 +113,9 @@
     store(QUEUE, q);
     schedule(500);
   }
+  /** Pytania „poznane” (R-39) w odpowiedziach, które jeszcze czekają na wysłanie — dla bieżącego ucznia. */
+  const pendingLearned = () => load(QUEUE, { events: [], sessions: [] }).events
+    .filter(e => e.learned && (e.sid || "") === sid()).map(e => e.setId + "\u0000" + e.itemKey);
   const pending = () => { const q = load(QUEUE, { events: [], sessions: [] }); return q.events.length + q.sessions.length; };
 
   window.addEventListener("online", () => flush());
@@ -133,5 +142,5 @@
   }
 
   window.NaukaSync = { isServer, url, getJSON, post, put: (p, b) => send("PUT", p, b), student: who, studentId: sid, setStudent,
-    studentKey: k => sid() ? k + ":" + sid() : k, appKey, answer, session, flush, pending, param: n => new URLSearchParams(location.search).get(n) };
+    studentKey: k => sid() ? k + ":" + sid() : k, appKey, answer, session, flush, pending, pendingLearned, param: n => new URLSearchParams(location.search).get(n) };
 })();
