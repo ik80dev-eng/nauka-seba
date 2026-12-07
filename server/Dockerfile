@@ -19,7 +19,12 @@ COPY index.html /srv/static/index.html
 COPY apps /srv/static/apps
 ENV DB_PATH=/data/nauka.db
 ENV IMAGES_DIR=/data/obrazy
+ENV BACKUP_DIR=/data/kopie
 USER nauka
 VOLUME /data
 EXPOSE 8080
+# R-55: stan zdrowia bez curla (obraz JRE go nie gwarantuje): zapytanie HTTP przez /dev/tcp w bashu.
+# Malinka startuje wolno, stąd długi start-period. Restart „chorego” kontenera robi usługa autoheal z compose.yml.
+HEALTHCHECK --interval=60s --timeout=10s --start-period=180s --retries=3 \
+  CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /api/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && timeout 5 grep -q '\"ok\"' <&3"]
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]

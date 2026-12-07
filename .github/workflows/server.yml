@@ -26,7 +26,8 @@ jobs:
         run: docker build -f server/Dockerfile -t nauka-server:ci .
       - name: Kontener odpowiada
         run: |
-          docker run -d --name nauka -e ADMIN_PASSWORD=ci-haslo-123 -e COOKIE_SECURE=false -p 8080:8080 nauka-server:ci
+          docker run -d --name nauka -e ADMIN_PASSWORD=ci-haslo-123 -e COOKIE_SECURE=false -p 8080:8080 \
+            --health-interval=5s --health-start-period=5s nauka-server:ci
           for i in $(seq 1 30); do curl -fs http://localhost:8080/api/health && break; sleep 2; done
           curl -fs http://localhost:8080/api/health | grep -q '"ok"'
           curl -fs http://localhost:8080/ | grep -q "Aplikacje do nauki"
@@ -36,6 +37,11 @@ jobs:
           curl -fs http://localhost:8080/api/home | grep -q "^\[\]$"
           curl -fs http://localhost:8080/api/sets/be | grep -q "happy"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/admin/index.html)" = "302"
+          # R-55: healthcheck z Dockerfile działa w obrazie (bash + /dev/tcp)
+          for i in $(seq 1 20); do [ "$(docker inspect -f '{{.State.Health.Status}}' nauka)" = healthy ] && break; sleep 3; done
+          docker inspect -f '{{.State.Health.Status}}' nauka | grep -qx healthy
+          # R-54: kopia przy starcie
+          docker exec nauka sh -c 'ls /data/kopie' | grep -q '^auto-' 
       - name: Logi przy błędzie
         if: failure()
         run: docker logs nauka || true

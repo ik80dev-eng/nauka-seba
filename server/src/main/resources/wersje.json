@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "1.12.0",
+      "date": "2026-12-07",
+      "title": "Kopie zapasowe i stan serwera",
+      "changes": [
+        "Serwer sam robi kopię bazy codziennie w nocy i przy starcie (14 ostatnich)",
+        "Panel rodzica, zakładka „Serwer”: kopia teraz, pobranie, przywrócenie z listy albo z pliku",
+        "Przed przywróceniem serwer zapisuje kopię bieżącego stanu, więc pomyłkę da się cofnąć",
+        "Stan serwera: wersja, czas pracy, baza, wolne miejsce, ostatnia kopia",
+        "Zawieszona aplikacja restartuje się sama (healthcheck + autoheal w Dockerze)"
+      ]
+    },
+    {
       "version": "1.11.0",
       "date": "2026-12-06",
       "title": "Przerwana nauka wraca w tym samym miejscu",
@@ -160,6 +172,7 @@
         "Postęp do celu: opanowane pytania, wynik testu, dni z ćwiczeniami, błędy",
         "Statystyki całego materiału: co opanowane, co powtórzyć, aktywność i testy",
         "Wyszukiwarka celów z filtrem stanu i obszaru",
+        "Kopie zapasowe bazy: automatyczne co noc, pobieranie i przywracanie",
         "Własne zestawy pytań w prostym formacie tekstowym",
         "Wgrywanie obrazków do pytań",
         "Wymóg wymowy z limitem prób",

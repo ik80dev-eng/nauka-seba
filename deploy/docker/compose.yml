@@ -39,11 +39,23 @@ services:
     volumes:
       - data:/data
     labels:
+      - autoheal=true
       - traefik.enable=true
       - traefik.http.routers.nauka.rule=Host(`${DOMAIN:?Ustaw DOMAIN w pliku .env}`)
       - traefik.http.routers.nauka.entrypoints=websecure
       - traefik.http.routers.nauka.tls.certresolver=duck
       - traefik.http.services.nauka.loadbalancer.server.port=8080
+
+  # R-55: restartuje aplikację, gdy jej healthcheck (Dockerfile) zgłasza „unhealthy”, np. po zawieszeniu.
+  # Docker sam tego nie robi: „restart: unless-stopped” działa tylko, gdy proces się zakończy.
+  autoheal:
+    image: willfarrell/autoheal:latest
+    restart: unless-stopped
+    environment:
+      - AUTOHEAL_CONTAINER_LABEL=autoheal
+      - AUTOHEAL_INTERVAL=60
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
   data:

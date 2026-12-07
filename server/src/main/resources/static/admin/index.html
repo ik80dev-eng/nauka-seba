@@ -107,6 +107,12 @@ table.mtab{min-width:640px}
 .msg{font-weight:700}
 .ok{color:var(--grn)}.err{color:var(--red)}
 .hide{display:none!important}
+.srvtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.srvtile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.srvtile b{font-size:18px}
+.srvtile .st{font-size:13px;font-weight:700}
+.srvtile .st.ok{color:#0a7d1c}.srvtile .st.warn{color:#8a5a00}.srvtile .st.bad{color:#b42324}
+.btnlike{border:1px solid var(--line);display:inline-flex;align-items:center;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
@@ -118,6 +124,7 @@ table.mtab{min-width:640px}
       <button data-tab="goals" aria-pressed="true">Cele</button>
       <button data-tab="stats" aria-pressed="false">Statystyki</button>
       <button data-tab="material" aria-pressed="false">Materiał</button>
+      <button data-tab="server" aria-pressed="false">Serwer</button>
       <button id="logout" class="warn">Wyloguj</button>
     </nav>
   </header>
@@ -254,6 +261,25 @@ table.mtab{min-width:640px}
       <div id="imgList" class="imgs"></div>
     </section>
   </div>
+
+  <!-- R-54, R-55: kopie zapasowe i stan serwera -->
+  <div id="tab-server" class="hide">
+    <section class="card">
+      <h2>Stan serwera</h2>
+      <div id="srvTiles" class="srvtiles"></div>
+      <p class="soft" id="srvNote"></p>
+    </section>
+    <section class="card">
+      <h2>Kopie zapasowe bazy</h2>
+      <p class="soft">Serwer sam robi kopię codziennie w nocy i przy starcie, jeśli ostatnia ma ponad dobę. Trzyma 14 ostatnich kopii automatycznych.
+        Kopie leżą na tym samym dysku co baza, więc co jakiś czas <b>pobierz kopię na inny komputer</b>.
+        Kopia obejmuje uczniów, cele, postęp i materiał. Wgrane obrazki leżą osobno.</p>
+      <div class="row"><button class="go" id="bkNow">Zrób kopię teraz</button>
+        <label class="warn btnlike">Przywróć z pliku… <input type="file" id="bkFile" accept=".db,application/octet-stream" class="hide"></label>
+        <span class="msg" id="bkMsg" aria-live="polite"></span></div>
+      <div class="tablewrap"><table class="mtab" id="bkList"></table></div>
+    </section>
+  </div>
 </main>
 <script>
 {
@@ -283,8 +309,9 @@ let tree = [];
 /* ---------- zakładki ---------- */
 document.querySelectorAll("nav [data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav [data-tab]").forEach(x => x.setAttribute("aria-pressed", x === b));
-  ["goals", "stats", "material"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
+  ["goals", "stats", "material", "server"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
   if (b.dataset.tab === "stats") loadStats();
+  if (b.dataset.tab === "server") loadServer();
 });
 
 /* ---------- formularz celu ---------- */
@@ -437,6 +464,60 @@ $("imgList").onclick = async e => {
   if (d && confirm("Usunąć obrazek " + d.dataset.del + "? Pytania z tym znacznikiem stracą obrazek.")) {
     try { await api("DELETE", "/api/obrazy/" + encodeURIComponent(d.dataset.del)); loadImages(); } catch (x) { msg("imgMsg", x.message, false); }
   }
+};
+
+/* ---------- R-54, R-55: serwer i kopie ---------- */
+const fmtBytes = n => n == null ? "—" : n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : n >= 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " kB";
+const fmtWhen = iso => iso ? new Date(iso).toLocaleString("pl-PL", { dateStyle: "medium", timeStyle: "short" }) : "—";
+const fmtUptime = s => s >= 86400 ? Math.floor(s / 86400) + " d " + Math.floor(s % 86400 / 3600) + " h" : s >= 3600 ? Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min" : Math.floor(s / 60) + " min";
+const KIND = { auto: "automatyczna", reczna: "ręczna", "przed-przywroceniem": "sprzed przywrócenia" };
+async function loadServer() {
+  const [st, list] = await Promise.all([api("GET", "/api/admin/status"), api("GET", "/api/admin/backups")]);
+  const age = st.lastBackup ? (Date.now() - new Date(st.lastBackup.createdAt)) / 36e5 : null;
+  const bkState = age == null ? ["bad", "⚠️ Brak kopii"] : age > 48 ? ["warn", "⚠️ Ostatnia kopia " + Math.floor(age / 24) + " dni temu"] : ["ok", "✓ Kopia aktualna"];
+  const freePct = st.diskTotal ? st.diskFree / st.diskTotal * 100 : null;
+  const dkState = freePct == null ? ["ok", ""] : freePct < 10 ? ["bad", "⚠️ Mało miejsca"] : ["ok", "✓ Miejsca wystarczy"];
+  const tile = (label, value, state) => `<div class="srvtile"><span class="soft">${label}</span><b>${value}</b>${state && state[1] ? `<span class="st ${state[0]}">${state[1]}</span>` : ""}</div>`;
+  $("srvTiles").innerHTML = tile("Wersja", esc(st.version)) + tile("Działa od", fmtUptime(st.uptimeSeconds)) +
+    tile("Baza", fmtBytes(st.dbSize) + ` <span class="soft">· ${st.students} ucz. · ${st.answers} odp.</span>`) +
+    tile("Wolne miejsce", fmtBytes(st.diskFree) + (st.diskTotal ? ` <span class="soft">z ${fmtBytes(st.diskTotal)}</span>` : ""), dkState) +
+    tile("Ostatnia kopia", fmtWhen(st.lastBackup && st.lastBackup.createdAt), bkState);
+  $("srvNote").textContent = "Katalog kopii na serwerze: " + st.backupDir;
+  $("bkList").innerHTML = list.length ? `<tr><th>Kopia</th><th>Rodzaj</th><th>Rozmiar</th><th></th></tr>` + list.map(b => `<tr>
+    <td>${fmtWhen(b.createdAt)}</td><td>${KIND[b.kind] || esc(b.kind)}</td><td>${fmtBytes(b.size)}</td>
+    <td style="white-space:nowrap"><a href="/api/admin/backups/${encodeURIComponent(b.name)}" download>Pobierz</a>
+      · <button class="warn" data-restore="${esc(b.name)}">Przywróć</button> <button class="warn" data-bkdel="${esc(b.name)}">Usuń</button></td></tr>`).join("")
+    : `<tr><td class="soft">Nie ma jeszcze kopii.</td></tr>`;
+}
+async function restoreDone(r) {
+  msg("bkMsg", "Przywrócono bazę. Poprzedni stan zapisano jako kopię „sprzed przywrócenia”.", true);
+  await loadStudents().catch(() => {}); await loadTree(); await loadGoals(); loadServer();
+}
+$("bkNow").onclick = async () => {
+  try { await api("POST", "/api/admin/backups"); msg("bkMsg", "Zrobiono kopię.", true); loadServer(); } catch (x) { msg("bkMsg", x.message, false); }
+};
+$("bkFile").onchange = async () => {
+  const f = $("bkFile").files[0]; $("bkFile").value = "";
+  if (!f || !confirm(`Przywrócić bazę z pliku ${f.name}? Obecne cele, postęp i uczniowie zostaną zastąpione zawartością kopii (bieżący stan zapiszę jako kopię).`)) return;
+  const fd = new FormData(); fd.append("file", f);
+  msg("bkMsg", "Przywracam…", true);
+  const r = await fetch("/api/admin/backups/restore", { method: "POST", credentials: "same-origin", headers: { "X-XSRF-TOKEN": csrf(), "Accept": "application/json" }, body: fd });
+  const data = await r.json().catch(() => null);
+  if (!r.ok) { msg("bkMsg", (data && data.message) || "błąd " + r.status, false); return; }
+  restoreDone(data);
+};
+$("bkList").onclick = async e => {
+  const rs = e.target.closest("[data-restore]"), d = e.target.closest("[data-bkdel]");
+  try {
+    if (rs && confirm("Przywrócić bazę z tej kopii? Bieżący stan zapiszę jako kopię „sprzed przywrócenia”.")) {
+      const fd = new FormData(); fd.append("name", rs.dataset.restore);
+      const r = await fetch("/api/admin/backups/restore", { method: "POST", credentials: "same-origin", headers: { "X-XSRF-TOKEN": csrf(), "Accept": "application/json" }, body: fd });
+      const data = await r.json().catch(() => null);
+      if (!r.ok) throw new Error((data && data.message) || "błąd " + r.status);
+      restoreDone(data);
+    }
+    if (d && confirm("Usunąć tę kopię?")) { await api("DELETE", "/api/admin/backups/" + encodeURIComponent(d.dataset.bkdel)); loadServer(); }
+  } catch (x) { msg("bkMsg", x.message, false); }
 };
 
 async function loadTree() {

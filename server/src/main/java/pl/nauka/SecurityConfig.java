@@ -44,6 +44,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/obrazy", "/api/obrazy/**").hasRole("ADMIN")
                 .requestMatchers("/api/stats", "/api/stats/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/students/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin", "/api/admin/**").hasRole("ADMIN")
                 .anyRequest().permitAll())
             .formLogin(form -> form
                 .defaultSuccessUrl("/admin/index.html", true)

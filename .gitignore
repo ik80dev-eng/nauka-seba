@@ -11,3 +11,4 @@ server/target/
 *.iml
 .vscode/
 server/obrazy/
+server/kopie/
