@@ -7,6 +7,7 @@ on:
       - "apps/**"
       - "index.html"
       - "deploy/docker/**"
+      - "e2e/**"
       - ".github/workflows/server.yml"
   workflow_dispatch:
 
@@ -37,6 +38,42 @@ jobs:
           curl -fs http://localhost:8080/api/sets/be | grep -q "happy"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/admin/index.html)" = "302"
       - name: Logi przy błędzie
+        if: failure()
+        run: docker logs nauka || true
+
+  # R-57: testy end-to-end — prawdziwa przeglądarka (telefon) na serwerze w Dockerze
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Serwer w Dockerze
+        run: |
+          docker build -f server/Dockerfile -t nauka-server:e2e .
+          docker run -d --name nauka -e ADMIN_PASSWORD=ci-haslo-123 -e COOKIE_SECURE=false -p 8080:8080 nauka-server:e2e
+          for i in $(seq 1 45); do curl -fs http://localhost:8080/api/health && break; sleep 2; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Playwright
+        working-directory: e2e
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Testy end-to-end
+        working-directory: e2e
+        env:
+          ADMIN_PASSWORD: ci-haslo-123
+        run: npx playwright test
+      - name: Raport przy błędzie
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-raport
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
+      - name: Logi serwera przy błędzie
         if: failure()
         run: docker logs nauka || true
 
