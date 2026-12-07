@@ -158,116 +158,8 @@ table.mtab{min-width:640px}
     <section class="card">
       <h2>Nowy cel dla: <span class="whoname" style="color:var(--blu)"></span></h2>
       <p class="soft">Nowy cel od razu staje się bieżący. Poprzedni cel w tym samym obszarze zostanie zakończony. Uczeń zobaczy na starcie tylko bieżące cele (R-38).</p>
-      <div class="grid">
-        <div><label for="gArea">Obszar</label><select id="gArea"></select></div>
-        <div><label for="gName">Nazwa celu</label><input id="gName" placeholder="np. Sprawdzian: do / does"></div>
-      </div>
-      <label>Zakres materiału</label>
-      <div id="gSets"></div>
-      <h3 class="sect">Jak uczeń ćwiczy</h3>
-      <div class="feat">
-        <h4>📚 Ile pytań ćwiczy</h4>
-        <div class="slider"><input id="gPool" type="range" min="1" max="1" value="1" step="1" aria-label="Ile pytań"><output for="gPool" id="gPoolOut"></output></div>
-        <p class="now" id="gPoolNow"></p>
-        <div class="how"><b>Jak to działa:</b> suwak do samego końca = wszystkie pytania z zaznaczonych zestawów. Mniej = losowe pytania,
-          ale zawsze te same w tym celu. Przykład: zestaw ma 20 pytań, suwak na 10 → uczeń ćwiczy stałe 10 z nich.</div>
-      </div>
-      <div class="feat">
-        <h4>✅ Kiedy pytanie jest „poznane”</h4>
-        <div class="slider"><input id="gNeed" type="range" min="1" max="10" value="3" step="1" aria-label="Ile dobrych odpowiedzi pod rząd"><output for="gNeed" id="gNeedOut"></output></div>
-        <p class="now" id="gNeedNow"></p>
-        <div class="how"><b>Jak to działa:</b> w trybie nauki uczeń odpowiada na pytanie, aż trafi tyle razy <b>pod rząd</b>.
-          Błąd zeruje serię. Przykład dla 3: ✔ ✔ ✘ → liczy od zera; ✔ ✔ ✔ → pytanie poznane.</div>
-      </div>
-      <div class="feat">
-        <h4>🔀 Kolejność pytań w nauce</h4>
-        <div class="radios" id="gOrder">
-          <label class="chk"><input type="radio" name="gOrder" value="kolejno">Po kolei — jak w materiale, w rundzie na zmianę</label>
-          <label class="chk"><input type="radio" name="gOrder" value="mieszane" checked>Nowe po kolei, w rundzie losowo</label>
-          <label class="chk"><input type="radio" name="gOrder" value="losowo">Losowo</label>
-        </div>
-        <h5>Ile pytań w jednej rundzie</h5>
-        <div class="slider"><input id="gRound" type="range" min="2" max="20" value="8" step="1" aria-label="Ile pytań w jednej rundzie"><output for="gRound" id="gRoundOut"></output></div>
-        <p class="now" id="gOrderNow"></p>
-        <div class="how"><b>Jak to działa:</b> nauka idzie rundami. Do rundy trafiają najpierw pytania jeszcze nie poznane, a gdy wszystkie są poznane — najsłabsze.
-          W rundzie uczeń ćwiczy te pytania na zmianę, aż każde zaliczy. Pytanie z błędem wraca po kilku innych.
-          Przykład: 24 pytania, runda 8 → trzy rundy nowego materiału.</div>
-      </div>
-      <div class="feat">
-        <h4>⭐ Kiedy pytanie jest „opanowane”</h4>
-        <div class="slider"><input id="gLevel" type="range" min="1" max="5" value="3" step="1" aria-label="Ile gwiazdek oznacza opanowane"><output for="gLevel" id="gLevelOut"></output></div>
-        <p class="now" id="gLevelNow"></p>
-        <div class="how"><b>Jak to działa:</b> każde pytanie zbiera gwiazdki, od 0 do 5. Dobra odpowiedź <b>+1</b> ★, błąd <b>−2</b> ★.
-          Przykład dla 4 gwiazdek: ✔ ✔ ✔ ✔ → ★★★★☆ opanowane; potem jeden błąd → ★★☆☆☆, trzeba odrobić. Im wyżej, tym trwalej uczeń musi umieć.</div>
-      </div>
-      <div class="feat">
-        <h4>📝 Test</h4>
-        <label class="chk"><input type="checkbox" id="gLearnFirst" checked>Najpierw cały materiał w nauce, potem test</label>
-        <p class="now" id="gLearnNow"></p>
-        <h5>Ile pytań w teście</h5>
-        <div class="slider"><input id="gTestLen" type="range" min="1" max="10" value="10" step="1" aria-label="Ile pytań w teście"><output for="gTestLen" id="gTestLenOut"></output></div>
-        <h5>Kolejność w teście</h5>
-        <div class="radios">
-          <label class="chk"><input type="radio" name="gTestOrder" value="losowo" checked>Losowo — za każdym razem inne pytania i kolejność</label>
-          <label class="chk"><input type="radio" name="gTestOrder" value="kolejno">Po kolei — jak w materiale</label>
-        </div>
-        <p class="now" id="gTestNow"></p>
-        <div class="how"><b>Jak to działa:</b> nauka pokazuje każde nowe pytanie razem z odpowiedzią i ćwiczy je do skutku.
-          Test pyta bez podpowiedzi i daje wynik w procentach. Zaznaczone = przycisk „Zrób test” jest zablokowany 🔒, dopóki wszystkie pytania nie są poznane.
-          Suwak do końca = test ze wszystkich pytań. Przy „losowo” każdy test losuje inne pytania z celu, przy „po kolei” zawsze bierze pierwsze.</div>
-      </div>
-      <div class="feat">
-        <h4>⌨️ Jak uczeń odpowiada</h4>
-        <h5>W nauce</h5>
-        <div class="radios">
-          <label class="chk"><input type="radio" name="gAnsLearn" value="mieszane" checked>Najpierw wybiera z listy, potem wpisuje</label>
-          <label class="chk"><input type="radio" name="gAnsLearn" value="wybor">Zawsze wybiera z listy</label>
-          <label class="chk"><input type="radio" name="gAnsLearn" value="wpisywanie">Zawsze wpisuje</label>
-        </div>
-        <div id="gTypeFromBox"><h5>Wpisywanie od</h5>
-          <div class="slider"><input id="gTypeFrom" type="range" min="1" max="5" value="2" step="1" aria-label="Wpisywanie od ilu gwiazdek"><output for="gTypeFrom" id="gTypeFromOut"></output></div></div>
-        <h5>W teście</h5>
-        <div class="radios">
-          <label class="chk"><input type="radio" name="gAnsTest" value="mieszane" checked>Na zmianę, losowo: wybór albo wpisywanie</label>
-          <label class="chk"><input type="radio" name="gAnsTest" value="wybor">Zawsze wybiera z listy</label>
-          <label class="chk"><input type="radio" name="gAnsTest" value="wpisywanie">Zawsze wpisuje</label>
-        </div>
-        <p class="now" id="gAnsNow"></p>
-        <div class="how"><b>Jak to działa:</b> wybór z listy jest łatwiejszy — uczeń rozpoznaje dobrą odpowiedź spośród 4.
-          Wpisywanie jest trudniejsze — trzeba ją pamiętać i napisać. Pytania ze słuchaniem, z obrazkami jako odpowiedzi
-          i takie bez błędnych odpowiedzi w materiale zawsze mają jeden sposób (wybór albo wpisywanie).</div>
-      </div>
-      <div class="feat" id="gMatchBox">
-        <h4>🔤 Jak sprawdzać wpisaną odpowiedź</h4>
-        <label class="chk"><input type="checkbox" id="mCase" checked>Wielkie i małe litery bez znaczenia</label>
-        <label class="chk"><input type="checkbox" id="mPunct" checked>Kropka, znak zapytania itp. na końcu bez znaczenia</label>
-        <label class="chk"><input type="checkbox" id="mPolish" checked>Bez polskich liter też dobrze</label>
-        <label class="chk"><input type="checkbox" id="mTypo">Jedna literówka dozwolona (w słowach od 4 liter)</label>
-        <div class="now" id="gMatchNow"></div>
-        <div class="how"><b>Jak to działa:</b> zaznaczone = taka różnica nie jest błędem. Gdy odpowiedź jest dobra, ale z literówką
-          albo bez polskich liter, uczeń widzi poprawną pisownię. Gdy rodzic wymaga np. wielkich liter, a uczeń napisze małymi,
-          dostaje błąd i podpowiedź „Zwróć uwagę na wielkie i małe litery”. Zawsze bez znaczenia: dodatkowe odstępy, rodzaj apostrofu,
-          zapis liczb (2 500 = 2500) i godzin (3:15 = 3.15).</div>
-      </div>
-      <div class="feat" id="gSayBox">
-        <h4>🎤 Wymowa</h4>
-        <label class="chk"><input type="checkbox" id="gSayOn">Uczeń musi powiedzieć zdanie na głos</label>
-        <div class="hide" id="gSayMax">
-          <div class="slider"><input id="gSay" type="range" min="1" max="10" value="5" step="1" aria-label="Najwięcej prób wymowy"><output for="gSay" id="gSayOut"></output></div>
-        </div>
-        <p class="now" id="gSayNow"></p>
-        <div class="how"><b>Jak to działa:</b> uczeń mówi zdanie do mikrofonu, a przeglądarka sprawdza, czy je rozpoznała.
-          Rozpoznawanie czasem się myli, więc po ustawionej liczbie prób uczeń i tak może iść dalej. Mikrofon działa tylko pod adresem https.</div>
-      </div>
-      <div class="feat">
-        <h4>📅 Termin (opcjonalnie)</h4>
-        <input id="gDue" type="date" style="max-width:220px" aria-label="Termin">
-        <div class="how"><b>Jak to działa:</b> np. data sprawdzianu. Uczeń widzi ją przy celu; nic się nie blokuje po terminie.</div>
-      </div>
-      <h3 class="sect">Kiedy cel jest osiągnięty</h3>
-      <p class="soft" style="margin:0 0 6px">Zaznacz warunki, które mają być spełnione. Cel jest osiągnięty, gdy spełnione są <b>wszystkie</b> zaznaczone.</p>
-      <div id="gTargets"></div>
-      <div class="row"><button class="go" id="gSave">Ustaw cel</button><span class="msg" id="gMsg" aria-live="polite"></span></div>
+      <!-- R-59: formularz celu jako komponenty Preact (admin/formularz-celu.js) -->
+      <div id="goalForm"></div>
     </section>
     <section class="card">
       <h2>Cele: <span class="whoname" style="color:var(--blu)"></span></h2>
@@ -372,29 +264,11 @@ table.mtab{min-width:640px}
 // R-58: wspólne moduły (bez budowania)
 import { $, esc, stars, odmiana, ile, SLOWA, czesc } from "/apps/wspolne/ui.js";
 import { adminApi } from "/apps/wspolne/api.js";
+import { pokazFormularzCelu } from "/admin/formularz-celu.js";
 {
 const msg = (el, t, ok) => { $(el).textContent = t; $(el).className = "msg " + (ok ? "ok" : "err"); };
 const api = adminApi;
 
-const TARGETS = [
-  { id: "masteredPct", title: "⭐ Opanowane pytania", unit: "%", def: 80, on: true, min: 0, max: 100, step: 5,
-    now: (v, c) => `Co najmniej ${v}% pytań${c.n ? ` (${part(v, c.n)} z ${c.n})` : ""} ma ${c.lvl} ${gw(c.lvl)} lub więcej: ${stars(c.lvl)}`,
-    how: "Ile pytań uczeń umie trwale. Gwiazdki ustawiasz wyżej, w „Kiedy pytanie jest opanowane”. Przykład: 12 pytań, 80% → 10 pytań musi mieć tyle gwiazdek." },
-  { id: "practicedPct", title: "🔁 Przećwiczone pytania", unit: "%", def: 100, on: false, min: 0, max: 100, step: 5,
-    now: (v, c) => `Co najmniej ${v}% pytań${c.n ? ` (${part(v, c.n)} z ${c.n})` : ""} ma w sumie ${c.need} lub więcej dobrych odpowiedzi`,
-    how: "Sprawdza, czy uczeń przeszedł cały materiał. Liczą się wszystkie dobre odpowiedzi, także nie pod rząd i z różnych dni." },
-  { id: "testScore", title: "📝 Wynik testu", unit: "%", def: 90, on: true, min: 0, max: 100, step: 5,
-    now: v => `Ostatni test: co najmniej ${v}% dobrych odpowiedzi (np. ${part(v, 20)} z 20)`,
-    how: "Liczy się tylko ostatni test zrobiony po ustawieniu celu. Słabszy wynik = trzeba poćwiczyć i zrobić test jeszcze raz." },
-  { id: "practiceDays", title: "📆 Dni ćwiczeń", unit: " dni", def: 4, on: false, min: 1, max: 30, step: 1,
-    now: v => `Uczeń ćwiczy w co najmniej ${v} ${v === 1 ? "dniu" : "różnych dniach"}`,
-    how: "Dzień się liczy, gdy jest w nim choć jedna odpowiedź z materiału celu. Kilka krótkich dni utrwala lepiej niż jeden długi wieczór." },
-  { id: "maxErrorPct7d", title: "❌ Mało błędów", unit: "%", def: 20, on: false, min: 0, max: 100, step: 5,
-    now: v => `W ostatnich 7 dniach najwyżej ${v}% błędnych odpowiedzi (np. ${part(v, 20)} na 20)`,
-    how: "Pokazuje, czy materiał już „siedzi”, a nie tylko był kiedyś przerobiony. Liczą się wszystkie odpowiedzi z ostatniego tygodnia." }
-];
-const part = czesc;
-const gw = n => odmiana(n, SLOWA.gwiazdke);
 let tree = [];
 
 /* ---------- zakładki ---------- */
@@ -404,113 +278,8 @@ document.querySelectorAll("nav [data-tab]").forEach(b => b.onclick = () => {
   if (b.dataset.tab === "stats") loadStats();
 });
 
-/* ---------- formularz celu ---------- */
-$("gTargets").innerHTML = TARGETS.map(t => `<div class="feat${t.on ? "" : " off"}" id="t_${t.id}_row">
-  <label class="chk" style="margin:0"><input type="checkbox" id="t_${t.id}_on" ${t.on ? "checked" : ""}><span style="font-size:17px;font-weight:700">${t.title}</span></label>
-  <div class="slider"><input type="range" id="t_${t.id}" value="${t.def}" min="${t.min}" max="${t.max}" step="${t.step}" aria-label="${esc(t.title)}">
-  <output for="t_${t.id}" id="t_${t.id}_out"></output></div>
-  <p class="now" id="t_${t.id}_now"></p>
-  <div class="how"><b>Jak to działa:</b> ${esc(t.how)}</div></div>`).join("");
-/* R-54: wartości suwaków i zdania „co to znaczy” na bieżąco */
-function renderSliders() {
-  const max = +$("gPool").max, pool = +$("gPool").value, n = selectedCount(), all = pool >= max;
-  const need = +$("gNeed").value, lvl = +$("gLevel").value, cnt = n ? (all ? n : pool) : 0;
-  $("gPoolOut").textContent = !n ? "—" : all ? `wszystkie (${n})` : pool;
-  $("gPoolNow").textContent = !n ? "Najpierw zaznacz zestawy w zakresie materiału." : all ? `Uczeń ćwiczy wszystkie ${ile(n, SLOWA.pytanie)}.` : `Uczeń ćwiczy ${ile(pool, ["losowe pytanie", "losowe pytania", "losowych pytań"])} z ${n}.`;
-  $("gNeedOut").textContent = `${need}×`;
-  $("gNeedNow").textContent = `Pytanie jest poznane po ${need} ${need === 1 ? "dobrej odpowiedzi" : "dobrych odpowiedziach"} pod rząd: ${"✔ ".repeat(need).trim()}`;
-  $("gLevelOut").textContent = stars(lvl);
-  $("gLevelNow").textContent = `Pytanie jest opanowane, gdy ma ${lvl} ${gw(lvl)} lub więcej. Z zera to co najmniej ${lvl} ${lvl === 1 ? "dobra odpowiedź" : lvl < 5 ? "dobre odpowiedzi" : "dobrych odpowiedzi"} bez błędu.`;
-  $("gLearnNow").textContent = $("gLearnFirst").checked
-    ? `Test odblokuje się, gdy uczeń pozna w nauce wszystkie ${cnt ? ile(cnt, SLOWA.pytanie) : "pytania"}.` : "Test jest dostępny od razu, bez nauki.";
-  // R-55: kolejność, runda, test
-  const ord = (document.querySelector("input[name=gOrder]:checked") || {}).value, rnd = +$("gRound").value;
-  $("gRoundOut").textContent = ile(rnd, SLOWA.pytanie);
-  $("gOrderNow").textContent = (ord === "kolejno" ? "Pytania po kolei jak w materiale, w rundzie na zmianę: 1, 2, 3… i od nowa."
-    : ord === "losowo" ? "Nowe pytania losowo, w rundzie też losowo."
-    : "Nowe pytania po kolei jak w materiale, w rundzie losowo.") + ` W rundzie ${ile(rnd, SLOWA.pytanie)}${cnt ? `, ${ile(Math.ceil(cnt / rnd), SLOWA.runda)} na cały materiał` : ""}.`;
-  const tMax = Math.max(1, cnt || 1);
-  if (+$("gTestLen").max !== tMax) { const wasAll = +$("gTestLen").value >= +$("gTestLen").max; $("gTestLen").max = tMax; if (wasAll && !testTouched) $("gTestLen").value = Math.min(10, tMax); }
-  const tl = +$("gTestLen").value, tAll = cnt && tl >= tMax;
-  $("gTestLenOut").textContent = tAll ? `wszystkie (${tMax})` : tl;
-  const tord = (document.querySelector("input[name=gTestOrder]:checked") || {}).value;
-  $("gTestNow").textContent = `Test ma ${tAll ? "wszystkie " + ile(tMax, SLOWA.pytanie) : ile(tl, SLOWA.pytanie)}, ${tord === "kolejno" ? "po kolei jak w materiale" : "losowo"}.`;
-  // R-56: sposób odpowiadania i porównanie
-  const al = (document.querySelector("input[name=gAnsLearn]:checked") || {}).value, at = (document.querySelector("input[name=gAnsTest]:checked") || {}).value;
-  const tf = +$("gTypeFrom").value;
-  $("gTypeFromBox").classList.toggle("hide", al !== "mieszane");
-  $("gTypeFromOut").textContent = stars(tf);
-  $("gAnsNow").textContent = "Nauka: " + (al === "wybor" ? "zawsze wybór z listy" : al === "wpisywanie" ? "zawsze wpisywanie"
-    : `wybór z listy, a gdy pytanie ma ${tf} ${gw(tf)} lub więcej — wpisywanie`) + ". Test: " + (at === "wybor" ? "zawsze wybór z listy." : at === "wpisywanie" ? "zawsze wpisywanie." : "losowo wybór albo wpisywanie.");
-  const ex = [];
-  ex.push($("mCase").checked ? "„i am” = „I am” ✔" : "„i am” ≠ „I am” ✘");
-  ex.push($("mPunct").checked ? "„I am” = „I am.” ✔" : "„I am” ≠ „I am.” ✘");
-  ex.push($("mPolish").checked ? "„zolw” = „żółw” ✔" : "„zolw” ≠ „żółw” ✘");
-  ex.push($("mTypo").checked ? "„hapy” = „happy” ✔" : "„hapy” ≠ „happy” ✘");
-  $("gMatchNow").innerHTML = ex.map(esc).join("<br>");
-  $("gMatchBox").classList.toggle("off", al === "wybor" && at === "wybor");
-  const say = +$("gSay").value;
-  $("gSayOut").textContent = ile(say, SLOWA.proba);
-  $("gSayNow").textContent = $("gSayOn").checked ? `Uczeń ma najwyżej ${ile(say, SLOWA.probe)} na powiedzenie zdania, potem idzie dalej.` : "Wymowa nie jest wymagana.";
-  $("gSayBox").classList.toggle("off", !$("gSayOn").checked);
-  const c = { n: cnt, need, lvl };
-  TARGETS.forEach(t => {
-    const on = $("t_" + t.id + "_on").checked, v = +$("t_" + t.id).value;
-    $("t_" + t.id + "_row").classList.toggle("off", !on);
-    $("t_" + t.id).disabled = !on;
-    $("t_" + t.id + "_out").textContent = (t.id === "maxErrorPct7d" ? "≤ " : "≥ ") + v + t.unit;
-    $("t_" + t.id + "_now").textContent = on ? t.now(v, c) : "Nie sprawdzane — zaznacz, żeby włączyć.";
-  });
-}
-const selectedCount = () => {
-  const area = tree.find(a => a.id === $("gArea").value);
-  const ids = new Set([...$("gSets").querySelectorAll("input:checked")].map(i => i.value));
-  let n = 0; if (area) for (const t of area.topics) for (const x of t.sets) if (ids.has(x.id)) n += x.items;
-  return n;
-};
-/** Suwak „Ile pytań” sięga liczby pytań w zaznaczonych zestawach; ustawiony na końcu = wszystkie. */
-function updatePoolMax() {
-  const wasAll = +$("gPool").value >= +$("gPool").max, n = selectedCount();
-  $("gPool").max = Math.max(1, n); $("gPool").disabled = !n;
-  if (wasAll || +$("gPool").value > n) $("gPool").value = Math.max(1, n);
-  renderSliders();
-}
-document.querySelectorAll("#gPool,#gNeed,#gLevel,#gSay,#gRound,#gTypeFrom").forEach(i => i.oninput = renderSliders);
-let testTouched = false;
-$("gTestLen").oninput = () => { testTouched = true; renderSliders(); };
-document.querySelectorAll("input[name=gOrder],input[name=gTestOrder],input[name=gAnsLearn],input[name=gAnsTest],#mCase,#mPunct,#mPolish,#mTypo")
-  .forEach(i => i.onchange = renderSliders);
-$("gLearnFirst").onchange = renderSliders;
-$("gTargets").oninput = $("gTargets").onchange = renderSliders;
-$("gSets").onchange = updatePoolMax;
-function renderAreaSets() {
-  const area = tree.find(a => a.id === $("gArea").value);
-  $("gSayBox").classList.toggle("hide", $("gArea").value !== "angielski");
-  $("gSets").innerHTML = area ? area.topics.map(t => `<div><b>${esc(t.name)}</b>${t.sets.map(s =>
-    `<label class="chk"><input type="checkbox" value="${esc(s.id)}">${esc(s.name)} <span class="soft">&nbsp;(${ile(s.items, SLOWA.pytanie)})</span></label>`).join("")}</div>`).join("") : "";
-  $("gPool").value = $("gPool").max; updatePoolMax();
-}
-$("gArea").onchange = renderAreaSets;
-$("gSayOn").onchange = () => { $("gSayMax").classList.toggle("hide", !$("gSayOn").checked); renderSliders(); };
-$("gSave").onclick = async () => {
-  const setIds = [...$("gSets").querySelectorAll("input:checked")].map(i => i.value);
-  const targets = {};
-  TARGETS.forEach(t => { targets[t.id] = $("t_" + t.id + "_on").checked ? +$("t_" + t.id).value : null; });
-  const body = { studentId: +curStudent(), areaId: $("gArea").value, name: $("gName").value.trim(), setIds,
-    poolSize: +$("gPool").value < +$("gPool").max ? +$("gPool").value : null, need: +$("gNeed").value || 3,
-    masteredLevel: +$("gLevel").value || 3, learnFirst: $("gLearnFirst").checked,
-    options: { learnOrder: document.querySelector("input[name=gOrder]:checked").value, roundSize: +$("gRound").value,
-      testOrder: document.querySelector("input[name=gTestOrder]:checked").value,
-      testLen: +$("gTestLen").value >= +$("gTestLen").max ? 500 : +$("gTestLen").value,
-      answerLearn: document.querySelector("input[name=gAnsLearn]:checked").value, typeFromLevel: +$("gTypeFrom").value,
-      answerTest: document.querySelector("input[name=gAnsTest]:checked").value,
-      ignoreCase: $("mCase").checked, ignorePunct: $("mPunct").checked, acceptNoPolish: $("mPolish").checked, allowTypo: $("mTypo").checked },
-    sayTries: $("gSayOn").checked && $("gArea").value === "angielski" ? (+$("gSay").value || 5) : 0, targets, dueDate: $("gDue").value || null };
-  if (!body.name) return msg("gMsg", "Wpisz nazwę celu", false);
-  if (!setIds.length) return msg("gMsg", "Zaznacz co najmniej jeden zestaw", false);
-  try { await api("POST", "/api/goals", body); msg("gMsg", "Cel ustawiony", true); $("gName").value = ""; loadGoals(); }
-  catch (e) { msg("gMsg", e.message, false); }
-};
+/* ---------- formularz celu (R-59): Preact, admin/formularz-celu.js ---------- */
+const showGoalForm = () => pokazFormularzCelu($("goalForm"), { tree, studentId: curStudent, api, poZapisie: () => loadGoals() });
 
 /* ---------- lista celów ---------- */
 /* ---------- wyszukiwarka celów ---------- */
@@ -653,10 +422,7 @@ $("imgList").onclick = async e => {
 
 async function loadTree() {
   tree = await api("GET", "/api/areas");
-  const cur = $("gArea").value;
-  $("gArea").innerHTML = tree.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
-  if (cur) $("gArea").value = cur;
-  renderAreaSets(); renderTree();
+  showGoalForm(); renderTree();
 }
 $("logout").onclick = async () => {
   await fetch("/logout", { method: "POST", credentials: "same-origin", headers: { "X-XSRF-TOKEN": csrf() } });

@@ -72,7 +72,7 @@ Wersja: **0.13** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-56](#r-56) | Rodzic | Sposób odpowiadania i zasady sprawdzania wpisanej odpowiedzi w celu | MUSI | E2 | zrobione |
 | [R-57](#r-57) | Technika | Testy end-to-end w prawdziwej przeglądarce | MUSI | E2 | zrobione |
 | [R-58](#r-58) | Technika | Wspólne moduły frontendu i sprawdzanie typów bez kompilacji | POWINNA | E2 | zrobione |
-| [R-59](#r-59) | Technika | Panel rodzica na komponentach (Preact + htm, bez budowania) | POWINNA | E2 | zatwierdzone |
+| [R-59](#r-59) | Technika | Panel rodzica na komponentach (Preact + htm, bez budowania) | POWINNA | E2 | w toku |
 | [R-60](#r-60) | Technika | Jedno źródło zasad celu: zakresy i wartości domyślne z serwera | POWINNA | E2 | zatwierdzone |
 
 ## Szczegóły
@@ -1128,6 +1128,7 @@ Wybór (zamiast Thymeleaf + htmx): formularz celu zmienia opisy przy każdym ruc
 
 Historia:
 - 2026-12-07: utworzone i zatwierdzone (krok 3 planu frontendu)
+- 2026-12-07: w toku — biblioteka `apps/wspolne/vendor/preact-htm.js` (htm 3.1.1 „standalone”: Preact + hooks + htm, 13 KB, licencje obok); zakładka 1/4: formularz celu → `admin/formularz-celu.js` (komponenty `Ramka`, `Suwak`, `Wybor`, `Pole`, `FormularzCelu`), te same identyfikatory pól, testy R-57 bez zmian. Dalej: lista celów, statystyki, materiał
 
 ### R-60
 
