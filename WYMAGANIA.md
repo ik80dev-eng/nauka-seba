@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.13** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -70,6 +70,10 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-54](#r-54) | Rodzic | Cel ustawiany suwakami; próg opanowania i wymóg nauki przed testem w celu | MUSI | E2 | zrobione |
 | [R-55](#r-55) | Rodzic | Kolejność pytań i długość rundy oraz testu w celu | MUSI | E2 | zrobione |
 | [R-56](#r-56) | Rodzic | Sposób odpowiadania i zasady sprawdzania wpisanej odpowiedzi w celu | MUSI | E2 | zrobione |
+| [R-57](#r-57) | Technika | Testy end-to-end w prawdziwej przeglądarce | MUSI | E2 | zrobione |
+| [R-58](#r-58) | Technika | Wspólne moduły frontendu i sprawdzanie typów bez kompilacji | POWINNA | E2 | zatwierdzone |
+| [R-59](#r-59) | Technika | Panel rodzica na komponentach (Preact + htm, bez budowania) | POWINNA | E2 | zatwierdzone |
+| [R-60](#r-60) | Technika | Jedno źródło zasad celu: zakresy i wartości domyślne z serwera | POWINNA | E2 | zatwierdzone |
 
 ## Szczegóły
 
@@ -1068,6 +1072,75 @@ Zawsze bez znaczenia: dodatkowe odstępy, rodzaj apostrofu, zapis liczb (2 500 =
 
 Historia:
 - 2026-12-07: utworzone i zrobione na prośbę rodzica: „wpisywanie odpowiedzi powinno być konfigurowalną opcją (+kryteria porównawcze, duża litera itp.)”
+
+### R-57
+
+**Testy end-to-end w prawdziwej przeglądarce**
+
+- Obszar: Technika
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Po każdej zmianie GitHub Actions uruchamia serwer w Dockerze i przechodzi najważniejsze scenariusze w przeglądarce telefonu (Playwright, Chromium), tak jak rodzic i uczeń:
+1. rodzic loguje się i ustawia cel suwakami → uczeń podaje imię i widzi cel na starcie, test zablokowany;
+2. uczeń przechodzi cały materiał w nauce → test się odblokowuje → wynik testu widać od razu na starcie i w statystykach rodzica;
+3. rodzic wyłącza „wielkie litery bez znaczenia” → odpowiedź wielkimi literami jest odrzucona z podpowiedzią „Prawie!”, poprawka przechodzi.
+
+Test zakończony błędem blokuje scalenie zmian. Testy leżą w `e2e/`; lokalnie: `npm install`, `npx playwright install chromium`, `npm test` (serwer na `localhost:8080`). Aplikacja „Ćwicz” oznacza pytanie na ekranie atrybutem `data-item`, żeby test wiedział, jaka jest dobra odpowiedź.
+
+Historia:
+- 2026-12-07: utworzone, zatwierdzone i zrobione (krok 1 planu frontendu z rozmowy z rodzicem: „Czy to już czas pomyśleć o frameworku na frontendzie?”)
+
+### R-58
+
+**Wspólne moduły frontendu i sprawdzanie typów bez kompilacji**
+
+- Obszar: Technika
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zatwierdzone
+
+Powtarzana logika trafia do modułów ES w `apps/wspolne/`, wczytywanych przez przeglądarkę bez budowania:
+- `ui.js` — `esc`, gwiazdki, odmiana (pytanie/pytania/pytań), formaty;
+- `api.js` — wywołania serwera z typami w JSDoc.
+
+Pliki JS mają `// @ts-check`, a CI uruchamia `tsc --noEmit`. Aplikacje Sebastiana zostają w czystym JS i działają offline (R-16).
+
+Historia:
+- 2026-12-07: utworzone i zatwierdzone (krok 2 planu frontendu)
+
+### R-59
+
+**Panel rodzica na komponentach (Preact + htm, bez budowania)**
+
+- Obszar: Technika / Rodzic
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zatwierdzone
+
+Panel rodzica przechodzi na komponenty Preact + htm. Biblioteka (ok. 10 KB) leży w repozytorium, bez npm i bez kroku budowania; malinka dalej serwuje zwykłe pliki. Komponenty: `Suwak`, `Ramka` (tytuł, kontrolka, zdanie „co to znaczy”, „Jak to działa”, R-54), `FormularzCelu`, `ListaCelow`, `Statystyki`, `Materiał`. Stan formularza jest w jednym obiekcie, a opisy liczą się z niego same.
+
+Przenoszenie stopniowo, po jednej zakładce. Każda zakładka musi przejść testy R-57. Aplikacje Sebastiana zostają bez zmian.
+
+Wybór (zamiast Thymeleaf + htmx): formularz celu zmienia opisy przy każdym ruchu suwaka; z htmx byłoby to zapytanie do Raspberry Pi 2 przy każdym ruchu.
+
+Historia:
+- 2026-12-07: utworzone i zatwierdzone (krok 3 planu frontendu)
+
+### R-60
+
+**Jedno źródło zasad celu: zakresy i wartości domyślne z serwera**
+
+- Obszar: Technika
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zatwierdzone
+
+Zakresy i wartości domyślne ustawień celu (suwaki, gwiazdki, opcje R-54–R-56) są zdefiniowane raz, w Javie, i udostępniane pod `GET /api/goal-schema`. Panel rodzica buduje z nich formularz; walidacja zostaje na serwerze. Znika druga kopia tych samych liczb w JS.
+
+Historia:
+- 2026-12-07: utworzone i zatwierdzone (krok 4 planu frontendu)
 
 ## Analizy
 

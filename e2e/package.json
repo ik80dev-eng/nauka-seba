@@ -1,0 +1,11 @@
+{
+  "name": "nauka-e2e",
+  "private": true,
+  "description": "Testy end-to-end (R-57): prawdziwa przeglądarka na serwerze w Dockerze",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  }
+}

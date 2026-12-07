@@ -610,6 +610,7 @@ function next() {
   if (!cur) { finish(); return; }
   $("intro").classList.add("hide"); $("quiz").classList.remove("hide");
   G.last = cur; cur.fixing = false;
+  $("quiz").dataset.item = cur.setId + "|" + cur.key;   // dla testów end-to-end (R-57): które pytanie jest na ekranie
   renderStatus(); showQ(cur);
   $("fb").classList.add("hide"); $("nextBtn").classList.add("hide");
   $("quizSay").classList.add("hide"); $("sayFb").classList.add("hide");
