@@ -171,5 +171,44 @@ class MaterialGoalTest {
         mvc.perform(get("/api/goals").with(user("rodzic").roles("ADMIN")))
             .andExpect(jsonPath("$[?(@.goal.id == 1)].goal.status", hasItem("zakończony")));
         mvc.perform(get("/api/goals/2/items")).andExpect(jsonPath("$", hasSize(10)));
+        // domyślnie: test dopiero po poznaniu całej puli w nauce (R-39)
+        mvc.perform(get("/api/home")).andExpect(jsonPath("$[0].goal.testUnlocked").value(false));
+
+        // R-54: próg poziomu opanowania i wymóg nauki przed testem ustawiane w celu
+        mvc.perform(post("/api/goals").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"areaId\":\"angielski\",\"name\":\"zły poziom\",\"setIds\":[\"be\"],\"masteredLevel\":6}"))
+            .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/goals").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"areaId\":\"angielski\",\"name\":\"zły próg\",\"setIds\":[\"be\"],\"targets\":{\"testScore\":120}}"))
+            .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/goals").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"areaId\":\"angielski\",\"name\":\"Be — poziom 4\",\"setIds\":[\"be\"],\"masteredLevel\":4,"
+                    + "\"learnFirst\":false,\"targets\":{\"masteredPct\":50}}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.goal.masteredLevel").value(4))
+            .andExpect(jsonPath("$.goal.learnFirst").value(false))
+            .andExpect(jsonPath("$.testUnlocked").value(true))
+            // „I ___ happy.” ma poziom 3: przy progu 4 jeszcze nie jest opanowane
+            .andExpect(jsonPath("$.metrics[?(@.id == 'opanowane')].value", hasItem(0)))
+            // R-55, R-56: bez ustawień — wartości domyślne
+            .andExpect(jsonPath("$.goal.options.roundSize").value(8))
+            .andExpect(jsonPath("$.goal.options.ignoreCase").value(true));
+
+        mvc.perform(post("/api/goals").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"areaId\":\"angielski\",\"name\":\"Opcje\",\"setIds\":[\"be\"],"
+                    + "\"options\":{\"testOrder\":\"kolejno\",\"answerTest\":\"wpisywanie\",\"ignoreCase\":false,\"testLen\":12}}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.goal.options.testOrder").value("kolejno"))
+            .andExpect(jsonPath("$.goal.options.answerTest").value("wpisywanie"))
+            .andExpect(jsonPath("$.goal.options.ignoreCase").value(false))
+            .andExpect(jsonPath("$.goal.options.learnOrder").value("mieszane"));
+        mvc.perform(post("/api/goals").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"areaId\":\"angielski\",\"name\":\"zła opcja\",\"setIds\":[\"be\"],\"options\":{\"answerTest\":\"inaczej\"}}"))
+            .andExpect(status().isBadRequest());
     }
 }

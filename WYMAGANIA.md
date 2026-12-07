@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -67,6 +67,9 @@ Wersja: **0.11** (2026-12-06) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-51](#r-51) | Platforma | Kilku uczniów | MUSI | E2 | zrobione |
 | [R-52](#r-52) | Logika | Zadania logiczne jak w testach Mensa | POWINNA | E2 | zrobione |
 | [R-53](#r-53) | Nauka | Przerwana runda wraca w tym samym miejscu | MUSI | E2 | zrobione |
+| [R-54](#r-54) | Rodzic | Cel ustawiany suwakami; próg opanowania i wymóg nauki przed testem w celu | MUSI | E2 | zrobione |
+| [R-55](#r-55) | Rodzic | Kolejność pytań i długość rundy oraz testu w celu | MUSI | E2 | zrobione |
+| [R-56](#r-56) | Rodzic | Sposób odpowiadania i zasady sprawdzania wpisanej odpowiedzi w celu | MUSI | E2 | zrobione |
 
 ## Szczegóły
 
@@ -228,6 +231,7 @@ Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
 - 2026-12-05: zrobione w `apps/angielski`
+- 2026-12-07: w aplikacji „Ćwicz” sposób odpowiadania i zasady porównania ustawia rodzic w celu (R-56)
 
 ### R-11
 
@@ -664,6 +668,7 @@ Historia:
 - 2026-12-05: zatwierdzone (v0.10)
 - 2026-12-05: w toku — baza i API celów ze wskaźnikami (`/api/goals`); brakuje formularza w panelu rodzica
 - 2026-12-05: formularz celu w panelu rodzica (zakres, liczba pytań, powtórki, termin, 5 wskaźników z progami); nowy cel zastępuje poprzedni w obszarze
+- 2026-12-07: próg „opanowane” (poziom ≥ N) ustawiany w celu zamiast stałego 3; wartości formularza ustawiane suwakami (R-54)
 
 ### R-38
 
@@ -710,6 +715,7 @@ Zależy od R-37, R-38. Dane: tabela `learned` (A-02).
 Historia:
 - 2026-12-06: utworzone na prośbę rodzica: „najpierw tryb nauki całości, potem ocena, czy cały materiał jest pokryty, dopiero potem test”
 - 2026-12-06: zrobione w `apps/cwicz/` i `apps/podzielnosc/`; serwer: zdarzenie odpowiedzi z polem `learned`, `GET /api/progress` zwraca `learned`, cel zwraca `learned` i `testUnlocked`
+- 2026-12-07: wymóg „najpierw nauka, potem test” rodzic włącza lub wyłącza przy ustawianiu celu (domyślnie włączony); wyłączony = test dostępny od razu (R-54)
 
 ### R-40
 
@@ -981,6 +987,86 @@ Test (tryb sprawdzania) nie jest wznawiany.
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „przy wielu zdaniach i powtórzeniach dobrze byłoby zachować postęp”
 
+### R-54
+
+**Cel ustawiany suwakami; próg opanowania i wymóg nauki przed testem w celu**
+
+- Obszar: Rodzic (panel `/admin`, formularz celu)
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Wszystkie wartości liczbowe celu rodzic ustawia **suwakami** z widoczną bieżącą wartością (bez wpisywania liczb):
+- **Ile pytań** — od 1 do liczby pytań w zaznaczonych zestawach; suwak do końca = wszystkie;
+- **Zaliczenie pytania: ile razy pod rząd** (`need`) — 1–10, domyślnie 3;
+- **Opanowane od poziomu** — 1–5, domyślnie 3: od którego poziomu (R-19) pytanie liczy się jako opanowane we wskaźniku celu; nazwa wskaźnika pokazuje wybrany poziom;
+- **Najwięcej prób wymowy** (R-27) — 1–10, gdy wymowa jest wymagana; także na liście celów;
+- **progi wskaźników** (R-37) — opanowane, przećwiczone, wynik testu, odsetek błędów: 0–100% co 5; dni ćwiczeń: 1–30. Wyłączony wskaźnik ma wyszarzony suwak.
+
+Przy ustawianiu celu rodzic decyduje też o **wymogu nauki przed testem** (R-39): pole „Najpierw cały materiał w trybie nauki, potem test”, domyślnie włączone. Wyłączone: „Zrób test” jest dostępny od razu.
+
+Formularz jest podzielony na „Jak uczeń ćwiczy” i „Kiedy cel jest osiągnięty”. Każda funkcja i każdy wskaźnik ma osobną ramkę:
+- tytuł w formie prostego pytania (np. „Kiedy pytanie jest opanowane”),
+- suwak z wartością,
+- zdanie pod suwakiem, które na bieżąco mówi, co znaczy ustawienie, na liczbach z zaznaczonego materiału (np. „Co najmniej 80% pytań (10 z 12) ma 4 gwiazdki lub więcej”),
+- ramkę **„Jak to działa”** w innym kolorze (żółtym), z krótkim wyjaśnieniem i przykładem.
+Poziom opanowania jest pokazywany jako gwiazdki ★★★★☆ (dobra odpowiedź +1 ★, błąd −2 ★) — w formularzu, na liście celów, we wskaźniku na ekranie ucznia i w statystykach.
+
+Serwer sprawdza zakresy (poziom 1–5, progi procentowe 0–100, dni 1–60). Statystyki ucznia (R-50) nadal liczą „opanowane” od poziomu 3. Dane: kolumny `goal.mastered_level` i `goal.learn_first` (A-02), w istniejącej bazie dodawane przy starcie serwera.
+
+Historia:
+- 2026-12-07: utworzone i zrobione na prośbę rodzica: „to musi być ustawiane suwakami, ilość prób 3/5 jest aktualnie na sztywno, wymóg nauki przed testem też ustawiany w trakcie ustawiania celu, ilość powtórzeń itp. również”
+- 2026-12-07: przeprojektowane na prośbę rodzica: „poziom ≥4 z 5 co najmniej, potem suwak — to jest zaciemnione, trzeba to przeprojektować, żeby dziecko zrozumiało; w ramce innym kolorem opis, jak działa każdy ficzer” — ramki funkcji, zdania „co to znaczy”, ramki „Jak to działa”, gwiazdki zamiast „poziomu”
+
+### R-55
+
+**Kolejność pytań i długość rundy oraz testu w celu**
+
+- Obszar: Rodzic (formularz celu) / Nauka (aplikacja „Ćwicz”)
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Rodzic ustawia w celu (wcześniej było to na stałe w aplikacji):
+- **kolejność w nauce:**
+  - „po kolei” — nowe pytania jak w materiale, w rundzie na zmianę 1, 2, 3… i od nowa;
+  - „nowe po kolei, w rundzie losowo” — domyślnie, dotychczasowe zachowanie;
+  - „losowo” — nowe pytania losowane, w rundzie losowo;
+- **ile pytań w rundzie nauki:** suwak 2–20, domyślnie 8;
+- **ile pytań w teście:** suwak od 1 do liczby pytań celu, do końca = wszystkie; domyślnie 10;
+- **kolejność w teście:** losowo (domyślnie) albo po kolei jak w materiale.
+
+Każda opcja ma ramkę z opisem „co to znaczy” i „Jak to działa” (jak w R-54). Dotyczy aplikacji „Ćwicz”; podzielność ma własne zasady (R-31, R-32). Dane: `goal.options` (JSON, A-02).
+
+Historia:
+- 2026-12-07: utworzone i zrobione na prośbę rodzica: „a gdzie jest ustawiana kolejność podczas nauki i testu”
+
+### R-56
+
+**Sposób odpowiadania i zasady sprawdzania wpisanej odpowiedzi w celu**
+
+- Obszar: Rodzic (formularz celu) / Zadania (aplikacja „Ćwicz”)
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Rodzic ustawia w celu, jak uczeń odpowiada (rozszerza R-10):
+- **w nauce:** „najpierw wybór z listy, potem wpisywanie” (domyślnie; wpisywanie od N gwiazdek, suwak 1–5, domyślnie 2), „zawsze wybór”, „zawsze wpisywanie”;
+- **w teście:** „na zmianę, losowo” (domyślnie), „zawsze wybór”, „zawsze wpisywanie”.
+
+Pytania ze słuchaniem i z obrazkami jako odpowiedziami zawsze mają wybór. Pytania bez błędnych odpowiedzi w materiale zawsze mają wpisywanie.
+
+Zasady sprawdzania wpisanej odpowiedzi, każda do włączenia lub wyłączenia:
+- wielkie i małe litery bez znaczenia (domyślnie tak);
+- kropka, znak zapytania itp. na końcu bez znaczenia (domyślnie tak);
+- bez polskich liter też dobrze (domyślnie tak, z pokazaniem poprawnej pisowni);
+- jedna literówka dozwolona w słowach od 4 liter (domyślnie nie, z pokazaniem poprawnej pisowni).
+
+Zawsze bez znaczenia: dodatkowe odstępy, rodzaj apostrofu, zapis liczb (2 500 = 2500, 1,5 = 1.5) i godzin (3:15 = 3.15). Gdy odpowiedź odrzuciła tylko wyłączona zasada, uczeń dostaje podpowiedź, np. „Prawie! Zwróć uwagę na wielkie i małe litery”. Dane: `goal.options` (JSON, A-02).
+
+Historia:
+- 2026-12-07: utworzone i zrobione na prośbę rodzica: „wpisywanie odpowiedzi powinno być konfigurowalną opcją (+kryteria porównawcze, duża litera itp.)”
+
 ## Analizy
 
 ### A-01
@@ -1048,3 +1134,5 @@ Historia:
 - 2026-12-06: tabela `learned` — pytania poznane w trybie nauki (R-39)
 - 2026-12-06: materiał startowy dokładany przy każdym starcie serwera — brakujące obszary, tematy i zestawy trafiają też do istniejącej bazy, zmiany rodzica zostają (R-40, R-41, R-42)
 - 2026-12-06: kolumna `goal.say_tries` — wymóg wymowy, najwyższa liczba prób (R-27); w istniejącej bazie dodawana przy starcie serwera
+- 2026-12-07: kolumny `goal.mastered_level` (próg opanowania 1–5) i `goal.learn_first` (wymóg nauki przed testem) (R-54)
+- 2026-12-07: kolumna `goal.options` (JSON) — kolejność, runda, długość testu, sposób odpowiadania i porównanie odpowiedzi (R-55, R-56)

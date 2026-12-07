@@ -1,6 +1,19 @@
 {
   "versions": [
     {
+      "version": "1.12.0",
+      "date": "2026-12-07",
+      "title": "Cel ustawiany suwakami",
+      "changes": [
+        "Panel rodzica: liczba pytań, powtórki, próby wymowy i progi wskaźników ustawiane suwakami",
+        "W celu można wybrać, od ilu gwiazdek (1–5) pytanie liczy się jako opanowane",
+        "Każde ustawienie celu ma prosty opis „co to znaczy” i żółtą ramkę „Jak to działa” z przykładem",
+        "Rodzic ustawia kolejność pytań w nauce i teście, długość rundy i liczbę pytań w teście",
+        "Rodzic wybiera, czy uczeń wybiera odpowiedź z listy, czy ją wpisuje, i jak sprawdzać wpisaną odpowiedź (wielkie litery, znak na końcu, polskie litery, literówka)",
+        "W celu można wyłączyć wymóg przejścia całego materiału w nauce przed testem"
+      ]
+    },
+    {
       "version": "1.11.0",
       "date": "2026-12-06",
       "title": "Przerwana nauka wraca w tym samym miejscu",
