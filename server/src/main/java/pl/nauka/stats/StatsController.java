@@ -13,17 +13,25 @@ import java.util.Map;
  * Panel rodzica (R-50), tylko rodzic:
  * GET /api/stats?student=1  — statystyki ucznia dla całego materiału
  * GET /api/stats/students   — lista uczniów do wyboru
+ * GET /api/stats/time?student=1 — czas nauki i ostatnie podejścia (R-67)
  */
 @RestController
 @RequestMapping("/api/stats")
 public class StatsController {
 
     private final StatsService stats;
+    private final TimeService time;
     private final JdbcTemplate jdbc;
 
-    public StatsController(StatsService stats, JdbcTemplate jdbc) {
+    public StatsController(StatsService stats, TimeService time, JdbcTemplate jdbc) {
         this.stats = stats;
+        this.time = time;
         this.jdbc = jdbc;
+    }
+
+    @GetMapping("/time")
+    public TimeService.Time time(@RequestParam(name = "student", defaultValue = "1") long student) {
+        return time.time(student);
     }
 
     @GetMapping

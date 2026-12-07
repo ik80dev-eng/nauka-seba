@@ -150,11 +150,24 @@ test("polski: dyktando czytane po polsku, pisownia co do litery", async () => {
   await expect(kid.locator("#fb")).toContainText("teraz dobrze");
 });
 
+test("rodzic: co uczeń robi teraz, czas nauki i etap celu", async () => {
+  await kid.evaluate(() => NaukaSync.flush());   // odpowiedzi z dyktanda mogą jeszcze czekać w kolejce tabletu
+  await admin.goto("admin/");
+  await expect(admin.locator("#nowHead")).toContainText("Uczy się teraz");
+  await expect(admin.locator("#nowHead")).toContainText("E2E: dyktando");
+  await expect(admin.locator("#nowList .sit")).toHaveCount(1);
+  await expect(admin.locator("#nowTiles")).toContainText("Czas nauki dziś");
+  await expect(admin.locator("#goalList")).toContainText("Etap 1 z 3: nauka");
+  await expect(admin.locator("#goalList")).toContainText("Czas nauki nad tym celem");
+  await admin.screenshot({ path: "test-results/panel-co-ostatnio.png", fullPage: true });
+});
+
 test("rodzic: statystyki z serią i kopia zapasowa", async () => {
   await admin.goto("admin/");
   await admin.click("nav [data-tab=stats]");
   await expect(admin.locator("#stTiles")).toContainText("Seria dni z rzędu");
   await expect(admin.locator("#stTiles")).toContainText("🔥 1");
+  await expect(admin.locator("#stTime svg")).toBeVisible();
   await admin.click("nav [data-tab=server]");
   await expect(admin.locator("#srvTiles")).toContainText(/Wersja|wersja/);
   await admin.click("#bkNow");

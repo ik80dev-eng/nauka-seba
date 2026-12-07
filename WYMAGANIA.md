@@ -80,6 +80,7 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-64](#r-64) | Angielski | Czasy na osi czasu | POWINNA | E2 | zrobione |
 | [R-65](#r-65) | Angielski | Słownictwo: IT, AI, Java, Spring | MOŻE | E2 | zrobione |
 | [R-66](#r-66) | Angielski | Słowa o podobnej wymowie | POWINNA | E2 | zrobione |
+| [R-67](#r-67) | Panel rodzica | Co uczeń robi teraz, czas nauki, etap celu | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1206,6 +1207,20 @@ Pary minimalne do słuchania (ship / sheep, three / tree, fifteen / fifty …) �
 
 Historia:
 - 2026-12-07: dodane i zrobione na prośbę rodzica (wersja 1.17.0)
+
+### R-67
+
+**Co uczeń robi teraz, czas nauki, etap celu**
+
+- Obszar: Panel rodzica
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Karta „Co ostatnio” w zakładce Cele: „uczy się teraz” (odświeżane co minutę) albo kiedy i co ćwiczył ostatnio; czas nauki dziś, 7 i 30 dni, średnio na dzień nauki; ostatnie podejścia (godziny, cel i zestawy, czas, odpowiedzi, % dobrze, runda skończona / przerwana). Przy każdym celu etap jednym zdaniem (nauka → test → dopracowanie → osiągnięty) i czas nauki nad celem. W statystykach kafelek czasu i wykres minut dzień po dniu. Czas liczony z odpowiedzi: każda odpowiedź to czas od poprzedniej, najwyżej 5 minut (dłuższa przerwa kończy podejście), pierwsza w podejściu — 20 s.
+
+Historia:
+- 2026-12-07: dodane i zrobione na prośbę rodzica (wersja 1.18.0): GET /api/stats/time
 
 ## Analizy
 - 2026-12-07: zrobione (wersja 1.16.1): e2e/ z Playwright — pierwsze uruchomienie, rodzic i cel, runda nauki z poprawą błędu i wznowieniem, seria dni, dyktando, statystyki i kopia; w CI na kontenerze z obrazu. Testy od razu wykryły dwa błędy postępu po przerwie (poprawione)

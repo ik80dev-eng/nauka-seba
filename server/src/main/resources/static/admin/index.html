@@ -60,7 +60,16 @@ td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
 @media (max-width:640px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
 .goal mark{background:#FFE58A;color:inherit;border-radius:3px}
 /* R-50: statystyki — kolory stanu (zawsze z ikoną i podpisem) */
-:root{--s-good:#0aac23;--s-warn:#fbb315;--s-bad:#dc3c3d;--s-none:light-dark(#E3E9F1,#2D4170)}
+:root{--s-good:#0aac23;--s-time:#7B61FF;--s-warn:#fbb315;--s-bad:#dc3c3d;--s-none:light-dark(#E3E9F1,#2D4170)}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--s-good)}
+.live::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--s-good);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.sit{display:grid;grid-template-columns:200px 1fr auto;gap:4px 14px;align-items:baseline;border-top:1px solid var(--line);padding:10px 0}
+.sit .when{font-weight:800}
+.sit .what{min-width:0}
+.sit .num{text-align:right;white-space:nowrap}
+.stage{font-weight:700;margin:6px 0 2px}
+@media (max-width:620px){.sit{grid-template-columns:1fr}.sit .num{text-align:left}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
 .tile{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .tile .k{font-size:14px;color:var(--soft)}
@@ -139,6 +148,15 @@ table.mtab{min-width:640px}
       <div class="row"><input id="stNew" maxlength="30" placeholder="Imię nowego ucznia" style="max-width:240px" aria-label="Imię nowego ucznia">
         <button id="stAdd">+ Dodaj ucznia</button><span class="msg" id="stMsg" aria-live="polite"></span></div>
     </section>
+    <!-- R-67: nad czym uczeń pracuje i ile czasu -->
+    <section class="card" id="nowCard">
+      <h2>Co ostatnio: <span class="whoname" style="color:var(--blu)"></span></h2>
+      <div id="nowHead"></div>
+      <div class="tiles" id="nowTiles"></div>
+      <h3 style="margin:16px 0 6px">Ostatnie podejścia</h3>
+      <p class="soft" style="margin-top:0">Podejście to nauka bez przerwy dłuższej niż 5 minut. Czas liczymy z odpowiedzi — przerwy, gdy aplikacja leży otwarta, się nie liczą.</p>
+      <div id="nowList"></div>
+    </section>
     <section class="card">
       <h2>Nowy cel dla: <span class="whoname" style="color:var(--blu)"></span></h2>
       <p class="soft">Nowy cel od razu staje się bieżący. Poprzedni cel w tym samym obszarze zostanie zakończony. Uczeń zobaczy na starcie tylko bieżące cele (R-38).</p>
@@ -192,6 +210,11 @@ table.mtab{min-width:640px}
       <h2>Aktywność — ostatnie 30 dni</h2>
       <div class="legend"><span><i style="background:var(--s-good)"></i>dobre odpowiedzi</span><span><i style="background:var(--s-bad)"></i>błędne odpowiedzi</span></div>
       <div id="stAct" class="chart"></div>
+    </section>
+    <section class="card">
+      <h2>Czas nauki — ostatnie 30 dni</h2>
+      <div class="legend"><span><i style="background:var(--s-time)"></i>minuty nauki dziennie (bez przerw dłuższych niż 5 min)</span></div>
+      <div id="stTime" class="chart"></div>
     </section>
     <section class="card">
       <h2>Opanowanie materiału</h2>
@@ -347,7 +370,56 @@ const areaName = id => (tree.find(a => a.id === id) || { name: id }).name;
 const setName = id => { for (const a of tree) for (const t of a.topics) for (const x of t.sets) if (x.id === id) return x.name; return id; };
 const fold = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
 const STATUS_ORDER = { "aktywny": 0, "osiągnięty": 1, "zakończony": 2 };
+/* ---------- R-67: czas nauki, ostatnie podejścia, etap celu ---------- */
+let timeData = null;
+const fmtDur = sec => {
+  if (sec == null) return "—";
+  const m = Math.round(sec / 60);
+  if (m < 1) return sec > 0 ? "&lt; 1 min" : "0 min";
+  return m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "");
+};
+const dayWord = iso => {
+  const d = new Date(iso), t = new Date(), y = new Date(Date.now() - 864e5);
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  return same(d, t) ? "dziś" : same(d, y) ? "wczoraj" : d.toLocaleDateString("pl-PL", { weekday: "short", day: "numeric", month: "numeric" });
+};
+const hm = iso => new Date(iso).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+async function loadTime() {
+  try { timeData = await api("GET", "/api/stats/time?student=" + encodeURIComponent(curStudent())); }
+  catch (e) { timeData = null; $("nowHead").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  renderNow();
+}
+function renderNow() {
+  const t = timeData; if (!t) return;
+  const last = t.recent[0];
+  const what = st => (st.goals.length ? `<b>${esc(st.goals[0].name)}</b> · ` : "") + st.sets.map(x => esc(x.name)).join(", ");
+  $("nowHead").innerHTML = !last ? '<p class="soft">Uczeń jeszcze nie odpowiedział na żadne pytanie.</p>'
+    : last.live ? `<p><span class="live">Uczy się teraz</span> — ${what(last)} (od ${hm(last.start)}, ${fmtDur(last.seconds)}, odpowiedzi: ${last.answers})</p>`
+    : `<p>Ostatnio: <b>${dayWord(last.end)} o ${hm(last.end)}</b> — ${what(last)}</p>`;
+  $("nowTiles").innerHTML = [["Czas nauki dziś", fmtDur(t.todaySeconds)], ["Ostatnie 7 dni", fmtDur(t.weekSeconds)], ["Ostatnie 30 dni", fmtDur(t.monthSeconds)],
+    ["Średnio na dzień nauki", (() => { const d = t.days.filter(x => x.seconds > 0); return d.length ? fmtDur(t.monthSeconds / d.length) : "—"; })()]]
+    .map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  $("nowList").innerHTML = t.recent.map(st => {
+    const pct = st.answers ? Math.round(100 * (st.answers - st.wrong) / st.answers) : 0;
+    const end = st.live ? '<span class="live">trwa</span>' : st.finished ? (st.mode === "test" ? "✅ test skończony" : "✅ runda skończona") : "⏸️ przerwane w trakcie";
+    return `<div class="sit"><div class="when">${dayWord(st.start)} ${hm(st.start)}–${hm(st.end)}</div>
+      <div class="what">${what(st)}<div class="soft">${end}</div></div>
+      <div class="num"><b>${fmtDur(st.seconds)}</b><div class="soft">${st.answers} odp. · ${pct}% dobrze</div></div></div>`;
+  }).join("") || '<p class="soft">Brak.</p>';
+}
+// „Uczy się teraz” odświeża się samo, gdy panel jest otwarty na celach
+setInterval(() => { if (!document.hidden && !$("tab-goals").classList.contains("hide")) loadTime().then(() => { if (goalsAll.length) renderGoals(); }); }, 60000);
+/** Etap celu jednym zdaniem: nauka → test → dopracowanie wskaźników → osiągnięty. */
+function stageOf(v) {
+  if (v.achieved || v.goal.status === "osiągnięty") return "🏁 Cel osiągnięty";
+  if (!v.testUnlocked) return `📘 Etap 1 z 3: nauka — poznane ${v.learned || 0} z ${v.poolSize}, potem test`;
+  const test = v.metrics.find(m => m.id === "test");
+  if (test && test.value == null) return "📝 Etap 2 z 3: materiał poznany — czas na test";
+  const miss = v.metrics.filter(m => !m.met).map(m => m.label.toLowerCase());
+  return `🎯 Etap 3 z 3: dopracowanie${miss.length ? " — brakuje: " + esc(miss.join(", ")) : ""}`;
+}
 async function loadGoals() {
+  loadTime().then(() => { if (goalsAll.length) renderGoals(); });
   try {
     goalsAll = await api("GET", "/api/goals?student=" + encodeURIComponent(curStudent()));
     const used = [...new Set(goalsAll.map(v => v.goal.areaId))], curA = $("gFArea").value;
@@ -374,6 +446,8 @@ function renderGoals() {
         <div class="soft">${hl(areaName(g.areaId))} · zestawy: ${g.setIds.map(id => hl(setName(id))).join(", ")} · pytań: ${v.poolSize} · powtórki: ${g.need}${g.areaId === "angielski" ? " · wymowa: " + (g.sayTries ? "wymagana (maks. " + g.sayTries + " prób)" : "nie wymagana") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
         <div class="bar"><i style="width:${v.progressPct}%"></i></div>
         <div><b>${v.progressPct}%</b> drogi do celu${v.achieved ? ' — <b class="ok">cel osiągnięty 🎉</b>' : ""}</div>
+        <div class="stage">${stageOf(v)}</div>
+        <div class="soft">Czas nauki nad tym celem: <b>${timeData ? fmtDur(timeData.goalSeconds[g.id] || 0) : "…"}</b></div>
         <div class="soft">Poznane w trybie nauki: <b>${v.learned || 0} z ${v.poolSize}</b> · test ${v.testUnlocked ? "odblokowany 🔓" : "zablokowany 🔒 (najpierw cały materiał w nauce)"}</div>
         <table><tr><th>Wskaźnik</th><th>Teraz</th><th>Cel</th><th></th></tr>${v.metrics.map(m =>
           `<tr><td>${esc(m.label)}</td><td>${m.value == null ? "—" : m.value + m.unit}</td><td>${m.id === "bledy" ? "≤ " : "≥ "}${m.target}${m.unit}</td><td>${m.met ? "✅" : ""}</td></tr>`).join("")}</table>
@@ -574,7 +648,7 @@ function tip(e, html) {
 }
 async function loadStats() {
   try {
-    stats = await api("GET", "/api/stats?student=" + encodeURIComponent(curStudent()));
+    [stats] = await Promise.all([api("GET", "/api/stats?student=" + encodeURIComponent(curStudent())), loadTime()]);
     renderStats();
   } catch (e) { $("stTiles").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
@@ -596,11 +670,12 @@ function renderStats() {
     ["Skuteczność w 7 dni", pctOrDash(s.accuracy7)],
     ["Dni z nauką (30 dni)", `${s.activeDays30} <small>z 30</small>`],
     ["Seria dni z rzędu", `${s.streak ? "🔥 " : ""}${s.streak} <small>${s.streak && !s.streakToday ? "dziś jeszcze nie" : ""} rekord: ${s.bestStreak}</small>`],
-    ["Ostatnia nauka", ago(s.lastAt)]
+    ["Ostatnia nauka", ago(s.lastAt)],
+    ["Czas nauki (7 dni)", timeData ? fmtDur(timeData.weekSeconds) : "—"]
   ].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
   $("stPills").innerHTML = Object.entries(s.setsByStatus).map(([k, n]) =>
     `<button class="pill" data-f="${k}" title="Pokaż w tabeli">${ST[k][0]} ${ST[k][1]}: <b>${n}</b> ${n === 1 ? "zestaw" : n > 1 && n < 5 ? "zestawy" : "zestawów"}</button>`).join("");
-  renderActivity(); renderTable(); renderWeak(); renderTests();
+  renderActivity(); renderTimeChart(); renderTable(); renderWeak(); renderTests();
 }
 function renderActivity() {
   const days = stats.activity, W = 720, H = 190, L = 34, B = 24, T = 10, n = days.length, bw = (W - L) / n;
@@ -623,6 +698,28 @@ function renderActivity() {
     tip(e, `<b>${plDay(d.date)}</b><br>${all ? `dobre: ${d.correct} · błędne: ${d.wrong}<br>skuteczność: ${Math.round(100 * d.correct / all)}%` : "bez nauki"}`);
   };
   $("stAct").onmouseleave = e => tip(e);
+}
+function renderTimeChart() {
+  if (!timeData) { $("stTime").innerHTML = ""; return; }
+  const days = timeData.days, W = 720, H = 170, L = 34, B = 24, T = 10, n = days.length, bw = (W - L) / n;
+  const mins = days.map(d => d.seconds / 60), max = Math.max(10, ...mins);
+  const step = max <= 20 ? 5 : max <= 60 ? 15 : max <= 120 ? 30 : 60, top = Math.ceil(max / step) * step;
+  const y = v => T + (H - T - B) * (1 - v / top);
+  let g = "";
+  for (let v = 0; v <= top; v += step) g += `<line class="grid" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  days.forEach((d, i) => {
+    const x = L + i * bw + 2, w = bw - 4, m = mins[i];
+    if (m > 0) g += `<path d="${bar(x, y(m), w, Math.max(2, y(0) - y(m)), true)}" fill="var(--s-time)"/>`;
+    if ((n - 1 - i) % 7 === 0) g += `<text x="${i === n - 1 ? W : x + w / 2}" y="${H - 6}" text-anchor="${i === n - 1 ? "end" : "middle"}">${i === n - 1 ? "dziś" : plDay(d.date)}</text>`;
+    g += `<rect class="hit" x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" data-i="${i}"/>`;
+  });
+  $("stTime").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Minuty nauki dzień po dniu, ostatnie 30 dni">${g}</svg>`;
+  $("stTime").onmousemove = e => {
+    const r = e.target.closest(".hit"); if (!r) { tip(e); return; }
+    const d = days[+r.dataset.i];
+    tip(e, `<b>${plDay(d.date)}</b><br>${d.seconds ? "czas nauki: " + fmtDur(d.seconds) : "bez nauki"}`);
+  };
+  $("stTime").onmouseleave = e => tip(e);
 }
 /** Słupek z zaokrąglonym górnym końcem (4px), płaski u podstawy. */
 function bar(x, y, w, h, roundTop) {

@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "version": "1.18.0",
+      "date": "2026-12-07",
+      "title": "Panel rodzica: co teraz, ile czasu, jaki etap",
+      "changes": [
+        "Karta „Co ostatnio”: widać, że uczeń uczy się teraz, albo kiedy i co ćwiczył ostatnio",
+        "Czas nauki dziś, w tygodniu i w miesiącu oraz lista ostatnich podejść (czas, odpowiedzi, wynik, czy runda skończona)",
+        "Przy każdym celu etap jednym zdaniem i czas spędzony nad celem",
+        "W statystykach wykres minut nauki dzień po dniu"
+      ]
+    },
+    {
       "version": "1.17.0",
       "date": "2026-12-07",
       "title": "Angielski: phrasal verbs, conditionals, czasy na osi, słówka IT",
