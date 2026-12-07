@@ -23,6 +23,7 @@ import java.util.List;
  * POST   /api/sets/{id}/preview    — co zmiana tekstu zrobi z pytaniami i postępem (R-69)
  * POST   /api/sets/{id}/copy       — własna kopia zestawu (np. z repozytorium) do przerobienia
  * DELETE /api/sets/{id}            — usunięcie zestawu własnego, którego nie ma w żadnym celu
+ * GET    /api/material/items       — biblioteka: wszystkie pytania z opisem i problemami do poprawy (R-74, R-75)
  * GET    /api/material/export      — zestawy własne do pliku (kopia, przeniesienie do repozytorium)
  * POST   /api/material/import      — wczytanie takiego pliku
  */
@@ -50,10 +51,17 @@ public class MaterialController {
 
     private final MaterialService material;
     private final JdbcTemplate jdbc;
+    private final LibraryService library;
 
-    public MaterialController(MaterialService material, JdbcTemplate jdbc) {
+    public MaterialController(MaterialService material, JdbcTemplate jdbc, LibraryService library) {
         this.material = material;
         this.jdbc = jdbc;
+        this.library = library;
+    }
+
+    @GetMapping("/material/items")
+    public LibraryService.Library library() {
+        return library.library();
     }
 
     @GetMapping("/areas")

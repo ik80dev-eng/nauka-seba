@@ -1,6 +1,20 @@
 {
   "versions": [
     {
+      "version": "1.20.0",
+      "date": "2026-12-07",
+      "title": "Biblioteka pytań, kolejka celów, plan na dziś",
+      "changes": [
+        "Biblioteka pytań w panelu: wyszukiwarka z filtrami i lista pytań do poprawy (powtórzone, błędne, bardzo trudne)",
+        "Edytor zestawu: podgląd na żywo, przyciski znaczników, wklejanie z arkusza i CSV, poziom i tagi",
+        "Cel z wybranych pytań — z biblioteki albo z najsłabszych pytań ucznia",
+        "Kolejka celów: następny cel startuje sam po osiągnięciu bieżącego",
+        "Kopia celu dla innego ucznia",
+        "Plan do terminu: ile nowych pytań dziennie, tempo i czy zdąży; uczeń widzi „Na dziś”",
+        "Podpowiedzi dla rodzica: przerwa, zaległe powtórki, czas na test, zagrożony termin"
+      ]
+    },
+    {
       "version": "1.19.0",
       "date": "2026-12-07",
       "title": "Materiał w repozytorium, postęp zostaje przy poprawkach",

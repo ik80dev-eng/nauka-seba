@@ -30,6 +30,8 @@ span{color:var(--soft);font-size:15px}
 .bar{height:18px;border-radius:10px;background:var(--line);overflow:hidden;margin:6px 0 4px}
 .bar i{display:block;height:100%;background:#2BA84A}
 .m{font-size:15px;color:var(--soft);margin:2px 0}
+.today{font-size:16px;margin:8px 0 2px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#1F7AE0 12%,transparent)}
+.today.done2{background:color-mix(in srgb,#2BA84A 15%,transparent)}
 .m b{display:inline;font-size:15px}
 .done{background:#2BA84A;color:#fff;border-radius:12px;padding:8px 12px;font-weight:700;margin:8px 0}
 .go{display:flex;justify-content:center;background:#2BA84A;color:#fff;font-weight:800;font-size:24px;border-radius:18px;padding:14px;margin:14px 0 0;min-height:64px;box-shadow:0 5px 0 #1d7a35}
@@ -106,6 +108,14 @@ const showApps = () => $("apps").classList.remove("hide");
 const S = window.NaukaSync;
 const metric = m => `<p class="m">${m.met ? "✅" : "⬜"} ${esc(m.label)}: <b>${m.value == null ? "—" : m.value + m.unit}</b> / cel ${m.target}${m.unit}</p>`;
 let student = null;
+/** R-72: dzisiejsza porcja nowych pytań, żeby zdążyć przed terminem. */
+function todayPlan(g) {
+  const p = g.plan;
+  if (!p || p.perDay == null || g.achieved || p.remaining <= 0) return "";
+  const todo = Math.max(0, p.perDay - (p.learnedToday || 0));
+  return todo ? `<p class="today">📅 Na dziś: poznaj jeszcze <b>${todo}</b> ${todo === 1 ? "nowe pytanie" : todo % 10 >= 2 && todo % 10 <= 4 && (todo % 100 < 12 || todo % 100 > 14) ? "nowe pytania" : "nowych pytań"}, żeby zdążyć przed terminem</p>`
+    : '<p class="today done2">✅ Dzisiejsza porcja zrobiona — brawo!</p>';
+}
 function render(cards, offline) {
   $("h").textContent = student && student.named ? `Cześć, ${student.name}! Co dziś ćwiczymy?` : "Co dziś ćwiczymy?";
   const box = $("goals");
@@ -123,6 +133,7 @@ function render(cards, offline) {
           ${g.achieved ? '<div class="done">Cel osiągnięty! 🎉 Pochwal się rodzicowi.</div>' : ""}
           ${g.metrics.map(metric).join("")}
           <p class="m">${g.testUnlocked ? "✅" : "📘"} Poznane w trybie nauki: <b>${g.learned || 0} z ${g.poolSize}</b></p>
+          ${todayPlan(g)}
           <a class="go" href="${link}">Ćwicz</a>
           ${g.testUnlocked
             ? `<a class="small" href="${link}&tryb=test">Zrób test</a>`

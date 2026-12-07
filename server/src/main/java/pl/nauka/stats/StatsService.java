@@ -46,7 +46,7 @@ public class StatsService {
 
     public record Day(String date, int correct, int wrong) {}
 
-    public record WeakItem(String setId, String setName, String question, String answer, int level, int ok, int bad, String lastAt) {}
+    public record WeakItem(String setId, String setName, String question, String answer, int level, int ok, int bad, String lastAt, String key) {}
 
     public record TestResult(List<String> setIds, List<String> setNames, int questions, int correct, int pct, String endedAt) {}
 
@@ -141,12 +141,12 @@ public class StatsService {
         int activeDays = (int) activity.stream().filter(d -> d.correct() + d.wrong() > 0).count();
 
         // pytania do powtórki: niski poziom i były błędy
-        List<WeakItem> weak = jdbc.query("SELECT p.set_id, i.question, i.answers, p.level, p.ok, p.bad, p.last_at FROM progress p "
+        List<WeakItem> weak = jdbc.query("SELECT p.set_id, i.question, i.answers, p.level, p.ok, p.bad, p.last_at, p.item_key FROM progress p "
                 + "JOIN item i ON i.set_id = p.set_id AND i.item_key = p.item_key "
                 + "WHERE p.student_id = ? AND p.level < " + ProgressService.MASTERED_LEVEL + " AND p.bad > 0 "
                 + "ORDER BY p.level, p.bad DESC, p.last_at DESC LIMIT 40",
             (rs, n) -> new WeakItem(rs.getString(1), setNames.getOrDefault(rs.getString(1), rs.getString(1)), rs.getString(2),
-                first(rs.getString(3)), rs.getInt(4), rs.getInt(5), rs.getInt(6), rs.getString(7)), studentId);
+                first(rs.getString(3)), rs.getInt(4), rs.getInt(5), rs.getInt(6), rs.getString(7), rs.getString(8)), studentId);
 
         List<TestResult> tests = jdbc.query("SELECT set_ids, questions, correct, ended_at FROM session WHERE student_id = ? AND mode = 'test' "
                 + "ORDER BY ended_at DESC LIMIT 15",

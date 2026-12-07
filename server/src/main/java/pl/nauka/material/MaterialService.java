@@ -228,7 +228,24 @@ public class MaterialService {
             }
             jdbc.update("UPDATE answer_event SET item_key = ? WHERE set_id = ? AND item_key = ?", to, setId, from);
         });
+        if (!plan.moves().isEmpty()) moveGoalItems(setId, plan.moves());
         return plan.migration();
+    }
+
+    /** Cele z wybranych pytań (R-71) trzymają klucze pytań — też idą za poprawką. */
+    private void moveGoalItems(String setId, Map<String, String> moves) {
+        TypeReference<List<Map<String, String>>> refs = new TypeReference<>() {};
+        jdbc.query("SELECT id, item_keys FROM goal WHERE item_keys IS NOT NULL", rs -> {
+            try {
+                List<Map<String, String>> items = mapper.readValue(rs.getString(2), refs);
+                boolean changed = false;
+                for (Map<String, String> r : items) {
+                    String to = setId.equals(r.get("setId")) ? moves.get(r.get("key")) : null;
+                    if (to != null) { r.put("key", to); changed = true; }
+                }
+                if (changed) jdbc.update("UPDATE goal SET item_keys = ? WHERE id = ?", write(items), rs.getLong(1));
+            } catch (JsonProcessingException ignored) { /* uszkodzony wpis — zostawiamy */ }
+        });
     }
 
     private static String first(ItemDto i) {

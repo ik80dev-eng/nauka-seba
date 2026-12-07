@@ -26,6 +26,8 @@ import java.util.Set;
  * GET  /api/goals?student=N      — admin: cele ucznia ze wskaźnikami (bez parametru: wszystkich uczniów)
  * POST /api/goals                — admin: nowy cel (staje się aktywny)
  * PUT  /api/goals/{id}/status    — admin: aktywny / osiągnięty / zakończony
+ * PUT  /api/goals/{id}/move      — admin: miejsce w kolejce celów (R-70), {"dir": -1 | 1}
+ * POST /api/goals/{id}/copy      — admin: kopia celu dla ucznia (R-71), {"studentId": 2, "queue": false}
  * PUT  /api/goals/{id}/say       — admin: wymóg wymowy, maks. liczba prób (0 = bez wymogu, 1–10, R-27)
  */
 @RestController
@@ -54,6 +56,7 @@ public class GoalController {
 
     @GetMapping("/goals")
     public List<GoalService.GoalView> list(@RequestParam(name = "student", required = false) Long student) {
+        if (student != null) goals.advance(student);
         return goals.list(student, null).stream().map(goals::view).toList();
     }
 
@@ -69,13 +72,20 @@ public class GoalController {
     }
 
     @PostMapping("/goals")
-    public GoalService.GoalView create(@RequestBody GoalService.GoalInput in) {
+    public GoalService.GoalView create(@RequestBody GoalService.GoalInput body) {
+        GoalService.GoalInput in = body;
         if (in.name() == null || in.name().isBlank()) throw bad("Brak nazwy celu");
         List<MaterialService.AreaInfo> tree = material.tree();
-        MaterialService.AreaInfo area = tree.stream().filter(a -> a.id().equals(in.areaId())).findFirst()
+        MaterialService.AreaInfo area = tree.stream().filter(a -> a.id().equals(body.areaId())).findFirst()
             .orElseThrow(() -> bad("Nieznany obszar"));
         Set<String> areaSets = new HashSet<>();
         area.topics().forEach(t -> t.sets().forEach(s -> areaSets.add(s.id())));
+        if (in.items() != null && !in.items().isEmpty()) {
+            // cel z wybranych pytań (R-71): zestawy wynikają z pytań
+            List<String> sets = in.items().stream().map(GoalService.ItemRef::setId).distinct().toList();
+            in = new GoalService.GoalInput(in.areaId(), in.name(), sets, in.poolSize(), in.need(), in.targets(), in.dueDate(),
+                in.sayTries(), in.studentId(), in.items(), in.queue());
+        }
         if (in.setIds() == null || in.setIds().isEmpty()) throw bad("Wybierz co najmniej jeden zestaw");
         for (String s : in.setIds()) if (!areaSets.contains(s)) throw bad("Zestaw " + s + " nie należy do obszaru " + area.name());
         if (in.need() != null && (in.need() < 1 || in.need() > 20)) throw bad("Liczba powtórek: 1–20");
@@ -92,6 +102,22 @@ public class GoalController {
         find(id);
         goals.setStatus(id, status);
         return goals.view(find(id));
+    }
+
+    @PutMapping("/goals/{id}/move")
+    public List<GoalService.GoalView> move(@PathVariable long id, @RequestBody Map<String, Integer> body) {
+        GoalService.Goal g = find(id);
+        goals.move(id, body.getOrDefault("dir", 0));
+        return list(g.studentId());
+    }
+
+    public record CopyInput(Long studentId, Boolean queue) {}
+
+    @PostMapping("/goals/{id}/copy")
+    public GoalService.GoalView copy(@PathVariable long id, @RequestBody CopyInput in) {
+        GoalService.Goal g = find(id);
+        long newId = goals.copy(g, students.require(in.studentId()), Boolean.TRUE.equals(in.queue()));
+        return goals.view(find(newId));
     }
 
     @PutMapping("/goals/{id}/say")

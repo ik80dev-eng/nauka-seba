@@ -123,6 +123,24 @@ public class SeedLoader implements ApplicationRunner {
             jdbc.execute("ALTER TABLE goal ADD COLUMN say_tries INTEGER NOT NULL DEFAULT 0");
             log.info("Baza: dodano kolumnę goal.say_tries");
         }
+        String goalSql = jdbc.queryForObject("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'goal'", String.class);
+        if (goalSql != null && !goalSql.contains("zaplanowany")) {
+            // R-70, R-71: nowy stan „zaplanowany” (kolejka celów) wymaga zmiany CHECK — SQLite tego nie zmienia, więc przebudowa tabeli
+            String schema;
+            try (java.io.InputStream in = new org.springframework.core.io.ClassPathResource("schema.sql").getInputStream()) {
+                schema = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
+            }
+            String create = schema.substring(schema.indexOf("CREATE TABLE IF NOT EXISTS goal ("));
+            create = create.substring(0, create.indexOf(");") + 2).replace("IF NOT EXISTS goal (", "goal_nowa (");
+            String goalCols = "id, student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_tries";
+            jdbc.execute(create);
+            jdbc.execute("INSERT INTO goal_nowa(" + goalCols + ") SELECT " + goalCols + " FROM goal");
+            jdbc.execute("DROP TABLE goal");
+            jdbc.execute("ALTER TABLE goal_nowa RENAME TO goal");
+            log.info("Baza: tabela goal przebudowana (kolejka celów, cele z wybranych pytań)");
+        }
         List<String> setCols = jdbc.query("PRAGMA table_info(item_set)", (rs, n) -> rs.getString("name"));
         for (String[] c : new String[][]{
             {"origin", "TEXT NOT NULL DEFAULT 'wlasny'"}, {"repo_hash", "TEXT"}, {"level", "TEXT"}, {"tags", "TEXT NOT NULL DEFAULT '[]'"}}) {

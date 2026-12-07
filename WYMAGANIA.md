@@ -83,6 +83,12 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-67](#r-67) | Panel rodzica | Co uczeń robi teraz, czas nauki, etap celu | POWINNA | E2 | zrobione |
 | [R-68](#r-68) | Materiał | Materiał jako pliki w repozytorium | MUSI | E2 | zrobione |
 | [R-69](#r-69) | Materiał | Postęp ucznia zostaje przy poprawkach treści | MUSI | E2 | zrobione |
+| [R-70](#r-70) | Cele | Kolejka celów (ścieżka nauki) | POWINNA | E2 | zrobione |
+| [R-71](#r-71) | Cele | Cel z wybranych pytań, kopia celu dla innego ucznia | POWINNA | E2 | zrobione |
+| [R-72](#r-72) | Cele | Plan dzienny do terminu | POWINNA | E2 | zrobione |
+| [R-73](#r-73) | Panel rodzica | Podpowiedzi z danych ucznia | MOŻE | E2 | zrobione |
+| [R-74](#r-74) | Materiał | Biblioteka pytań i wygodny edytor zestawu | POWINNA | E2 | zrobione |
+| [R-75](#r-75) | Materiał | Lista pytań do poprawy | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1251,6 +1257,90 @@ Klucz pytania to „pytanie→pierwsza odpowiedź”, więc poprawka literówki 
 
 Historia:
 - 2026-12-07: zatwierdzone po analizie zarządzania treścią; zrobione w wersji 1.19.0 (POST /api/sets/{id}/preview)
+
+### R-70
+
+**Kolejka celów (ścieżka nauki)**
+
+- Obszar: Cele
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Nowy cel można dodać „do kolejki” obszaru zamiast od razu jako bieżący. Gdy bieżący cel zostanie osiągnięty (wszystkie wskaźniki spełnione) albo rodzic go zakończy, pierwszy cel z kolejki startuje sam (czas i wskaźniki liczą się od startu). W panelu: miejsce w kolejce, przesuwanie ↑ ↓, „Zacznij teraz”, „Usuń z kolejki”. Uczeń widzi tylko bieżące cele.
+
+Historia:
+- 2026-12-07: zatwierdzone po analizie zarządzania treścią; zrobione w wersji 1.20.0
+
+### R-71
+
+**Cel z wybranych pytań, kopia celu dla innego ucznia**
+
+- Obszar: Cele
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Cel może obejmować wybrane pytania zamiast całych zestawów: zaznaczone w bibliotece pytań albo najsłabsze pytania ucznia (z podpowiedzi). Klucze pytań w celu idą za poprawkami treści (R-69). Każdy cel można skopiować dla innego ucznia — od razu jako bieżący albo do jego kolejki; postęp liczy się osobno.
+
+Historia:
+- 2026-12-07: zatwierdzone po analizie zarządzania treścią; zrobione w wersji 1.20.0
+
+### R-72
+
+**Plan dzienny do terminu**
+
+- Obszar: Cele
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Dla celu z terminem: ile dni zostało (z dzisiejszym), ile pytań do poznania i ile nowych dziennie, żeby zdążyć (ostatni dzień zostaje na test, jeśli cel go wymaga). Obecne tempo (poznane pytania na dzień od startu celu), ocena „zdąży / nie zdąży” i szacunek minut dziennie z dotychczasowego czasu nauki. Uczeń widzi na ekranie startowym „Na dziś: poznaj jeszcze N nowych pytań” albo „Dzisiejsza porcja zrobiona”.
+
+Historia:
+- 2026-12-07: zatwierdzone po analizie zarządzania treścią; zrobione w wersji 1.20.0
+
+### R-73
+
+**Podpowiedzi z danych ucznia**
+
+- Obszar: Panel rodzica
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Karta „Podpowiedzi” w zakładce Cele: przerwa w nauce (≥ 2 dni), zaległe powtórki (≥ 10), cel gotowy do testu, zagrożony albo miniony termin, osiągnięty cel bez następnego w kolejce, najsłabsze pytania (≥ 5 w obszarze — przycisk „Utwórz cel z tych pytań”), zestawy do odświeżenia.
+
+Historia:
+- 2026-12-07: zatwierdzone po analizie zarządzania treścią; zrobione w wersji 1.20.0 (GET /api/stats/suggestions)
+
+### R-74
+
+**Biblioteka pytań i wygodny edytor zestawu**
+
+- Obszar: Materiał
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Zakładka Materiał: wyszukiwarka wszystkich pytań (treść, odpowiedzi, podpowiedzi) z filtrami obszar, temat, poziom, tag, pochodzenie; zaznaczanie pytań i cel z zaznaczonych. Edytor zestawu: poziom i tagi, pasek wstawiania znaczników, podgląd na żywo (jak aplikacja odczyta każdą linijkę, z ostrzeżeniami), podgląd zmian przed zapisem (R-69), wklejanie z arkusza (Excel, Arkusze Google) i wczytywanie CSV, własna kopia zestawu z repozytorium, usuwanie, eksport i import zestawów własnych.
+
+Historia:
+- 2026-12-07: zatwierdzone po analizie zarządzania treścią; zrobione w wersji 1.20.0 (GET /api/material/items)
+
+### R-75
+
+**Lista pytań do poprawy**
+
+- Obszar: Materiał
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Filtr „Tylko do poprawy” w bibliotece: pytanie powtórzone w innym zestawie, to samo pytanie kilka razy z różnymi odpowiedziami, błędna odpowiedź równa poprawnej, nieznany znacznik, kilka luk ___, pytania z ≥ 60% błędnych odpowiedzi (co najmniej 5 odpowiedzi), błędne linijki zestawów własnych.
+
+Historia:
+- 2026-12-07: zatwierdzone po analizie zarządzania treścią; zrobione w wersji 1.20.0; od razu poprawione dwa pytania z podwójną luką w zestawie don't / doesn't
 
 ## Analizy
 - 2026-12-07: zrobione (wersja 1.16.1): e2e/ z Playwright — pierwsze uruchomienie, rodzic i cel, runda nauki z poprawą błędu i wznowieniem, seria dni, dyktando, statystyki i kopia; w CI na kontenerze z obrazu. Testy od razu wykryły dwa błędy postępu po przerwie (poprawione)

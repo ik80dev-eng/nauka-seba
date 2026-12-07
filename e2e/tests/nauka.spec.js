@@ -173,3 +173,65 @@ test("rodzic: statystyki z serią i kopia zapasowa", async () => {
   await admin.click("#bkNow");
   await expect(admin.locator("#bkList")).toContainText("ręczna");
 });
+
+test("rodzic: biblioteka pytań → cel z zaznaczonych, do kolejki", async () => {
+  await admin.goto("admin/");
+  await admin.click("nav [data-tab=material]");
+  await admin.fill("#lQ", "doesn't play");
+  await expect(admin.locator("#lList .li").first()).toContainText("doesn't");   // słowa szukane osobno, w dowolnym miejscu
+  const boxes = admin.locator("#lList input[data-i]");
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  await expect(admin.locator("#lSelN")).toHaveText("Zaznaczone: 2");
+  await admin.click("#lGoal");
+  await expect(admin.locator("#gPicked")).toContainText("2 wybranych pytań");
+  await admin.fill("#gName", "E2E: wybrane pytania");
+  await admin.check("#gQueue");
+  await admin.click("#gSave");
+  await expect(admin.locator("#gMsg")).toHaveText("Cel dodany do kolejki");
+  const card = admin.locator("#goalList .goal", { hasText: "E2E: wybrane pytania" });
+  await expect(card).toContainText("w kolejce: 1. miejsce");
+  await expect(card).toContainText("wybrane pytania (2)");
+  // lista do poprawy: filtr „tylko do poprawy” pokazuje powtórzone pytania
+  await admin.click("nav [data-tab=material]");
+  await admin.fill("#lQ", "");
+  await admin.check("#lIssues");
+  await expect(admin.locator("#lList .iss").first()).toContainText("powtarza się");
+});
+
+test("rodzic: zestaw z repozytorium tylko do odczytu, własna kopia, podgląd i zapis z przeniesieniem postępu", async () => {
+  await admin.goto("admin/");
+  await admin.click("nav [data-tab=material]");
+  await admin.click("#setTree button[data-set=be]");
+  await expect(admin.locator("#seRepo")).toContainText("material/angielski/czasowniki/be.txt");
+  await expect(admin.locator("#seSave")).toBeHidden();
+  await admin.click("#seCopy");
+  await expect(admin.locator("#seMsg")).toContainText("własną kopię");
+  await expect(admin.locator("#seId")).toHaveValue("be-moj");
+  const text = await admin.inputValue("#seText");
+  await admin.fill("#seText", text.replace("I ___ happy.", "I ___ very happy."));
+  await admin.click("#seTools button[data-ins='___']");
+  await expect(admin.locator("#sePrev")).toContainText("very happy");
+  await expect(admin.locator("#seText")).toHaveValue(/___$/);   // przycisk wstawia znacznik w miejscu kursora
+  await admin.fill("#seText", text.replace("I ___ happy.", "I ___ very happy."));
+  await admin.fill("#seLevel", "A1");
+  await admin.click("#seSave");
+  await expect(admin.locator("#seMsg")).toContainText("Zapisano: 12 pytań");
+  await expect(admin.locator("#seMig")).toContainText("poprawione 1");
+  // wklejenie z arkusza
+  await admin.click("#seSheet summary");
+  await admin.fill("#seSheetIn", "pytanie\todpowiedź\tbłędne\tpodpowiedź\nThey ___ late.\tare\tis, am\toni są spóźnieni");
+  await admin.click("#seSheetAdd");
+  await expect(admin.locator("#sePrev")).toContainText("They ＿＿ late.");
+  await expect(admin.locator("#seText")).toHaveValue(/They ___ late\. = are \| is, am ; oni są spóźnieni$/);
+});
+
+test("uczeń: plan na dziś przy celu z terminem; rodzic: plan dzienny i podpowiedzi", async () => {
+  const due = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
+  await api("POST", "/api/goals", { areaId: "matematyka", name: "E2E: jednostki", setIds: ["jd-dlugosc"], dueDate: due, need: 1, targets: { masteredPct: 80, testScore: 90 } });
+  await kid.goto("./");
+  await expect(kid.locator(".goal", { hasText: "E2E: jednostki" }).locator(".today")).toContainText("Na dziś: poznaj jeszcze");
+  await admin.goto("admin/");
+  await expect(admin.locator("#goalList .goal", { hasText: "E2E: jednostki" }).locator(".plan")).toContainText("do terminu 4 dni");
+  await admin.screenshot({ path: "test-results/panel-plan.png", fullPage: true });
+});

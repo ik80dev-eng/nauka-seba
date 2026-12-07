@@ -22,11 +22,19 @@ public class StatsController {
     private final StatsService stats;
     private final TimeService time;
     private final JdbcTemplate jdbc;
+    private final SuggestionService suggestions;
 
-    public StatsController(StatsService stats, TimeService time, JdbcTemplate jdbc) {
+    public StatsController(StatsService stats, TimeService time, JdbcTemplate jdbc, SuggestionService suggestions) {
+        this.suggestions = suggestions;
         this.stats = stats;
         this.time = time;
         this.jdbc = jdbc;
+    }
+
+    /** R-73: podpowiedzi dla rodzica z danych ucznia. */
+    @GetMapping("/suggestions")
+    public List<SuggestionService.Suggestion> suggestions(@RequestParam(name = "student", defaultValue = "1") long student) {
+        return suggestions.suggestions(student);
     }
 
     @GetMapping("/time")

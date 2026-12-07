@@ -66,9 +66,11 @@ CREATE TABLE IF NOT EXISTS goal (
     need       INTEGER NOT NULL DEFAULT 3,
     targets    TEXT    NOT NULL,         -- JSON: {"masteredPct":80,"testScore":90,"practiceDays":4,"maxErrorPct7d":20}
     due_date   TEXT,
-    status     TEXT    NOT NULL DEFAULT 'aktywny' CHECK (status IN ('aktywny','osiągnięty','zakończony')),
+    status     TEXT    NOT NULL DEFAULT 'aktywny' CHECK (status IN ('aktywny','osiągnięty','zakończony','zaplanowany')),
     created_at TEXT    NOT NULL,
-    say_tries  INTEGER NOT NULL DEFAULT 0  -- wymóg wymowy (R-27): maks. prób rozpoznania, 0 = bez wymogu
+    say_tries  INTEGER NOT NULL DEFAULT 0, -- wymóg wymowy (R-27): maks. prób rozpoznania, 0 = bez wymogu
+    item_keys  TEXT,                     -- R-71: cel z wybranych pytań, JSON [{"setId":"be","key":"…"}]; NULL = całe zestawy
+    queue_pos  INTEGER                   -- R-70: miejsce w kolejce celów obszaru (status 'zaplanowany')
 );
 
 -- 5. Postęp: uczeń × pytanie (R-19, R-25)

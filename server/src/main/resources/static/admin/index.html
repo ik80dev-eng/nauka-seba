@@ -121,6 +121,40 @@ table.mtab{min-width:640px}
 .srvtile b{font-size:18px}
 .srvtile .st{font-size:13px;font-weight:700}
 .srvtile .st.ok{color:#0a7d1c}.srvtile .st.warn{color:#8a5a00}.srvtile .st.bad{color:#b42324}
+.sug{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.sug:first-child{border-top:0}
+.sug .ic{font-size:22px;text-align:center}
+.plan{margin:6px 0 2px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,#1F7AE0 10%,transparent);font-size:15px}
+.plan.bad{background:color-mix(in srgb,var(--s-bad) 14%,transparent)}
+.badge.zaplanowany{background:color-mix(in srgb,#1F7AE0 22%,transparent)}
+.goal.zaplanowany{border-style:dashed}
+.picked{border:2px solid var(--blu);border-radius:12px;padding:10px 14px}
+.picked ul{margin:6px 0;padding-left:20px;font-size:15px}
+.copyto{display:inline-flex;gap:6px;align-items:center}
+.copyto select{width:auto;min-height:36px;padding:4px 8px}
+.libf{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+@media (max-width:640px){.libf{grid-template-columns:1fr 1fr}.libf input{grid-column:1/-1}}
+.lib{margin-top:8px}
+.li{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;border-top:1px solid var(--line);padding:8px 0}
+.li .q{font-weight:600}
+.li .a{font-size:15px}
+.li .meta{font-size:13px;color:var(--soft)}
+.li .meta button{min-height:0;padding:0 6px;font-size:13px;background:transparent;text-decoration:underline;font-weight:600;color:var(--blu)}
+.li .iss{font-size:14px;color:var(--red);font-weight:600}
+.li input{margin-top:5px}
+.selbar{position:sticky;top:0;z-index:2;background:var(--card);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:2px solid var(--blu)}
+.selbar button{min-height:36px;padding:4px 12px}
+.tools{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.tools button{min-height:32px;padding:2px 10px;font-size:14px;font-weight:600}
+.repo{border:2px solid var(--blu);border-radius:12px;padding:10px 14px;margin:10px 0}
+.prev{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px}
+.prev .pl{border-top:1px solid var(--line);padding:5px 0;font-size:15px}
+.prev .pl:first-child{border-top:0}
+.prev .pl.bad{color:var(--red)}
+.prev .n{display:inline-block;min-width:2.2em;color:var(--soft);font-size:13px}
+.mig{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:15px}
+.mig ul{margin:4px 0;padding-left:20px}
+.tagb{display:inline-block;border-radius:8px;padding:0 6px;font-size:12px;background:var(--line);margin-left:4px;font-weight:600}
 .btnlike{border:1px solid var(--line);display:inline-flex;align-items:center;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700}
 </style>
 </head>
@@ -157,14 +191,20 @@ table.mtab{min-width:640px}
       <p class="soft" style="margin-top:0">Podejście to nauka bez przerwy dłuższej niż 5 minut. Czas liczymy z odpowiedzi — przerwy, gdy aplikacja leży otwarta, się nie liczą.</p>
       <div id="nowList"></div>
     </section>
-    <section class="card">
+    <!-- R-73: podpowiedzi z danych ucznia -->
+    <section class="card hide" id="sugCard">
+      <h2>Podpowiedzi</h2>
+      <div id="sugList"></div>
+    </section>
+    <section class="card" id="goalForm">
       <h2>Nowy cel dla: <span class="whoname" style="color:var(--blu)"></span></h2>
-      <p class="soft">Nowy cel od razu staje się bieżący. Poprzedni cel w tym samym obszarze zostanie zakończony. Uczeń zobaczy na starcie tylko bieżące cele (R-38).</p>
+      <p class="soft">Nowy cel od razu staje się bieżący, a poprzedni cel w tym samym obszarze się kończy — albo trafia <b>do kolejki</b> i zacznie się sam, gdy bieżący zostanie osiągnięty. Uczeń widzi na starcie tylko bieżące cele.</p>
       <div class="grid">
         <div><label for="gArea">Obszar</label><select id="gArea"></select></div>
         <div><label for="gName">Nazwa celu</label><input id="gName" placeholder="np. Sprawdzian: do / does"></div>
       </div>
       <label>Zakres materiału</label>
+      <div id="gPicked" class="picked hide"></div>
       <div id="gSets"></div>
       <div class="grid">
         <div><label for="gPool">Ile pytań</label><input id="gPool" type="number" min="1" placeholder="wszystkie z zakresu"></div>
@@ -179,6 +219,7 @@ table.mtab{min-width:640px}
       </div>
       <label>Wskaźniki do osiągnięcia</label>
       <div id="gTargets"></div>
+      <label class="chk"><input type="checkbox" id="gQueue">Do kolejki — zacznie się sam po osiągnięciu bieżącego celu w tym obszarze</label>
       <div class="row"><button class="go" id="gSave">Ustaw cel</button><span class="msg" id="gMsg" aria-live="polite"></span></div>
     </section>
     <section class="card">
@@ -186,7 +227,7 @@ table.mtab{min-width:640px}
       <div class="filters">
         <input id="gQ" type="search" placeholder="🔍 Szukaj: nazwa celu, obszar, zestaw…" aria-label="Szukaj celu">
         <select id="gFStatus" aria-label="Stan celu">
-          <option value="">Wszystkie stany</option><option value="aktywny" selected>Bieżące</option>
+          <option value="">Wszystkie stany</option><option value="teraz" selected>Bieżące i w kolejce</option><option value="aktywny">Bieżące</option><option value="zaplanowany">W kolejce</option>
           <option value="osiągnięty">Osiągnięte</option><option value="zakończony">Zakończone</option></select>
         <select id="gFArea" aria-label="Obszar"><option value="">Wszystkie obszary</option></select>
       </div>
@@ -243,10 +284,35 @@ table.mtab{min-width:640px}
   </div>
 
   <div id="tab-material" class="hide">
+    <!-- R-74, R-75: biblioteka pytań z wyszukiwarką i listą do poprawy -->
+    <section class="card" id="libCard">
+      <h2>Biblioteka pytań</h2>
+      <p class="soft" style="margin-top:0">Wszystkie pytania ze wszystkich zestawów. Zaznacz pytania, żeby zrobić z nich cel. „Do poprawy” — powtórzone pytania, błędy w treści, pytania, na które uczniowie bardzo często odpowiadają źle.</p>
+      <div class="libf">
+        <input id="lQ" type="search" placeholder="🔍 Szukaj w pytaniach, odpowiedziach, podpowiedziach…" aria-label="Szukaj pytań">
+        <select id="lArea" aria-label="Obszar"></select>
+        <select id="lTopic" aria-label="Temat"></select>
+        <select id="lLevel" aria-label="Poziom"></select>
+        <select id="lTag" aria-label="Tag"></select>
+        <select id="lOrigin" aria-label="Pochodzenie"><option value="">Wszystkie zestawy</option><option value="repo">Z repozytorium</option><option value="wlasny">Własne</option></select>
+      </div>
+      <div class="row" style="margin-top:6px"><label class="chk" style="margin:0"><input type="checkbox" id="lIssues">Tylko do poprawy <span class="soft" id="lIssuesN"></span></label>
+        <span class="soft" id="lCount" aria-live="polite"></span></div>
+      <div id="lSetErr" class="err"></div>
+      <div class="selbar hide" id="lSel"><b id="lSelN"></b>
+        <button id="lSelAll">Zaznacz wszystkie widoczne</button><button id="lSelNone" class="warn">Wyczyść</button>
+        <button class="go" id="lGoal">Utwórz cel z zaznaczonych</button><span class="msg" id="lMsg"></span></div>
+      <div id="lList" class="lib"></div>
+      <div class="row"><button id="lMore" class="hide">Pokaż więcej</button></div>
+    </section>
     <section class="card">
       <h2>Zestawy</h2>
+      <p class="soft" style="margin-top:0">📦 — z repozytorium (katalog <code>material/</code>): tylko do odczytu, zmiany wchodzą z aktualizacją aplikacji, postęp ucznia zostaje. ✏️ — własne: edytujesz tutaj.</p>
       <div id="setTree" class="setlist"></div>
-      <div class="row"><button id="newSet">+ Nowy zestaw</button></div>
+      <div class="row"><button id="newSet">+ Nowy zestaw</button>
+        <button id="expSets">⬇ Eksport zestawów własnych</button>
+        <label class="btnlike">⬆ Import z pliku… <input type="file" id="impSets" accept=".json,application/json" class="hide"></label>
+        <span class="msg" id="expMsg" aria-live="polite"></span></div>
     </section>
     <section class="card hide" id="setEditor">
       <h2 id="seTitle">Zestaw</h2>
@@ -255,12 +321,44 @@ table.mtab{min-width:640px}
         <div><label for="seTopic">Temat</label><select id="seTopic"></select></div>
         <div><label for="seName">Nazwa</label><input id="seName"></div>
       </div>
+      <div id="seRepo" class="repo hide"></div>
+      <div class="grid">
+        <div><label for="seLevel">Poziom (opcjonalnie)</label><input id="seLevel" placeholder="np. kl. 4, A1" maxlength="20"></div>
+        <div><label for="seTags">Tagi, po przecinku (opcjonalnie)</label><input id="seTags" placeholder="np. gramatyka, sprawdzian"></div>
+      </div>
       <label class="chk"><input type="checkbox" id="seRev">Także w drugą stronę (słówka: angielski → polski)</label>
       <label for="seText">Pytania — jedna linijka: <code>pytanie = odpowiedź / inna | błędna1, błędna2 ; podpowiedź</code></label>
+      <div class="tools" id="seTools" role="toolbar" aria-label="Wstaw znacznik">
+        <button data-ins=" = " title="oddziela pytanie od odpowiedzi">=</button>
+        <button data-ins=" / " title="kolejna poprawna odpowiedź">/</button>
+        <button data-ins=" | " title="po nim błędne odpowiedzi (przyciski)">| błędne</button>
+        <button data-ins=" ; " title="po nim podpowiedź">; podpowiedź</button>
+        <button data-ins="___" title="luka w zdaniu">___ luka</button>
+        <button data-ins="[obraz nazwa.png] " title="obrazek wgrany w sekcji Obrazki">🖼️ obraz</button>
+        <button data-ins="[słuchaj Tekst po angielsku.] " title="angielski lektor czyta, uczeń nie widzi tekstu">🎧 słuchaj</button>
+        <button data-ins="[dyktuj słowo] Napisz słowo, które słyszysz." title="polski lektor czyta, uczeń pisze">✍️ dyktuj</button>
+        <button data-ins="[zegar 3:15] " title="tarcza zegara">🕒 zegar</button>
+        <button data-ins="[europa pl] " title="mapa Europy z zaznaczonym krajem">🗺️ Europa</button>
+        <button data-ins="[kolor #e53935] " title="kolorowy prostokąt">🎨 kolor</button>
+        <button data-ins="[os ps] " title="oś czasu: ps pc pci pp prs prc prp prpc fs gt fc fp">📈 oś czasu</button>
+        <button data-ins="[warunek 1] " title="rysunek zdania warunkowego 0–3">💭 warunek</button>
+      </div>
       <textarea id="seText" spellcheck="false"></textarea>
+      <details class="opt" id="seSheet">
+        <summary class="chk">Wklej z arkusza (Excel, Arkusze Google) albo wczytaj CSV</summary>
+        <p class="soft">Kolumny: <b>pytanie</b>, <b>odpowiedź</b> (kilka poprawnych — oddziel „/”), <b>błędne</b> (opcjonalnie, oddziel przecinkami), <b>podpowiedź</b> (opcjonalnie). Wiersz nagłówka zostanie pominięty.</p>
+        <textarea id="seSheetIn" style="min-height:120px" placeholder="Zaznacz komórki w arkuszu, skopiuj i wklej tutaj"></textarea>
+        <div class="row"><button id="seSheetAdd">Dopisz do zestawu</button>
+          <label class="btnlike">Wczytaj plik CSV… <input type="file" id="seCsv" accept=".csv,.tsv,.txt,text/csv" class="hide"></label>
+          <span class="msg" id="seSheetMsg"></span></div>
+      </details>
       <div id="seGen" class="soft hide">Ten zestaw jest generowany przez aplikację — można go wybrać w celu, ale nie edytować.</div>
-      <div class="row"><button class="go" id="seSave">Zapisz zestaw</button><span class="msg" id="seMsg" aria-live="polite"></span></div>
+      <div class="row"><button class="go" id="seSave">Zapisz zestaw</button><button id="seCopy" class="hide">Zrób własną kopię</button>
+        <button id="seDel" class="warn hide">Usuń zestaw</button><span class="msg" id="seMsg" aria-live="polite"></span></div>
+      <div id="seMig" class="mig hide"></div>
       <div id="seErrors" class="err"></div>
+      <h3 style="margin:14px 0 4px">Podgląd <span class="soft" id="sePrevN" style="font-weight:500"></span></h3>
+      <div id="sePrev" class="prev"></div>
       <details class="opt">
         <summary class="chk">Obrazki i rysunki w pytaniach</summary>
         <p class="soft">Wstaw znacznik na początku pytania, np. <code>[obraz kot.png] What is it? It's ___. = a cat / cat</code></p>
@@ -338,28 +436,47 @@ document.querySelectorAll("nav [data-tab]").forEach(b => b.onclick = () => {
   ["goals", "stats", "material", "server"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
   if (b.dataset.tab === "stats") loadStats();
   if (b.dataset.tab === "server") loadServer();
+  if (b.dataset.tab === "material") loadLibrary();
 });
 
 /* ---------- formularz celu ---------- */
 $("gTargets").innerHTML = TARGETS.map(t => `<div class="target"><input type="checkbox" id="t_${t.id}_on" ${t.on ? "checked" : ""} aria-label="Włącz: ${esc(t.label)}">
   <span>${esc(t.label)}</span><input type="number" id="t_${t.id}" value="${t.def}" min="0" max="100" aria-label="${esc(t.label)} (${t.unit})"></div>`).join("");
+/** Cel z wybranych pytań (R-71): z biblioteki treści albo z podpowiedzi „najsłabsze pytania”. */
+let picked = null;
+function setPicked(p) {
+  picked = p && p.items.length ? p : null;
+  if (picked) { $("gArea").value = picked.areaId; if (picked.name && !$("gName").value) $("gName").value = picked.name; }
+  renderAreaSets();
+}
 function renderAreaSets() {
   const area = tree.find(a => a.id === $("gArea").value);
+  const usePicked = picked && picked.areaId === $("gArea").value;
+  $("gPicked").classList.toggle("hide", !usePicked); $("gSets").classList.toggle("hide", !!usePicked);
+  if (usePicked) $("gPicked").innerHTML = `<b>${picked.items.length} wybranych pytań</b>${picked.items[0].label ? `<ul>${picked.items.slice(0, 8).map(i => `<li>${prettyQ(i.label)}</li>`).join("")}${picked.items.length > 8 ? `<li class="soft">i ${picked.items.length - 8} więcej</li>` : ""}</ul>` : ""}
+    <button id="gUnpick" class="warn">Wróć do wyboru zestawów</button>`;
   $("gSayBox").classList.toggle("hide", $("gArea").value !== "angielski");
   $("gSets").innerHTML = area ? area.topics.map(t => `<div><b>${esc(t.name)}</b>${t.sets.map(s =>
     `<label class="chk"><input type="checkbox" value="${esc(s.id)}">${esc(s.name)} <span class="soft">&nbsp;(${s.items} pytań)</span></label>`).join("")}</div>`).join("") : "";
 }
 $("gArea").onchange = renderAreaSets;
+$("gPicked").onclick = e => { if (e.target.id === "gUnpick") setPicked(null); };
 $("gSayOn").onchange = () => $("gSayMax").classList.toggle("hide", !$("gSayOn").checked);
 $("gSave").onclick = async () => {
-  const setIds = [...$("gSets").querySelectorAll("input:checked")].map(i => i.value);
+  const usePicked = picked && picked.areaId === $("gArea").value;
+  const setIds = usePicked ? [...new Set(picked.items.map(i => i.setId))] : [...$("gSets").querySelectorAll("input:checked")].map(i => i.value);
   const targets = {};
   TARGETS.forEach(t => { targets[t.id] = $("t_" + t.id + "_on").checked ? +$("t_" + t.id).value : null; });
   const body = { studentId: +curStudent(), areaId: $("gArea").value, name: $("gName").value.trim(), setIds,
-    poolSize: $("gPool").value ? +$("gPool").value : null, need: +$("gNeed").value || 3, sayTries: $("gSayOn").checked && $("gArea").value === "angielski" ? (+$("gSay").value || 5) : 0, targets, dueDate: $("gDue").value || null };
+    poolSize: $("gPool").value ? +$("gPool").value : null, need: +$("gNeed").value || 3, sayTries: $("gSayOn").checked && $("gArea").value === "angielski" ? (+$("gSay").value || 5) : 0, targets, dueDate: $("gDue").value || null,
+    items: usePicked ? picked.items.map(i => ({ setId: i.setId, key: i.key })) : null, queue: $("gQueue").checked };
   if (!body.name) return msg("gMsg", "Wpisz nazwę celu", false);
   if (!setIds.length) return msg("gMsg", "Zaznacz co najmniej jeden zestaw", false);
-  try { await api("POST", "/api/goals", body); msg("gMsg", "Cel ustawiony", true); $("gName").value = ""; loadGoals(); }
+  try {
+    const r = await api("POST", "/api/goals", body);
+    msg("gMsg", r.goal.status === "zaplanowany" ? "Cel dodany do kolejki" : "Cel ustawiony", true);
+    $("gName").value = ""; $("gQueue").checked = false; setPicked(null); loadGoals();
+  }
   catch (e) { msg("gMsg", e.message, false); }
 };
 
@@ -369,7 +486,7 @@ let goalsAll = [];
 const areaName = id => (tree.find(a => a.id === id) || { name: id }).name;
 const setName = id => { for (const a of tree) for (const t of a.topics) for (const x of t.sets) if (x.id === id) return x.name; return id; };
 const fold = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
-const STATUS_ORDER = { "aktywny": 0, "osiągnięty": 1, "zakończony": 2 };
+const STATUS_ORDER = { "aktywny": 0, "zaplanowany": 1, "osiągnięty": 2, "zakończony": 3 };
 /* ---------- R-67: czas nauki, ostatnie podejścia, etap celu ---------- */
 let timeData = null;
 const fmtDur = sec => {
@@ -420,6 +537,7 @@ function stageOf(v) {
 }
 async function loadGoals() {
   loadTime().then(() => { if (goalsAll.length) renderGoals(); });
+  loadSuggestions();
   try {
     goalsAll = await api("GET", "/api/goals?student=" + encodeURIComponent(curStudent()));
     const used = [...new Set(goalsAll.map(v => v.goal.areaId))], curA = $("gFArea").value;
@@ -432,34 +550,49 @@ function renderGoals() {
   try {
     const words = fold($("gQ").value).split(/\s+/).filter(Boolean), st = $("gFStatus").value, ar = $("gFArea").value;
     const hay = v => fold([v.goal.name, areaName(v.goal.areaId), v.goal.status, ...v.goal.setIds, ...v.goal.setIds.map(setName)].join(" "));
-    const goals = goalsAll.filter(v => (!st || v.goal.status === st) && (!ar || v.goal.areaId === ar) && words.every(w => hay(v).includes(w)))
-      .sort((a, b) => STATUS_ORDER[a.goal.status] - STATUS_ORDER[b.goal.status] || b.goal.id - a.goal.id);
+    const goals = goalsAll.filter(v => (!st || v.goal.status === st || (st === "teraz" && ["aktywny", "zaplanowany"].includes(v.goal.status))) && (!ar || v.goal.areaId === ar) && words.every(w => hay(v).includes(w)))
+      .sort((a, b) => STATUS_ORDER[a.goal.status] - STATUS_ORDER[b.goal.status] || (a.goal.queuePos || 0) - (b.goal.queuePos || 0) || b.goal.id - a.goal.id);
     const filtered = words.length || st || ar;
     $("gCount").textContent = goalsAll.length ? (filtered ? `Pokazano ${goals.length} z ${goalsAll.length} celów` : `Wszystkich celów: ${goalsAll.length}`) : "";
     const hl = t => { let h = esc(t); for (const w of words) h = h.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`); return h; };
     $("goalList").innerHTML = !goalsAll.length ? '<p class="soft">Nie ma jeszcze żadnego celu. Uczeń zobaczy prośbę o ustawienie materiału.</p>'
       : !goals.length ? `<p class="soft">Żaden cel nie pasuje do wyszukiwania. ${st ? "Spróbuj „Wszystkie stany”." : ""}</p>`
       : goals.map(v => {
-      const g = v.goal;
-      return `<div class="goal ${g.status === "aktywny" ? "aktywny" : ""}">
-        <div class="row" style="margin:0;justify-content:space-between"><h3>${hl(g.name)}</h3><span class="badge ${g.status === "aktywny" ? "aktywny" : ""}">${esc(g.status)}</span></div>
-        <div class="soft">${hl(areaName(g.areaId))} · zestawy: ${g.setIds.map(id => hl(setName(id))).join(", ")} · pytań: ${v.poolSize} · powtórki: ${g.need}${g.areaId === "angielski" ? " · wymowa: " + (g.sayTries ? "wymagana (maks. " + g.sayTries + " prób)" : "nie wymagana") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
+      const g = v.goal, queued = g.status === "zaplanowany";
+      const others = students.filter(x => x.id !== g.studentId);
+      return `<div class="goal ${g.status === "aktywny" ? "aktywny" : queued ? "zaplanowany" : ""}">
+        <div class="row" style="margin:0;justify-content:space-between"><h3>${hl(g.name)}</h3><span class="badge ${g.status === "aktywny" || queued ? g.status : ""}">${queued ? "w kolejce: " + queuePlace(g) : esc(g.status)}</span></div>
+        <div class="soft">${hl(areaName(g.areaId))} · ${g.items ? `wybrane pytania (${g.items.length}) z: ` : "zestawy: "}${g.setIds.map(id => hl(setName(id))).join(", ")} · pytań: ${v.poolSize} · powtórki: ${g.need}${g.areaId === "angielski" ? " · wymowa: " + (g.sayTries ? "wymagana (maks. " + g.sayTries + " prób)" : "nie wymagana") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
         <div class="bar"><i style="width:${v.progressPct}%"></i></div>
         <div><b>${v.progressPct}%</b> drogi do celu${v.achieved ? ' — <b class="ok">cel osiągnięty 🎉</b>' : ""}</div>
-        <div class="stage">${stageOf(v)}</div>
+        ${queued ? `<div class="stage">⏳ Czeka w kolejce — zacznie się sam, gdy bieżący cel w obszarze ${esc(areaName(g.areaId))} zostanie osiągnięty</div>` : `<div class="stage">${stageOf(v)}</div>${planLine(v)}`}
         <div class="soft">Czas nauki nad tym celem: <b>${timeData ? fmtDur(timeData.goalSeconds[g.id] || 0) : "…"}</b></div>
         <div class="soft">Poznane w trybie nauki: <b>${v.learned || 0} z ${v.poolSize}</b> · test ${v.testUnlocked ? "odblokowany 🔓" : "zablokowany 🔒 (najpierw cały materiał w nauce)"}</div>
         <table><tr><th>Wskaźnik</th><th>Teraz</th><th>Cel</th><th></th></tr>${v.metrics.map(m =>
           `<tr><td>${esc(m.label)}</td><td>${m.value == null ? "—" : m.value + m.unit}</td><td>${m.id === "bledy" ? "≤ " : "≥ "}${m.target}${m.unit}</td><td>${m.met ? "✅" : ""}</td></tr>`).join("")}</table>
-        <div class="row">${g.status !== "aktywny" ? `<button data-st="aktywny" data-id="${g.id}">Ustaw jako bieżący</button>` : ""}
+        <div class="row">${queued ? `<button data-move="-1" data-id="${g.id}" aria-label="Wyżej w kolejce">↑</button><button data-move="1" data-id="${g.id}" aria-label="Niżej w kolejce">↓</button>` : ""}
+          ${g.status !== "aktywny" ? `<button data-st="aktywny" data-id="${g.id}">${queued ? "Zacznij teraz" : "Ustaw jako bieżący"}</button>` : ""}
+          ${queued ? `<button class="warn" data-st="zakończony" data-id="${g.id}">Usuń z kolejki</button>` : ""}
           ${g.areaId === "angielski" ? `<span class="inline" style="margin:0"><label class="chk" style="margin:0"><input type="checkbox" data-sayon="${g.id}" ${g.sayTries ? "checked" : ""}>Wymagaj wymowy</label>${g.sayTries ? `<span class="soft">maks. prób</span><input type="number" min="1" max="10" value="${g.sayTries}" data-say="${g.id}" aria-label="Najwięcej prób wymowy">` : ""}</span>` : ""}
-          ${g.status === "aktywny" ? `<button data-st="osiągnięty" data-id="${g.id}">Oznacz jako osiągnięty</button><button class="warn" data-st="zakończony" data-id="${g.id}">Zakończ</button>` : ""}</div>
+          ${g.status === "aktywny" ? `<button data-st="osiągnięty" data-id="${g.id}">Oznacz jako osiągnięty</button><button class="warn" data-st="zakończony" data-id="${g.id}">Zakończ</button>` : ""}
+          ${others.length ? `<span class="copyto"><select data-copyto="${g.id}" aria-label="Uczeń, dla którego skopiować cel">${others.map(x => `<option value="${x.id}">${esc(x.named ? x.name : "Uczeń " + x.id)}</option>`).join("")}</select>
+            <button data-copy="${g.id}">Skopiuj cel</button></span>` : ""}</div>
       </div>`;
     }).join("");
   } catch (e) { $("goalList").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 $("gQ").oninput = renderGoals; $("gFStatus").onchange = renderGoals; $("gFArea").onchange = renderGoals;
 $("goalList").onclick = async e => {
+  const mv = e.target.closest("button[data-move]"), cp = e.target.closest("button[data-copy]");
+  if (mv) { try { await api("PUT", `/api/goals/${mv.dataset.id}/move`, { dir: +mv.dataset.move }); loadGoals(); } catch (err) { alertMsg(err); } return; }
+  if (cp) {
+    const to = $("goalList").querySelector(`select[data-copyto="${cp.dataset.copy}"]`).value, who = students.find(x => String(x.id) === to);
+    const queue = confirm(`Skopiować cel dla: ${who ? who.name : to}.\n\nOK — do kolejki (zacznie się po jego bieżącym celu)\nAnuluj — od razu jako bieżący`);
+    try { const r = await api("POST", `/api/goals/${cp.dataset.copy}/copy`, { studentId: +to, queue });
+      alertMsg({ message: `Skopiowano cel „${r.goal.name}” dla: ${who ? who.name : to} (${r.goal.status === "zaplanowany" ? "w kolejce" : "bieżący"})` }, true); }
+    catch (err) { alertMsg(err); }
+    return;
+  }
   const b = e.target.closest("button[data-st]"); if (!b) return;
   try { await api("PUT", `/api/goals/${b.dataset.id}/status`, { status: b.dataset.st }); loadGoals(); }
   catch (err) { alertMsg(err); }
@@ -473,44 +606,293 @@ $("goalList").onchange = async e => {
   try { await api("PUT", `/api/goals/${id}/say`, { sayTries: on ? n : 0 }); loadGoals(); }
   catch (err) { alertMsg(err); }
 };
-const alertMsg = err => { $("goalList").insertAdjacentHTML("afterbegin", `<p class="err">${esc(err.message)}</p>`); };
+const alertMsg = (err, ok) => { $("goalList").insertAdjacentHTML("afterbegin", `<p class="${ok ? "ok msg" : "err"}">${esc(err.message)}</p>`); };
+const queuePlace = g => {
+  const q = goalsAll.filter(v => v.goal.status === "zaplanowany" && v.goal.areaId === g.areaId)
+    .sort((a, b) => (a.goal.queuePos || 0) - (b.goal.queuePos || 0) || a.goal.id - b.goal.id);
+  return (q.findIndex(v => v.goal.id === g.id) + 1) + ". miejsce";
+};
+/** R-72: plan dzienny do terminu i obecne tempo; czas na pytanie z dotychczasowej nauki nad celem. */
+function planLine(v) {
+  const p = v.plan, g = v.goal;
+  if (!p || g.status !== "aktywny" || v.achieved) return "";
+  const secPer = timeData && v.learned ? (timeData.goalSeconds[g.id] || 0) / v.learned : null;
+  const parts = [];
+  if (p.daysLeft != null) {
+    if (p.daysLeft <= 0) return `<div class="plan bad">⏰ Termin minął (${esc(g.dueDate)}), a cel nie jest osiągnięty — przesuń termin albo zakończ cel.</div>`;
+    parts.push(`do terminu ${p.daysLeft} ${p.daysLeft === 1 ? "dzień" : "dni"} (z dzisiaj)`);
+    parts.push(p.remaining > 0 ? `zostało ${p.remaining} pytań → <b>${p.perDay} nowych dziennie</b>${secPer ? ` (≈ ${fmtDur(p.perDay * secPer)})` : ""}`
+      : "materiał poznany — teraz test i powtórki");
+  } else if (p.remaining > 0) parts.push(`zostało ${p.remaining} pytań do poznania (bez terminu)`);
+  else return "";
+  if (p.learnedToday) parts.push(`dziś poznane: ${p.learnedToday}`);
+  if (p.pace != null) parts.push(`tempo: ${String(p.pace).replace(".", ",")} dziennie`);
+  const flag = p.onTrack === false ? ' <b class="err">⚠️ w tym tempie nie zdąży</b>' : p.onTrack === true && p.daysLeft != null && p.remaining > 0 ? ' <b class="ok">✅ zdąży</b>' : "";
+  return `<div class="plan">📅 ${parts.join(" · ")}${flag}</div>`;
+}
+/* ---------- R-73: podpowiedzi ---------- */
+let sugs = [];
+async function loadSuggestions() {
+  try { sugs = await api("GET", "/api/stats/suggestions?student=" + encodeURIComponent(curStudent())); } catch (e) { sugs = []; }
+  $("sugCard").classList.toggle("hide", !sugs.length);
+  $("sugList").innerHTML = sugs.map((x, i) => `<div class="sug" data-kind="${esc(x.kind)}"><span class="ic" aria-hidden="true">${x.icon}</span><div>${esc(x.text)}</div>
+    ${x.action ? `<button class="go" data-sug="${i}">${esc(x.action.label)}</button>` : "<span></span>"}</div>`).join("");
+}
+$("sugList").onclick = e => {
+  const b = e.target.closest("button[data-sug]"); if (!b) return;
+  const a = sugs[+b.dataset.sug].action;
+  if (a.type === "weakGoal") {
+    $("gName").value = a.name;
+    setPicked({ areaId: a.areaId, name: a.name, items: a.items });
+    $("goalForm").scrollIntoView({ behavior: "smooth" });
+  }
+};
 
 /* ---------- materiał ---------- */
 function renderTree() {
   $("setTree").innerHTML = tree.map(a => `<h3 style="margin-top:12px">${esc(a.name)}</h3>` + a.topics.map(t =>
     `<div class="soft" style="margin-top:6px">${esc(t.name)}</div>` + t.sets.map(s =>
-      `<button data-set="${esc(s.id)}">${esc(s.name)} <span class="soft">— ${s.items} pytań${s.generated ? ", generowany" : ""}</span></button>`).join("")).join("")).join("");
+      `<button data-set="${esc(s.id)}">${s.origin === "repo" ? "📦" : "✏️"} ${esc(s.name)} <span class="soft">— ${s.items} pytań${s.generated ? ", generowany" : ""}${s.level ? " · " + esc(s.level) : ""}${(s.tags || []).map(t => ` <span class="tagb">${esc(t)}</span>`).join("")}</span></button>`).join("")).join("")).join("");
   $("seTopic").innerHTML = tree.map(a => `<optgroup label="${esc(a.name)}">${a.topics.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</optgroup>`).join("");
 }
+let editing = null;   // zestaw otwarty w edytorze (null = nowy)
 function openEditor(d) {
+  editing = d;
   $("setEditor").classList.remove("hide");
-  const isNew = !d;
+  const isNew = !d, repo = !isNew && d.set.origin === "repo", gen = !isNew && d.set.generated, ro = repo || gen;
   $("seTitle").textContent = isNew ? "Nowy zestaw" : d.set.name;
   $("seId").value = isNew ? "" : d.set.id; $("seId").disabled = !isNew;
   $("seTopic").value = isNew ? ($("seTopic").value || "") : d.set.topicId;
   $("seName").value = isNew ? "" : d.set.name;
+  $("seLevel").value = isNew ? "" : d.set.level || "";
+  $("seTags").value = isNew ? "" : (d.set.tags || []).join(", ");
   $("seRev").checked = !isNew && d.set.reverse;
-  const gen = !isNew && d.set.generated;
   $("seText").value = isNew ? "" : (d.text || d.items.map(i => `${i.question} = ${i.answers.join(" / ")}`).join("\n"));
-  $("seText").readOnly = gen; $("seSave").classList.toggle("hide", gen); $("seGen").classList.toggle("hide", !gen);
-  $("seMsg").textContent = ""; $("seErrors").innerHTML = "";
+  for (const id of ["seText", "seName", "seLevel", "seTags"]) $(id).readOnly = ro;
+  $("seTopic").disabled = ro; $("seRev").disabled = ro;
+  $("seTools").classList.toggle("hide", ro); $("seSheet").classList.toggle("hide", ro);
+  $("seSave").classList.toggle("hide", ro); $("seGen").classList.toggle("hide", !gen);
+  $("seCopy").classList.toggle("hide", !repo || gen);
+  $("seDel").classList.toggle("hide", isNew || ro);
+  $("seRepo").classList.toggle("hide", !repo);
+  if (repo) {
+    const a = tree.find(a => a.topics.some(t => t.id === d.set.topicId));
+    $("seRepo").innerHTML = `📦 <b>Zestaw z repozytorium</b> — plik <code>material/${esc(a ? a.id : "?")}/${esc(d.set.topicId)}/${esc(d.set.id)}.${gen ? "json" : "txt"}</code>.
+      Tutaj tylko do odczytu: zmiana pliku w repozytorium wejdzie z aktualizacją aplikacji, a postęp ucznia przejdzie na poprawione pytania.
+      Chcesz coś zmienić od razu? Zrób własną kopię — dostanie nowy identyfikator i ustawisz ją w celu.`;
+  }
+  $("seMsg").textContent = ""; $("seErrors").innerHTML = ""; $("seMig").classList.add("hide");
+  renderPreview();
   $("setEditor").scrollIntoView({ behavior: "smooth" });
 }
-$("setTree").onclick = async e => {
-  const b = e.target.closest("button[data-set]"); if (!b) return;
-  try { openEditor(await api("GET", "/api/sets/" + encodeURIComponent(b.dataset.set))); } catch (err) { msg("seMsg", err.message, false); }
-};
+async function openSet(id) {
+  try { openEditor(await api("GET", "/api/sets/" + encodeURIComponent(id))); } catch (err) { msg("seMsg", err.message, false); }
+}
+$("setTree").onclick = e => { const b = e.target.closest("button[data-set]"); if (b) openSet(b.dataset.set); };
 $("newSet").onclick = () => openEditor(null);
+
+/** Parser formatu zestawu — ten sam co na serwerze (SetParser), do podglądu na żywo. */
+function parseSet(text) {
+  const out = [];
+  String(text || "").split(/\r?\n/).forEach((raw, n) => {
+    const line = raw.trim();
+    if (!line || line.startsWith("//") || line.startsWith("#")) return;
+    let i = line.indexOf("="), len = 1;
+    if (i < 0) { const m = /\s[-–—]\s/.exec(line); if (m) { i = m.index; len = m[0].length; } }
+    if (i < 0) return out.push({ n: n + 1, line, err: "brak znaku „=”" });
+    const q = line.slice(0, i).trim();
+    let rest = line.slice(i + len).trim(), hint = "", wrong = [];
+    const sc = rest.indexOf(";"); if (sc >= 0) { hint = rest.slice(sc + 1).trim(); rest = rest.slice(0, sc).trim(); }
+    const bar = rest.indexOf("|"); if (bar >= 0) { wrong = rest.slice(bar + 1).split(",").map(x => x.trim()).filter(Boolean); rest = rest.slice(0, bar).trim(); }
+    const ans = rest.split("/").map(x => x.trim()).filter(Boolean);
+    if (!q || !ans.length) return out.push({ n: n + 1, line, err: "puste pytanie albo odpowiedź" });
+    const warn = [];
+    if ((q.match(/___/g) || []).length > 1) warn.push("kilka luk ___");
+    if (wrong.some(w => ans.includes(w))) warn.push("błędna odpowiedź jest też poprawną");
+    out.push({ n: n + 1, q, ans, wrong, hint, warn });
+  });
+  return out;
+}
+function renderPreview() {
+  const rows = parseSet($("seText").value), ok = rows.filter(r => !r.err), keys = new Map();
+  ok.forEach(r => { const k = r.q + "→" + r.ans[0]; if (keys.has(k)) r.warn.push("to samo pytanie co w linii " + keys.get(k)); else keys.set(k, r.n); });
+  $("sePrevN").textContent = `— ${ok.length} pytań${rows.length > ok.length ? `, ${rows.length - ok.length} błędnych linijek` : ""}`;
+  $("sePrev").innerHTML = rows.map(r => r.err
+    ? `<div class="pl bad"><span class="n">${r.n}</span>${esc(r.line)} — <b>${esc(r.err)}</b></div>`
+    : `<div class="pl"><span class="n">${r.n}</span>${prettyQ(r.q.replace(/___/g, "＿＿"))} → <b>${prettyQ(r.ans.join(" / "))}</b>${r.wrong.length ? ` <span class="soft">· błędne: ${prettyQ(r.wrong.join(", "))}</span>` : ""}${r.hint ? ` <span class="soft">· 💡 ${esc(r.hint)}</span>` : ""}${r.warn.length ? ` <b class="err">⚠️ ${esc(r.warn.join("; "))}</b>` : ""}</div>`).join("")
+    || '<p class="soft">Wpisz pytania powyżej — tu zobaczysz, jak zostaną odczytane.</p>';
+}
+let prevT = 0;
+$("seText").oninput = () => { clearTimeout(prevT); prevT = setTimeout(renderPreview, 250); };
+$("seTools").onclick = e => {
+  const b = e.target.closest("button[data-ins]"); if (!b) return;
+  const t = $("seText"), v = b.dataset.ins, a = t.selectionStart, z = t.selectionEnd;
+  t.setRangeText(v, a, z, "end"); t.focus(); renderPreview();
+};
+/** Wiersze z arkusza (TSV ze schowka albo CSV) → linijki zestawu. */
+function sheetToLines(text) {
+  const rows = String(text).replace(/\r/g, "").split("\n").filter(r => r.trim());
+  if (!rows.length) return [];
+  const sep = rows[0].includes("\t") ? "\t" : (rows[0].split(";").length > rows[0].split(",").length ? ";" : ",");
+  const cells = r => {   // CSV z cudzysłowami
+    const out = []; let cur = "", q = false;
+    for (let i = 0; i < r.length; i++) {
+      const c = r[i];
+      if (q) { if (c === '"' && r[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+      else if (c === '"') q = true; else if (c === sep) { out.push(cur); cur = ""; } else cur += c;
+    }
+    out.push(cur); return out.map(x => x.trim());
+  };
+  let data = rows.map(cells);
+  if (/^(pytanie|question)/i.test(data[0][0] || "")) data = data.slice(1);
+  return data.filter(c => c[0] && c[1]).map(([q, a, w, h]) => {
+    const clean = x => String(x || "").replace(/\s*[=|;]\s*/g, " ").trim();
+    let line = clean(q) + " = " + String(a).split("/").map(x => clean(x).replace(/,/g, " ")).filter(Boolean).join(" / ");
+    const wr = String(w || "").split(/[,;]/).map(x => clean(x).replace(/\//g, " ")).filter(Boolean);
+    if (wr.length) line += " | " + wr.join(", ");
+    if (h && h.trim()) line += " ; " + String(h).replace(/;/g, ",").trim();
+    return line;
+  });
+}
+function addSheet(text) {
+  const lines = sheetToLines(text);
+  if (!lines.length) return msg("seSheetMsg", "Nie znalazłem wierszy z pytaniem i odpowiedzią", false);
+  const t = $("seText"); t.value = (t.value.trim() ? t.value.replace(/\s*$/, "\n") : "") + lines.join("\n");
+  msg("seSheetMsg", `Dopisano ${lines.length} pytań — sprawdź podgląd i zapisz`, true); renderPreview();
+}
+$("seSheetAdd").onclick = () => { addSheet($("seSheetIn").value); $("seSheetIn").value = ""; };
+$("seCsv").onchange = async e => { const f = e.target.files[0]; if (f) addSheet(await f.text()); e.target.value = ""; };
+
+const migHtml = m => {
+  const li = (arr, f) => arr.slice(0, 6).map(x => `<li>${f(x)}</li>`).join("") + (arr.length > 6 ? `<li class="soft">i ${arr.length - 6} więcej</li>` : "");
+  return `<b>Co się zmieni:</b> bez zmian ${m.kept}, poprawione ${m.moved.length}, nowe ${m.added.length}, usunięte ${m.removed.length}.
+    ${m.moved.length ? `<div>Poprawione — postęp ucznia przechodzi na nową wersję:</div><ul>${li(m.moved, x => `${prettyQ(x.from)} ⟶ ${prettyQ(x.to)}`)}</ul>` : ""}
+    ${m.removed.length ? `<div>Usunięte${m.progressLost ? ` — <b class="err">przepadnie postęp (${m.progressLost} wpisów)</b>` : ""}:</div><ul>${li(m.removed, x => prettyQ(x))}</ul>` : ""}`;
+};
 $("seSave").onclick = async () => {
-  const id = $("seId").value.trim();
+  const id = $("seId").value.trim(), text = $("seText").value, reverse = $("seRev").checked;
   try {
-    const r = await api("PUT", "/api/sets/" + encodeURIComponent(id),
-      { topicId: $("seTopic").value, name: $("seName").value.trim(), reverse: $("seRev").checked, text: $("seText").value });
-    msg("seMsg", `Zapisano: ${r.set.items} pytań`, true);
+    if (editing) {   // podgląd zmian: ile pytań się zmieni i czy przepadnie postęp (R-69)
+      const pv = await api("POST", "/api/sets/" + encodeURIComponent(id) + "/preview", { text, reverse });
+      $("seMig").innerHTML = migHtml(pv.migration); $("seMig").classList.remove("hide");
+      if (pv.migration.progressLost && !confirm(`Usuwasz pytania, które uczeń już ćwiczył — przepadnie ${pv.migration.progressLost} wpisów postępu. Zapisać mimo to?`)) return;
+    }
+    const r = await api("PUT", "/api/sets/" + encodeURIComponent(id), { topicId: $("seTopic").value, name: $("seName").value.trim(), reverse, text,
+      level: $("seLevel").value.trim() || null, tags: $("seTags").value.split(",").map(x => x.trim()).filter(Boolean) });
+    msg("seMsg", `Zapisano: ${r.set.items} pytań${r.migration.moved.length ? ` · postęp przeniesiony na ${r.migration.moved.length} poprawionych` : ""}`, true);
+    $("seMig").innerHTML = migHtml(r.migration); $("seMig").classList.remove("hide");
     $("seErrors").innerHTML = r.errors.length ? "Pominięte linijki:<br>" + r.errors.map(x => `linia ${x.line}: ${esc(x.text)} — ${esc(x.why)}`).join("<br>") : "";
-    $("seId").disabled = true;
-    await loadTree();
+    $("seId").disabled = true; editing = { set: r.set, text };
+    $("seDel").classList.remove("hide");
+    await loadTree(); lib = null; if (!$("tab-material").classList.contains("hide")) loadLibrary();
   } catch (e) { msg("seMsg", e.message, false); }
+};
+$("seCopy").onclick = async () => {
+  try { const s = await api("POST", "/api/sets/" + encodeURIComponent(editing.set.id) + "/copy", {}); await loadTree(); await openSet(s.id);
+    msg("seMsg", "Masz własną kopię: " + s.id + " — możesz ją zmieniać i ustawić w celu", true); }
+  catch (e) { msg("seMsg", e.message, false); }
+};
+$("seDel").onclick = async () => {
+  if (!confirm(`Usunąć zestaw „${editing.set.name}”? Postęp ucznia w tym zestawie zostanie w bazie, ale zestawu nie będzie można wybrać.`)) return;
+  try { await api("DELETE", "/api/sets/" + encodeURIComponent(editing.set.id)); $("setEditor").classList.add("hide"); await loadTree(); lib = null; loadLibrary(); }
+  catch (e) { msg("seMsg", e.message, false); }
+};
+$("expSets").onclick = async () => {
+  try {
+    const d = await api("GET", "/api/material/export");
+    if (!d.sets.length) return msg("expMsg", "Nie ma jeszcze zestawów własnych", false);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }));
+    a.download = "zestawy-wlasne-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
+    msg("expMsg", `Pobrano ${d.sets.length} zestawów`, true);
+  } catch (e) { msg("expMsg", e.message, false); }
+};
+$("impSets").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const r = await api("POST", "/api/material/import", JSON.parse(await f.text()));
+    msg("expMsg", `Wczytano: ${r.saved.length}${r.skipped.length ? ` · pominięte (z repozytorium, zły temat albo bez pytań): ${r.skipped.join(", ")}` : ""}`, !r.skipped.length);
+    await loadTree(); lib = null; loadLibrary();
+  } catch (x) { msg("expMsg", x.message, false); }
+};
+
+/* ---------- R-74, R-75: biblioteka pytań ---------- */
+let lib = null, libShown = 60;
+const libSel = new Map();   // setId + klucz → pytanie
+const libKey = i => i.setId + "\n" + i.key;
+const topicName = id => { for (const a of tree) for (const t of a.topics) if (t.id === id) return t.name; return id; };
+async function loadLibrary() {
+  if (lib) return renderLibrary();
+  $("lList").innerHTML = '<p class="soft">Wczytuję…</p>';
+  try { lib = await api("GET", "/api/material/items"); } catch (e) { $("lList").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const opts = (el, all, vals, label) => { const cur = $(el).value; $(el).innerHTML = `<option value="">${all}</option>` + vals.map(v => `<option value="${esc(v[0])}">${esc(label ? label(v) : v[1])}</option>`).join(""); if ([...$(el).options].some(o => o.value === cur)) $(el).value = cur; };
+  opts("lArea", "Wszystkie obszary", tree.map(a => [a.id, a.name]));
+  libTopics();
+  const levels = [...new Set(lib.items.map(i => i.level).filter(Boolean))].sort(), tags = [...new Set(lib.items.flatMap(i => i.tags || []))].sort();
+  opts("lLevel", levels.length ? "Każdy poziom" : "Poziom: nie ustawiono", levels.map(l => [l, l]));
+  opts("lTag", tags.length ? "Każdy tag" : "Tagi: nie ustawiono", tags.map(t => [t, t]));
+  const nIss = lib.items.filter(i => i.issues.length).length + lib.setErrors.length;
+  $("lIssuesN").textContent = `(${nIss})`;
+  $("lSetErr").innerHTML = lib.setErrors.length ? "Błędne linijki w zestawach własnych: " + lib.setErrors.slice(0, 10).map(e =>
+    `<a href="#" data-open="${esc(e.setId)}">${esc(e.setName)}</a> linia ${e.line} (${esc(e.why)})`).join(" · ") : "";
+  renderLibrary();
+}
+function libTopics() {
+  const a = tree.find(a => a.id === $("lArea").value), cur = $("lTopic").value;
+  const ts = a ? a.topics : tree.flatMap(a => a.topics);
+  $("lTopic").innerHTML = `<option value="">Wszystkie tematy</option>` + ts.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("");
+  if (ts.some(t => t.id === cur)) $("lTopic").value = cur;
+}
+function libFiltered() {
+  const words = fold($("lQ").value).split(/\s+/).filter(Boolean), ar = $("lArea").value, tp = $("lTopic").value, lv = $("lLevel").value,
+    tg = $("lTag").value, or = $("lOrigin").value, iss = $("lIssues").checked;
+  return lib.items.filter(i => (!ar || i.areaId === ar) && (!tp || i.topicId === tp) && (!lv || i.level === lv) && (!tg || (i.tags || []).includes(tg))
+    && (!or || i.origin === or) && (!iss || i.issues.length)
+    && (!words.length || (h => words.every(w => h.includes(w)))(fold([i.question, ...i.answers, ...i.wrong, i.hint, i.setName].join(" ")))));
+}
+function renderLibrary() {
+  if (!lib) return;
+  const all = libFiltered(), shown = all.slice(0, libShown);
+  $("lCount").textContent = `Pasuje ${all.length} z ${lib.items.length} pytań`;
+  $("lList").innerHTML = shown.map(i => {
+    return `<div class="li"><input type="checkbox" data-i="${lib.items.indexOf(i)}" ${libSel.has(libKey(i)) ? "checked" : ""} aria-label="Zaznacz pytanie">
+      <div><div class="q">${prettyQ(i.question.replace(/___/g, "＿＿"))}${i.reversed ? ' <span class="tagb">odwrotnie</span>' : ""}</div>
+        <div class="a">→ <b>${prettyQ(i.answers.join(" / "))}</b>${i.wrong.length ? ` <span class="soft">· błędne: ${prettyQ(i.wrong.join(", "))}</span>` : ""}${i.hint ? ` <span class="soft">· 💡 ${esc(i.hint)}</span>` : ""}</div>
+        <div class="meta">${esc(areaName(i.areaId))} › ${esc(topicName(i.topicId))} › <button data-open="${esc(i.setId)}">${i.origin === "repo" ? "📦" : "✏️"} ${esc(i.setName)}</button>
+          ${i.level ? `<span class="tagb">${esc(i.level)}</span>` : ""}${(i.tags || []).map(t => `<span class="tagb">${esc(t)}</span>`).join("")}
+          ${i.answered ? ` · odpowiedzi: ${i.answered}, błędnych ${i.wrongPct}%` : ""}</div>
+        ${i.issues.map(x => `<div class="iss">⚠️ ${esc(x)}</div>`).join("")}</div></div>`;
+  }).join("") || '<p class="soft">Nic nie pasuje.</p>';
+  $("lMore").classList.toggle("hide", all.length <= libShown);
+  renderSel();
+}
+function renderSel() {
+  $("lSel").classList.toggle("hide", !libSel.size);
+  const areas = new Set([...libSel.values()].map(i => i.areaId));
+  $("lSelN").textContent = `Zaznaczone: ${libSel.size}`;
+  $("lGoal").disabled = areas.size !== 1;
+  $("lMsg").textContent = areas.size > 1 ? "Cel obejmuje jeden obszar — zaznacz pytania z jednego" : "";
+  $("lMsg").className = "msg err";
+}
+["lQ", "lLevel", "lTag", "lOrigin", "lTopic"].forEach(id => $(id).addEventListener("input", () => { libShown = 60; renderLibrary(); }));
+$("lArea").onchange = () => { libTopics(); libShown = 60; renderLibrary(); };
+$("lIssues").onchange = () => { libShown = 60; renderLibrary(); };
+$("lMore").onclick = () => { libShown += 120; renderLibrary(); };
+$("lList").onchange = e => {
+  const c = e.target.closest("input[data-i]"); if (!c) return;
+  const it = lib.items[+c.dataset.i];
+  if (c.checked) libSel.set(libKey(it), it); else libSel.delete(libKey(it));
+  renderSel();
+};
+$("libCard").addEventListener("click", e => { const o = e.target.closest("[data-open]"); if (o) { e.preventDefault(); openSet(o.dataset.open); } });
+$("lSelAll").onclick = () => { libFiltered().slice(0, libShown).forEach(i => libSel.set(libKey(i), i)); renderLibrary(); };
+$("lSelNone").onclick = () => { libSel.clear(); renderLibrary(); };
+$("lGoal").onclick = () => {
+  const items = [...libSel.values()];
+  setPicked({ areaId: items[0].areaId, items: items.map(i => ({ setId: i.setId, key: i.key, label: i.question + " → " + i.answers[0] })) });
+  document.querySelector('nav [data-tab="goals"]').click();
+  $("goalForm").scrollIntoView({ behavior: "smooth" });
+  $("gName").focus();
 };
 
 /* ---------- start ---------- */
