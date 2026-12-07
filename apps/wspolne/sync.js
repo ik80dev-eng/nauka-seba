@@ -112,6 +112,10 @@
   window.addEventListener("online", () => flush());
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   if (isServer) setTimeout(flush, 1000);
+  // R-57: service worker — strony i skrypty z pamięci, gdy serwer jest wyłączony (wymaga HTTPS albo localhost)
+  if (isServer && "serviceWorker" in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register(url("sw.js")).catch(() => {});
+  }
 
   // R-56: pamięć aplikacji osobno dla ucznia. Dane zapisane przed podziałem na uczniów (klucz bez numeru)
   // przejmuje pierwszy uczeń, który otworzy aplikację na tym urządzeniu.

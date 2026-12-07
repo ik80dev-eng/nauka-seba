@@ -1,0 +1,16 @@
+{
+  "name": "Aplikacje do nauki",
+  "short_name": "Nauka",
+  "description": "Nauka do skutku: angielski, matematyka, przyroda i logika",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#BFE3FF",
+  "theme_color": "#1F7AE0",
+  "icons": [
+    { "src": "apps/wspolne/ikony/ikona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "apps/wspolne/ikony/ikona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "apps/wspolne/ikony/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "version": "1.14.0",
+      "date": "2026-12-07",
+      "title": "Działa bez serwera i instaluje się jak aplikacja",
+      "changes": [
+        "Gdy serwer jest wyłączony, aplikacja otwiera się z pamięci tabletu i działa na ostatnio pobranym materiale",
+        "Wszystkie aplikacje są zapisywane w pamięci od razu, nawet te jeszcze nieotwierane",
+        "Aplikację można dodać do ekranu głównego tabletu lub telefonu (własna ikona, pełny ekran)",
+        "Gdy serwer działa, zawsze ładuje się najnowsza wersja"
+      ]
+    },
+    {
       "version": "1.13.0",
       "date": "2026-12-07",
       "title": "Wszystkie aplikacje zapisują postęp na serwerze",
@@ -163,6 +174,7 @@
       "items": [
         "Kilku uczniów na jednym urządzeniu — każdy wybiera siebie i ma swój postęp",
         "Ekran startowy z bieżącymi celami i paskiem postępu",
+        "Działa bez serwera i instaluje się na ekranie głównym tabletu",
         "Nauka do skutku: każde pytanie trzeba zaliczyć kilka razy pod rząd",
         "Przerwana runda wraca w tym samym miejscu",
         "„Poznaj”: nowe pytanie najpierw pokazane z odpowiedzią i podpowiedzią",

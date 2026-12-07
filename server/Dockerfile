@@ -15,7 +15,7 @@ WORKDIR /app
 RUN useradd --system --uid 10001 nauka && mkdir -p /data /srv/static && chown nauka /data
 COPY --from=build /build/target/nauka-server.jar app.jar
 # Aplikacje dla ucznia: strona startowa + moduły
-COPY index.html /srv/static/index.html
+COPY index.html sw.js manifest.webmanifest /srv/static/
 COPY apps /srv/static/apps
 ENV DB_PATH=/data/nauka.db
 ENV IMAGES_DIR=/data/obrazy

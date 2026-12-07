@@ -77,7 +77,13 @@ Baza (wolumen `data`) i certyfikat (wolumen `letsencrypt`) zostają.
 | `app` restartuje się w kółko | Brak lub za krótkie `ADMIN_PASSWORD` (min. 8 znaków): `docker compose logs app`. |
 | `502 Bad Gateway` | Aplikacja jeszcze startuje (na malince do 2–3 minut) albo się zawiesiła. `docker compose ps` pokazuje stan zdrowia (`healthy` / `unhealthy`). Zawieszoną aplikację usługa `autoheal` restartuje sama w ciągu kilku minut. Szczegóły: `docker compose logs --tail 100 app`. |
 
-## 6. Kopie zapasowe bazy
+## 6. Instalacja na tablecie i praca bez serwera
+
+Otwórz adres serwera w Chrome (Android) albo Safari (iPad) i wybierz „Zainstaluj aplikację” / „Dodaj do ekranu głównego”. Aplikacja dostaje własną ikonę i otwiera się na pełnym ekranie.
+
+Po pierwszym otwarciu przeglądarka zapisuje stronę startową i wszystkie aplikacje. Gdy serwer jest wyłączony, aplikacja otwiera się z tej pamięci i działa na ostatnio pobranym materiale, a odpowiedzi wysyła, gdy serwer wróci. To działa tylko przez HTTPS (adres DuckDNS) albo na `localhost`, nie przez zwykły adres IP.
+
+## 7. Kopie zapasowe bazy
 
 Serwer sam robi kopię bazy codziennie o 3:17 i przy starcie, jeśli ostatnia kopia ma ponad dobę. Trzyma 14 ostatnich kopii automatycznych w `/data/kopie` (w wolumenie `data`). Kopie, pobieranie i przywracanie są w panelu rodzica, w zakładce **Serwer**.
 
@@ -87,7 +93,7 @@ Kopie w wolumenie leżą na tej samej karcie SD co baza, więc awaria karty zabi
 
 Przywrócenie (z listy albo z pliku) najpierw zapisuje kopię bieżącego stanu („sprzed przywrócenia”), więc pomyłkę da się cofnąć. Wgrane obrazki (`/data/obrazy`) nie wchodzą do kopii bazy.
 
-## 7. Później: przeniesienie na Raspberry Pi
+## 8. Później: przeniesienie na Raspberry Pi
 
 Ten sam `compose.yml` na malince (Raspberry Pi OS 64-bit albo 32-bit + Docker), nowy adres IP wpisany w DuckDNS,
 przeniesiony wolumen `data`. Architekturę sprawdzisz poleceniem `dpkg --print-architecture`

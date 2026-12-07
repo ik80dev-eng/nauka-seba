@@ -70,7 +70,7 @@ Wersja: **0.12** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-54](#r-54) | Platforma | Kopie zapasowe bazy | MUSI | E2 | zrobione |
 | [R-55](#r-55) | Platforma | Stan serwera i samoczynny restart | POWINNA | E2 | zrobione |
 | [R-56](#r-56) | Platforma | Wszystkie aplikacje zapisują postęp na serwerze | MUSI | E2 | zrobione |
-| [R-57](#r-57) | Platforma | Aplikacja otwiera się bez serwera i da się ją zainstalować | MUSI | E2 | zatwierdzone |
+| [R-57](#r-57) | Platforma | Aplikacja otwiera się bez serwera i da się ją zainstalować | MUSI | E2 | zrobione |
 | [R-58](#r-58) | Nauka | Codzienna powtórka w odstępach | POWINNA | E2 | zatwierdzone |
 | [R-59](#r-59) | Motywacja | Seria dni nauki | POWINNA | E2 | zatwierdzone |
 | [R-60](#r-60) | Polski | Ortografia | POWINNA | E2 | zatwierdzone |
@@ -648,7 +648,7 @@ Historia:
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
-- Status: w toku
+- Status: zrobione toku
 
 Gdy serwer jest niedostępny (laptop wyłączony lub uśpiony), aplikacje działają dalej na ostatnio pobranym materiale i ustawieniach, a postęp zapisują lokalnie. Po ponownym połączeniu postęp jest wysyłany na serwer i scalany (bez utraty odpowiedzi z żadnego urządzenia).
 
@@ -657,6 +657,7 @@ Historia:
 - 2026-12-05: zatwierdzone (v0.7)
 - 2026-12-05: w toku — kolejka odpowiedzi w przeglądarce, wysyłanie po powrocie serwera (ponowienie co 30 s), ostatnio pobrany cel i pytania z pamięci przeglądarki
 - 2026-12-07: kolejka odpowiedzi i ostatnio pobrany materiał działają; brakuje otwierania aplikacji bez serwera — R-57
+- 2026-12-07: zrobione razem z R-57 (wersja 1.14.0): aplikacja otwiera się bez serwera
 
 ### R-37
 
@@ -1063,12 +1064,13 @@ Historia:
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Service worker zapisuje w przeglądarce stronę startową, aplikacje, wspólne skrypty i obrazki. Gdy serwer (laptop, malinka) jest wyłączony, aplikacja otwiera się z pamięci i działa na ostatnio pobranym materiale (R-36); odpowiedzi czekają w kolejce. Manifest i ikona pozwalają dodać aplikację do ekranu głównego tabletu lub telefonu („Zainstaluj”). Po nowej wersji serwera przeglądarka pobiera świeże pliki.
 
 Historia:
 - 2026-12-07: utworzone i zatwierdzone na prośbę rodzica: „Realizuj zakres z rekomendacji” (przegląd wymagań z 2026-12-07)
+- 2026-12-07: zrobione (wersja 1.14.0): sw.js (sieć najpierw z limitem 4 s, potem pamięć; obrazki z pamięci), powłoka pobierana przy instalacji, manifest i ikony; API, panel i logowanie omijają pamięć
 
 ### R-58
 

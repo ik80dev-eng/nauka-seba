@@ -34,6 +34,8 @@ jobs:
           curl -fs http://localhost:8080/apps/angielski/ | grep -q "Angielski do skutku"
           curl -fs http://localhost:8080/apps/cwicz/ | grep -q "Ćwiczenie"
           curl -fs http://localhost:8080/apps/wspolne/sync.js | grep -q "NaukaSync"
+          curl -fs http://localhost:8080/sw.js | grep -q "networkFirst"
+          curl -fsI http://localhost:8080/manifest.webmanifest | grep -qi "application/manifest+json"
           curl -fs http://localhost:8080/api/home | grep -q "^\[\]$"
           curl -fs http://localhost:8080/api/sets/be | grep -q "happy"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/admin/index.html)" = "302"
