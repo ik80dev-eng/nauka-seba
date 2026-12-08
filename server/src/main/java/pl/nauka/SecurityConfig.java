@@ -43,6 +43,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/goals", "/api/goals/**").hasRole("ADMIN")
                 .requestMatchers("/api/obrazy", "/api/obrazy/**").hasRole("ADMIN")
                 .requestMatchers("/api/stats", "/api/stats/**").hasRole("ADMIN")
+                // samouczki Scratch (R-61, R-62): uczeń czyta i pobiera, rodzic zarządza
+                .requestMatchers(HttpMethod.GET, "/api/samouczki", "/api/samouczki/pliki/*").permitAll()
+                .requestMatchers("/api/samouczki", "/api/samouczki/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/students/**").hasRole("ADMIN")
                 .anyRequest().permitAll())
             .formLogin(form -> form

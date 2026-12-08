@@ -53,6 +53,25 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:auto;margin-right:6
 .now{margin:6px 0;font-weight:700;color:var(--blu);font-size:16px}
 .how{background:light-dark(#FFF7DC,#3A3218);border:1px solid light-dark(#F0D78A,#6B5A26);border-left:5px solid #E8B10E;border-radius:10px;padding:8px 12px;font-size:14px;margin-top:8px;line-height:1.45}
 .how b{font-weight:700}
+/* R-61: samouczki */
+.kat .ikona,.card .ikona{width:64px;flex:none;text-align:center;font-size:22px}
+.kat .kname{flex:1;min-width:180px;font-weight:700;font-size:18px}
+.row .nowy,#katNowa{flex:1;min-width:200px}
+.tut{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
+.tut.ukryty{border-style:dashed;opacity:.85}
+.tuthead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tuthead .grow{flex:1}
+.tuthead button{min-height:34px;padding:4px 10px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--line)}
+.lvl{color:#E8B10E;letter-spacing:1px}
+.tutbody{margin-top:10px}
+textarea.opis{min-height:90px;font:inherit}
+.tfiles{border-top:1px solid var(--line);margin-top:12px;padding-top:6px}
+.tfiles h5{margin:6px 0}
+.tfile{display:flex;gap:8px;align-items:center;margin:4px 0}
+.tfile button{min-height:30px;padding:2px 10px}
+label.up{display:inline-block;margin:6px 10px 2px 0;padding:6px 12px;border-radius:10px;background:var(--line);font-weight:700;cursor:pointer}
+label.up input{display:none}
 h3.sect{margin:18px 0 4px;font-size:19px}
 input[type=range]{padding:0;border:0;min-height:32px;accent-color:var(--blu);cursor:pointer}
 .slider{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
@@ -141,6 +160,7 @@ table.mtab{min-width:640px}
       <button data-tab="goals" aria-pressed="true">Cele</button>
       <button data-tab="stats" aria-pressed="false">Statystyki</button>
       <button data-tab="material" aria-pressed="false">Materiał</button>
+      <button data-tab="samouczki" aria-pressed="false">Samouczki</button>
       <button id="logout" class="warn">Wyloguj</button>
     </nav>
   </header>
@@ -217,6 +237,8 @@ table.mtab{min-width:640px}
     <div id="tip" class="tip hide" role="tooltip"></div>
   </div>
 
+  <!-- R-61: samouczki do Scratcha (admin/samouczki.js, Preact) -->
+  <div id="tab-samouczki" class="hide"></div>
   <div id="tab-material" class="hide">
     <section class="card">
       <h2>Zestawy</h2>
@@ -265,6 +287,7 @@ table.mtab{min-width:640px}
 import { $, esc, stars, odmiana, ile, SLOWA, czesc } from "/apps/wspolne/ui.js";
 import { adminApi } from "/apps/wspolne/api.js";
 import { pokazFormularzCelu } from "/admin/formularz-celu.js";
+import { pokazSamouczki } from "/admin/samouczki.js";
 {
 const msg = (el, t, ok) => { $(el).textContent = t; $(el).className = "msg " + (ok ? "ok" : "err"); };
 const api = adminApi;
@@ -274,8 +297,9 @@ let tree = [];
 /* ---------- zakładki ---------- */
 document.querySelectorAll("nav [data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav [data-tab]").forEach(x => x.setAttribute("aria-pressed", x === b));
-  ["goals", "stats", "material"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
+  ["goals", "stats", "material", "samouczki"].forEach(t => $("tab-" + t).classList.toggle("hide", t !== b.dataset.tab));
   if (b.dataset.tab === "stats") loadStats();
+  if (b.dataset.tab === "samouczki") pokazSamouczki($("tab-samouczki"), api);
 });
 
 /* ---------- formularz celu (R-59): Preact, admin/formularz-celu.js ---------- */

@@ -73,6 +73,8 @@ footer .small{margin:4px 8px}
   <section id="news" class="card news hide" aria-live="polite"></section>
   <!-- R-38: z serwera widać tylko bieżące cele ustawione przez rodzica -->
   <div id="goals" class="hide"></div>
+  <!-- R-62: samouczki do Scratcha (widać, gdy rodzic jakieś pokazał) -->
+  <div id="scratch" class="hide"><a href="apps/scratch/"><i style="background:#F7931E">🐱</i><div><b>Scratch — samouczki</b><span id="scratchInfo"></span></div></a></div>
   <div id="apps" class="hide">
   <a href="apps/angielski/"><i style="background:#2BA84A">A+</i><div><b>Angielski do skutku</b><span>Zestawy na sprawdzian, ćwiczenie aż do opanowania</span></div></a>
   <a href="apps/podzielnosc/"><i style="background:#E5383B">÷</i><div><b>Cechy podzielności</b><span>Nauka z wyjaśnieniami i test z wynikiem</span></div></a>
@@ -87,10 +89,19 @@ footer .small{margin:4px 8px}
 <script src="apps/wspolne/sync.js"></script>
 <script type="module">
 // R-58: wspólne moduły (bez budowania)
-import { $, esc } from "./apps/wspolne/ui.js";
+import { $, esc, ile } from "./apps/wspolne/ui.js";
 {
 const showApps = () => $("apps").classList.remove("hide");
 const S = window.NaukaSync;
+/** R-62: kafelek „Scratch”, gdy rodzic pokazał jakieś samouczki. */
+function scratchTile() {
+  if (!S.isServer) return;
+  S.getJSON("api/samouczki").then(r => {
+    const k = r.data || [], n = k.reduce((a, x) => a + x.tutorials.length, 0);
+    $("scratchInfo").textContent = `${ile(k.length, ["kategoria", "kategorie", "kategorii"])}, ${ile(n, ["samouczek", "samouczki", "samouczków"])}`;
+    $("scratch").classList.toggle("hide", !n);
+  }).catch(() => {});
+}
 const metric = m => `<p class="m">${m.met ? "✅" : "⬜"} ${esc(m.label)}: <b>${m.value == null ? "—" : m.value + m.unit}</b> / cel ${m.target}${m.unit}</p>`;
 let student = null;
 function render(cards, offline) {
@@ -119,6 +130,7 @@ function render(cards, offline) {
   }
   box.classList.remove("hide");
   $("foot").classList.remove("hide");
+  scratchTile();
 }
 /* ---------- uczniowie (R-49, R-51): kto się uczy na tym urządzeniu ---------- */
 const COLORS = ["#2BA84A", "#1F7AE0", "#E5383B", "#8E44AD", "#F39C12", "#16A085", "#D35400", "#2C3E50"];
@@ -126,7 +138,7 @@ const hide = (...ids) => ids.forEach(i => $(i).classList.add("hide"));
 const show = (...ids) => ids.forEach(i => $(i).classList.remove("hide"));
 /** mode: "first" — pierwsze uruchomienie (imię dla ucznia z instalacji), "new" — nowy uczeń, "rename" — zmiana imienia */
 function askName(mode) {
-  hide("goals", "news", "pick", "rename", "switch");
+  hide("goals", "scratch", "news", "pick", "rename", "switch");
   $("h").textContent = mode === "rename" ? "Zmiana imienia" : "Witaj w aplikacji do nauki";
   $("nameTitle").textContent = mode === "rename" ? "Jak masz na imię?" : mode === "new" ? "Cześć! 👋 Jak masz na imię?" : "Cześć! 👋 Jak masz na imię?";
   $("nameBack").classList.toggle("hide", mode === "first");
@@ -151,7 +163,7 @@ function askName(mode) {
 }
 function pickStudent(list) {
   const go = l => {
-    hide("goals", "news", "nameCard", "rename", "switch");
+    hide("goals", "scratch", "news", "nameCard", "rename", "switch");
     $("h").textContent = "Kto się dziś uczy?";
     $("pickList").innerHTML = l.map((st, i) => `<button type="button" class="who" data-id="${st.id}">
       <i style="background:${COLORS[i % COLORS.length]}">${esc(st.name.charAt(0).toUpperCase())}</i>${esc(st.named ? st.name : "Uczeń")}</button>`).join("");
