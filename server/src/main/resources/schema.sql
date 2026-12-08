@@ -114,3 +114,36 @@ CREATE TABLE IF NOT EXISTS learned (
     at         TEXT    NOT NULL,
     PRIMARY KEY (student_id, set_id, item_key)
 );
+
+-- Samouczki do Scratcha (R-61, R-62, R-65)
+CREATE TABLE IF NOT EXISTS tut_category (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT    NOT NULL,
+    icon       TEXT    NOT NULL DEFAULT '',
+    sort       INTEGER NOT NULL DEFAULT 0,
+    sequential INTEGER NOT NULL DEFAULT 1   -- 1 = następny samouczek po zrobieniu poprzedniego (R-63)
+);
+
+CREATE TABLE IF NOT EXISTS tutorial (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    category_id   INTEGER NOT NULL REFERENCES tut_category(id),
+    title         TEXT    NOT NULL,
+    description   TEXT    NOT NULL DEFAULT '',
+    level         INTEGER NOT NULL DEFAULT 1,   -- 1–3 gwiazdki
+    sort          INTEGER NOT NULL DEFAULT 0,
+    hidden        INTEGER NOT NULL DEFAULT 0,   -- szkic, widzi tylko rodzic
+    needs_project INTEGER NOT NULL DEFAULT 0,   -- wymaga projektu do sprawdzenia (R-64)
+    created_at    TEXT    NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS tut_file (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    tutorial_id INTEGER NOT NULL REFERENCES tutorial(id),
+    kind        TEXT    NOT NULL,   -- instrukcja | start | rozwiazanie
+    name        TEXT    NOT NULL,   -- oryginalna nazwa (do pobrania)
+    ext         TEXT    NOT NULL,
+    size        INTEGER NOT NULL,
+    stored      TEXT    NOT NULL,   -- nazwa na dysku w TUTORIALS_DIR
+    created_at  TEXT    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS tut_file_tutorial ON tut_file(tutorial_id);

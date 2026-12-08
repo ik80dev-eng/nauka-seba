@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scratch — samouczki</title>
+<!-- R-62: samouczki do Scratcha dla ucznia: kategorie → samouczek → instrukcja i projekt startowy -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFE9CC,#2A1E10);--card:light-dark(#FFFFFF,#3B2A17);--ink:light-dark(#2B1D0E,#FFF3E2);--soft:light-dark(#7A5C3A,#D9C2A3);--line:light-dark(#F2D3A8,#5A4127);--org:#F7931E;--grn:#2BA84A;--blu:#1F7AE0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,sans-serif;display:grid;place-items:start center;padding:24px 16px}
+main{width:min(640px,100%)}
+h1{font-size:clamp(28px,7vw,40px);margin:0 0 4px;line-height:1.1}
+.sub{color:var(--soft);margin:0 0 18px}
+a{color:inherit}
+.back{display:inline-block;color:var(--soft);font-size:16px;margin-bottom:10px;text-decoration:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:22px;padding:18px;box-shadow:0 5px 0 var(--line);text-decoration:none;min-height:140px}
+.tile:active,.tut:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.tile .ic{font-size:44px;line-height:1}
+.tile b{font-size:21px}
+.soft{color:var(--soft);font-size:15px}
+.tut{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:12px;box-shadow:0 5px 0 var(--line);text-decoration:none}
+.tut .nr{flex:none;width:44px;height:44px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.tut b{display:block;font-size:20px}
+.lvl{color:#E8A10E;letter-spacing:2px}
+.card{background:var(--card);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 5px 0 var(--line)}
+.card h2{margin:0 0 8px;font-size:22px}
+.opis{white-space:pre-line;margin:0}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--grn);color:#fff;font-weight:800;font-size:22px;border-radius:18px;padding:14px;margin:12px 0 0;min-height:60px;box-shadow:0 5px 0 #1d7a35;text-decoration:none}
+.btn.pdf{background:var(--blu);box-shadow:0 5px 0 #0b4c99}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.card img,.card video{display:block;width:100%;border-radius:14px;margin-top:12px;background:#000}
+.hint{background:light-dark(#FFF7DC,#3A3218);border-left:5px solid #E8B10E;border-radius:12px;padding:10px 14px;font-size:16px;margin-top:14px}
+.hint b{display:inline}
+.empty{background:var(--card);border-radius:22px;padding:24px;font-size:21px;font-weight:700;box-shadow:0 5px 0 var(--line)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" id="back" href="../../">← Ekran startowy</a>
+  <h1 id="h">🐱 Scratch</h1>
+  <p class="sub" id="sub">Samouczki od rodzica. Wybierz, czego chcesz się nauczyć.</p>
+  <div id="view" aria-live="polite"></div>
+</main>
+<script src="../wspolne/sync.js"></script>
+<script type="module">
+import { $, esc, ile } from "../wspolne/ui.js";
+{
+const S = window.NaukaSync;
+const SAMOUCZKI = ["samouczek", "samouczki", "samouczków"];
+const poziom = n => "★".repeat(n) + "☆".repeat(3 - n);
+const plik = f => S.url("api/samouczki/pliki/" + f.id);
+let kat = [];
+
+function kategorie() {
+  $("h").textContent = "🐱 Scratch"; $("sub").classList.remove("hide");
+  $("back").href = "../../"; $("back").textContent = "← Ekran startowy";
+  $("view").innerHTML = kat.length
+    ? `<div class="tiles">${kat.map(k => `<a class="tile" href="#k=${k.id}" data-kat="${esc(k.name)}">
+        <span class="ic">${esc(k.icon || "📁")}</span><b>${esc(k.name)}</b><span class="soft">${ile(k.tutorials.length, SAMOUCZKI)}</span></a>`).join("")}</div>`
+    : '<div class="empty">Rodzic jeszcze nie dodał samouczków 🙂</div>';
+}
+
+function kategoria(k) {
+  $("h").textContent = `${k.icon || "📁"} ${k.name}`; $("sub").classList.add("hide");
+  $("back").href = "#"; $("back").textContent = "← Wszystkie kategorie";
+  $("view").innerHTML = k.tutorials.map((t, i) => `<a class="tut" href="#s=${t.id}">
+      <span class="nr">${i + 1}</span>
+      <span><b>${esc(t.title)}</b><span class="lvl" aria-label="Poziom ${t.level} z 3">${poziom(t.level)}</span>
+      ${t.description ? `<span class="soft"> · ${esc(t.description.split("\n")[0].slice(0, 80))}</span>` : ""}</span></a>`).join("");
+}
+
+function samouczek(k, t) {
+  $("h").textContent = t.title; $("sub").classList.add("hide");
+  $("back").href = "#k=" + k.id; $("back").textContent = `← ${k.name}`;
+  const instr = t.files.filter(f => f.kind === "instrukcja"), start = t.files.filter(f => f.kind === "start");
+  $("view").innerHTML = `
+    <section class="card">
+      <span class="lvl" aria-label="Poziom ${t.level} z 3">${poziom(t.level)}</span>
+      ${t.description ? `<p class="opis">${esc(t.description)}</p>` : ""}
+    </section>
+    ${instr.length ? `<section class="card"><h2>📄 Instrukcja</h2>${instr.map(f =>
+      f.ext === "pdf" ? `<a class="btn pdf" href="${plik(f)}" target="_blank" rel="noopener">📄 Otwórz: ${esc(f.name)}</a>`
+      : f.ext === "mp4" ? `<video controls preload="metadata" src="${plik(f)}" aria-label="${esc(f.name)}"></video>`
+      : `<img src="${plik(f)}" alt="${esc(f.name)}" loading="lazy">`).join("")}</section>` : ""}
+    ${start.length ? `<section class="card"><h2>🐱 Projekt startowy</h2>${start.map(f =>
+      `<a class="btn" href="${plik(f)}" download="${esc(f.name)}">⬇️ Pobierz ${esc(f.name)}</a>`).join("")}
+      <div class="hint"><b>Jak otworzyć w Scratchu:</b><br>
+        💻 Komputer: otwórz Scratch → <b>Plik</b> → <b>Wczytaj z komputera</b> → wybierz pobrany plik (folder Pobrane).<br>
+        📱 Tablet: w aplikacji Scratch stuknij <b>Plik</b> → <b>Wczytaj z urządzenia</b> (albo stuknij pobrany plik i wybierz Scratch).</div>
+    </section>` : ""}`;
+}
+
+function pokaz() {
+  const h = location.hash, mk = h.match(/^#k=(\d+)/), ms = h.match(/^#s=(\d+)/);
+  if (ms) {
+    for (const k of kat) { const t = k.tutorials.find(x => x.id === +ms[1]); if (t) return samouczek(k, t); }
+  } else if (mk) {
+    const k = kat.find(x => x.id === +mk[1]); if (k) return kategoria(k);
+  }
+  kategorie();
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", () => { pokaz(); window.scrollTo(0, 0); });
+if (!S.isServer) {
+  $("view").innerHTML = '<div class="empty">Samouczki są na domowym serwerze. Otwórz aplikację z adresu serwera.</div>';
+} else {
+  S.getJSON("api/samouczki").then(r => {
+    kat = r.data || [];
+    if (r.offline) $("sub").textContent = "Serwer jest niedostępny — widzisz ostatnio pobraną listę.";
+    pokaz();
+  }).catch(() => { $("view").innerHTML = '<div class="empty">Nie udało się wczytać samouczków. Spróbuj za chwilę.</div>'; });
+}
+}
+</script>
+</body>
+</html>

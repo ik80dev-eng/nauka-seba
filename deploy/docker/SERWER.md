@@ -124,7 +124,33 @@ docker compose logs -f app     # start Javy na Pi 2 trwa ok. 1–2 minut
 Sprawdzenie jak w punkcie 3. Jeśli `pull` kończy się błędem `unauthorized` albo `denied`, pakiet na GitHubie jest
 prywatny: GitHub → profil → *Packages* → `nauka-server` → *Package settings* → *Change visibility* → **Public** (jednorazowo).
 
-### 6.3. Gdy coś nie działa
+### 6.3. Samouczki do Scratcha: limit wielkości plików w nginx
+
+Nginx domyślnie przyjmuje pliki do 1 MB. Filmy z instrukcjami mogą mieć do 300 MB, więc w bloku `server` z `listen 443 ssl;`
+w `/etc/nginx/sites-enabled/nauka` ustaw (zamiast wcześniejszego `5m`):
+
+```nginx
+    client_max_body_size 300m;
+    proxy_request_buffering off;   # duży plik idzie od razu do aplikacji, bez kopii w /var/lib/nginx
+```
+
+Potem `sudo nginx -t && sudo systemctl reload nginx`.
+
+### 6.4. Kopia zapasowa (baza, obrazki, samouczki)
+
+Wszystko jest w wolumenie `docker_data`. Kopia do pliku z datą w katalogu domowym:
+
+```bash
+sudo docker run --rm -v docker_data:/data -v ~/:/out alpine tar czf /out/nauka-$(date +%F).tgz -C /data .
+```
+
+Odtworzenie (serwer zatrzymany: `sudo docker compose down`):
+
+```bash
+sudo docker run --rm -v docker_data:/data -v ~/:/in alpine sh -c "rm -rf /data/* && tar xzf /in/nauka-RRRR-MM-DD.tgz -C /data"
+```
+
+### 6.5. Gdy coś nie działa
 
 | Objaw | Przyczyna i rozwiązanie |
 |---|---|

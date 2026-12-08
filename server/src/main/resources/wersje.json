@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.13.0",
+      "date": "2026-12-08",
+      "title": "Samouczki do Scratcha",
+      "changes": [
+        "Nowy kafelek „Scratch — samouczki”: kategorie, instrukcje i projekty startowe do pobrania",
+        "Panel rodzica: zakładka „Samouczki” — kategorie, wgrywanie PDF, obrazków, filmów i projektów .sb3"
+      ]
+    },
+    {
       "version": "1.12.2",
       "date": "2026-12-07",
       "title": "Porządki pod spodem",

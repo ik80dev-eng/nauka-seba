@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.13** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.14** (2026-12-08) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -74,6 +74,11 @@ Wersja: **0.13** (2026-12-07) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-58](#r-58) | Technika | Wspólne moduły frontendu i sprawdzanie typów bez kompilacji | POWINNA | E2 | zrobione |
 | [R-59](#r-59) | Technika | Panel rodzica na komponentach (Preact + htm, bez budowania) | POWINNA | E2 | w toku |
 | [R-60](#r-60) | Technika | Jedno źródło zasad celu: zakresy i wartości domyślne z serwera | POWINNA | E2 | zatwierdzone |
+| [R-61](#r-61) | Scratch | Samouczki: kategorie i wgrywanie (rodzic) | MUSI | E2 | zrobione |
+| [R-62](#r-62) | Scratch | Samouczki: przeglądanie i pobieranie (uczeń) | MUSI | E2 | zrobione |
+| [R-63](#r-63) | Scratch | Kolejność samouczków i „zrobione” | MUSI | E2 | zatwierdzone |
+| [R-64](#r-64) | Scratch | Projekty ucznia do sprawdzenia przez rodzica | MUSI | E2 | zatwierdzone |
+| [R-65](#r-65) | Scratch | Pliki samouczków na malince: typy, limity, kopia zapasowa | MUSI | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1143,6 +1148,89 @@ Zakresy i wartości domyślne ustawień celu (suwaki, gwiazdki, opcje R-54–R-5
 
 Historia:
 - 2026-12-07: utworzone i zatwierdzone (krok 4 planu frontendu)
+
+### R-61
+
+**Samouczki: kategorie i wgrywanie (rodzic)**
+
+- Obszar: Scratch / Rodzic
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+W panelu rodzica jest zakładka „Samouczki”. Kategorie (np. Pętle, Listy, Gra w duszki) mają ikonkę (emoji) i kolejność ustawianą strzałkami ↑↓. Każdy samouczek ma:
+- tytuł, opis dla ucznia, poziom ★–★★★ i miejsce w kolejności w kategorii;
+- instrukcję: PDF, obrazki (PNG, JPG, WEBP, GIF) albo film MP4 — jeden lub kilka plików;
+- projekt startowy `.sb3` (opcjonalnie);
+- rozwiązanie `.sb3` (opcjonalnie) — uczeń go nie widzi (po „zrobione”: R-63);
+- przełącznik „ukryty” (szkic widzi tylko rodzic); nowy samouczek jest domyślnie ukryty, przycisk „Pokaż Sebastianowi” go odkrywa;
+- przełącznik „wymaga projektu do sprawdzenia” (działa z R-64).
+
+Pliki wgrywane z paskiem postępu; usunięcie samouczka usuwa jego pliki; kategorię z samouczkami trzeba najpierw opróżnić. API: `/api/samouczki/**` (zapis tylko rodzic).
+
+Historia:
+- 2026-12-08: utworzone, zatwierdzone i zrobione na prośbę rodzica: „przygotowujemy Sebastianowi samouczki do nauki programowania w Scratchu… coś na wzór portalu, gdzie będę mógł mu te samouczki wgrywać, a on będzie mógł z danej kategorii pobrać samouczek, np. nauka pętli, list, gra w duszki”
+
+### R-62
+
+**Samouczki: przeglądanie i pobieranie (uczeń)**
+
+- Obszar: Scratch / Uczeń
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Na ekranie startowym jest kafelek „Scratch — samouczki” (widać go, gdy rodzic pokazał choć jeden samouczek). Aplikacja `apps/scratch/`:
+- kategorie jako kafelki z ikonką i liczbą samouczków;
+- w kategorii lista samouczków po kolei, z numerem, poziomem ★ i początkiem opisu;
+- w samouczku: opis, instrukcja (PDF otwierany w nowej karcie, obrazki i film na stronie), przycisk „Pobierz” projektu startowego i podpowiedź, jak otworzyć plik w Scratchu na komputerze („Plik → Wczytaj z komputera”) i w aplikacji na tablecie („Plik → Wczytaj z urządzenia”).
+
+Uczeń nie widzi ukrytych samouczków ani rozwiązań (serwer zwraca 404). Bez serwera (GitHub Pages, plik) aplikacja mówi, że samouczki są na domowym serwerze. Sprawdzane testem end-to-end (R-57).
+
+Historia:
+- 2026-12-08: utworzone, zatwierdzone i zrobione (jak R-61); Sebastian programuje w Scratchu na komputerze i w aplikacji na tablecie
+
+### R-63
+
+**Kolejność samouczków i „zrobione”**
+
+- Obszar: Scratch
+- Priorytet: MUSI
+- Etap: E2
+- Status: zatwierdzone
+
+Samouczki w kategorii idą po kolei: następny odblokowuje się 🔓 po zrobieniu poprzedniego. Rodzic może wyłączyć kolejność dla kategorii (pole „Po kolei” już jest w panelu). Samouczek bez wymogu projektu uczeń oznacza jako zrobiony sam; po zrobieniu widzi rozwiązanie. Rodzic widzi w panelu postęp każdej kategorii i datę zrobienia. Postęp jest osobny dla każdego ucznia (R-51).
+
+Historia:
+- 2026-12-08: utworzone i zatwierdzone (jak R-61)
+
+### R-64
+
+**Projekty ucznia do sprawdzenia przez rodzica**
+
+- Obszar: Scratch
+- Priorytet: MUSI
+- Etap: E2
+- Status: zatwierdzone
+
+Przy samouczku z wymogiem projektu uczeń wgrywa swój `.sb3`. Stany: „wysłany” → rodzic pobiera i sprawdza → „zaliczony” (samouczek zrobiony, odblokowuje następny) albo „do poprawy” z komentarzem. Uczeń widzi komentarz i wysyła poprawioną wersję; poprzednie wersje zostają na serwerze.
+
+Historia:
+- 2026-12-08: utworzone i zatwierdzone (jak R-61)
+
+### R-65
+
+**Pliki samouczków na malince: typy, limity, kopia zapasowa**
+
+- Obszar: Scratch / Technika
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Pliki leżą na SSD w wolumenie Dockera (`/data/samouczki`, zmienna `TUTORIALS_DIR`) pod losową nazwą; oryginalna nazwa wraca przy pobieraniu. Dozwolone typy i limity: PDF i `.sb3` do 50 MB, PNG/JPG/WEBP/GIF do 10 MB, MP4 do 300 MB. Serwer sprawdza początek pliku (np. „%PDF”, ZIP dla `.sb3`), więc pod zmienioną nazwą nie przejdzie inny plik. PDF, obrazki i filmy otwierają się w przeglądarce (z przewijaniem filmu), `.sb3` się pobiera. Nginx na malince: `client_max_body_size 300m;`. Kopia zapasowa bazy razem z plikami: `SERWER.md`, punkt 6.4.
+
+Historia:
+- 2026-12-08: utworzone, zatwierdzone i zrobione (jak R-61)
 
 ## Analizy
 
