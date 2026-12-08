@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "1.13.1",
+      "date": "2026-12-08",
+      "title": "Poprawka: wylogowanie",
+      "changes": [
+        "Panel rodzica: przycisk „Wyloguj” znowu działa (i wgrywanie obrazków do pytań)"
+      ]
+    },
+    {
       "version": "1.13.0",
       "date": "2026-12-08",
       "title": "Samouczki do Scratcha",

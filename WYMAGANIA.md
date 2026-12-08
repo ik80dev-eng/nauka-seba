@@ -623,6 +623,7 @@ Historia:
 - 2026-12-05: zatwierdzone (v0.7)
 - 2026-12-05: w toku — szkielet: logowanie admina (Spring Security, BCrypt, CSRF), `GET/PUT /api/settings`, panel `/admin` (edycja JSON); brakuje: formularza ustawień, limitu prób logowania, użycia ustawień w aplikacjach
 - 2026-12-05: panel `/admin`: zakładki Cele (formularz celu, lista ze wskaźnikami, zmiana statusu) i Materiał (lista zestawów, edycja i dodawanie w formacie importu z listą pominiętych linijek)
+- 2026-12-08: poprawka po zgłoszeniu rodzica („nie działa wyloguj”): przy przenoszeniu panelu na moduły (R-58) zgubiła się funkcja tokenu CSRF, przez co nie działały „Wyloguj” i wgrywanie obrazków; CI sprawdza teraz nieznane nazwy w skryptach stron (`e2e/nazwy.js`), a test end-to-end — wylogowanie
 
 ### R-35
 
