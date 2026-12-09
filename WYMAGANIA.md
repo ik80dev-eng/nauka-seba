@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.15** (2026-12-09) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.16** (2026-12-09) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -80,6 +80,7 @@ Wersja: **0.15** (2026-12-09) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-64](#r-64) | Scratch | Projekty ucznia do sprawdzenia przez rodzica | MUSI | E2 | zatwierdzone |
 | [R-65](#r-65) | Scratch | Pliki samouczków na malince: typy, limity, kopia zapasowa | MUSI | E2 | zrobione |
 | [R-66](#r-66) | Nauka | Dokończenie przerwanego testu i rundy na innym urządzeniu | MUSI | E2 | zrobione |
+| [R-67](#r-67) | Matematyka | Data i czas: uczeń ustawia wskazówki zegara (godzina, za ile, ile temu) | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -762,6 +763,7 @@ Godzina może być wpisana jako 3:15, 03:15 albo 3.15.
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica
+- 2026-12-09: nowy wariant — uczeń sam ustawia wskazówki zegara (R-67)
 
 ### R-42
 
@@ -793,6 +795,7 @@ Pytanie może zawierać znacznik, który ćwiczenie zamienia na obrazek lub rysu
 - `[obraz nazwa.png]` — obrazek wgrany przez rodzica albo dołączony do aplikacji (`flagi/pl.svg`, `ang/1f4d6.svg`, katalog `apps/obrazy/`);
 - `[europa pl]` — mapa Europy z zaznaczonym krajem (małe kraje dodatkowo w kółku);
 - `[zegar 3:15]` — tarcza zegara, `[zegary 8:15 9:40]` — dwa zegary ze strzałką;
+- `[ustaw]`, `[ustaw 8:20]` — zegar, na którym uczeń ustawia wskazówki (R-67);
 - `[kolor #e53935]` — kolorowy prostokąt;
 - `[mapa …]` — plan 3×3 z kierunkami świata (R-42).
 
@@ -1257,6 +1260,33 @@ Po wygaśnięciu albo nauce uczeń zaczyna nowy test; postęp pytań (gwiazdki) 
 
 Historia:
 - 2026-12-09: utworzone i zrobione na prośbę rodzica: „czy przerwanie testu na tablecie i kontynuacja na kompie jest możliwa”; zasady (tylko ten sam dzień, nauka kasuje test, postęp zamiast wyniku) zaproponowane jako dobra praktyka i zatwierdzone
+
+### R-67
+
+**Data i czas: uczeń ustawia wskazówki zegara**
+
+- Obszar: Matematyka (aplikacja „Ćwicz”, temat „Data i czas”)
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Odwrotność „Która godzina?” (R-41): uczeń dostaje godzinę i sam ustawia ją wskazówkami na tarczy.
+- Znacznik w pytaniu: `[ustaw]` — zegar startuje od 12:00; `[ustaw 8:20]` — w pytaniu jest zegar „jest teraz” (8:20) i od tej godziny startuje zegar do ustawiania.
+- Ustawianie: przeciąganie wskazówek palcem lub myszą (duża co 5 min, mała co godzinę; duża przesunięta przez 12 przesuwa małą o godzinę, jak w prawdziwym zegarze) albo przyciski „−1 h”, „+1 h”, „−5 min”, „+5 min”, potem „Sprawdź ✓”. Gdy odpowiedź lub start nie jest pełnymi 5 minutami, krok dużej wskazówki to 1 min.
+- Na tarczy nie ma zapisu cyfrowego — uczeń musi odczytać wskazówki sam.
+- Sprawdzanie: tarcza jest 12-godzinna, więc 4:20 = 16:20, a 12:35 = 0:35.
+- Pytania tego typu zawsze odpowiada się zegarem, niezależnie od sposobu odpowiadania ustawionego w celu (R-56).
+- „Poznaj” (R-39) pokazuje poprawną godzinę na tarczy. Po błędzie w nauce: poprawna godzina, mały zegar z poprawnym ustawieniem, godzina, którą ustawił uczeń, i podpowiedź; uczeń poprawia wskazówki, aż będzie dobrze (R-08). W teście — „Źle”, poprawny zegar i dalej.
+
+Zestaw „Ustaw zegar: godzina i za ile” (`cz-ustaw`, 24 pytania):
+- ustaw podaną godzinę (3:00, 7:45, 10:35 …),
+- ustaw słownie i z zapisu 24-godzinnego („wpół do piątej”, „za kwadrans siódmą”, 16:20, 21:40),
+- różnica czasu: „Jest godzina jak na zegarze. Ustaw wskazówki na godzinę za 2 h 30 min” oraz „… która była 45 min temu”, także przez pełną godzinę i przez 12.
+
+Rodzic może pisać własne pytania tym znacznikiem (opis w panelu: Materiał → Obrazki i rysunki w pytaniach), np. `[ustaw 9:15] Lekcja trwa 45 min. Ustaw, o której się skończy. = 10:00`.
+
+Historia:
+- 2026-12-09: utworzone i zrobione na prośbę rodzica: „dodaj wariant testu data czas, gdzie uczeń musi ustawić wskazówki na zegarze na konkretny czas lub na różnicę, np. za 2 h i 30 min”
 
 ## Analizy
 
