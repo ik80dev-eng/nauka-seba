@@ -31,7 +31,7 @@ test("przerwany test → dokończenie na innym urządzeniu; nauka kasuje przerwa
   expect(await komputer.locator("#quiz").getAttribute("data-item")).not.toBe(key);   // pierwsze pytanie się nie powtarza
   await h.odpowiadajDoKonca(komputer, ans);
   await expect(komputer.locator("#endScore")).toHaveText("100%");
-  await komputer.click("#homeBtn");
+  await komputer.click("#homeBtn"); await komputer.waitForURL(/\/$/);
   karta = await h.startUcznia(komputer, "Sebastian", "E2E wznowienie");
   await expect(karta).toContainText("Wynik testu: 100%");
   await expect(karta.getByText("Zrób test")).toBeVisible();
