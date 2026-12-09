@@ -1,6 +1,24 @@
 {
   "versions": [
     {
+      "version": "1.14.0",
+      "date": "2026-12-09",
+      "title": "Dokończ na innym urządzeniu",
+      "changes": [
+        "Przerwany test można dokończyć tego samego dnia, także na innym urządzeniu: te same pytania, w tej samej kolejności",
+        "Przerwana runda nauki wraca również na innym urządzeniu",
+        "Ekran startowy pokazuje „Dokończ test (6 z 10)”"
+      ]
+    },
+    {
+      "version": "1.13.1",
+      "date": "2026-12-08",
+      "title": "Poprawka: wylogowanie",
+      "changes": [
+        "Panel rodzica: przycisk „Wyloguj” znowu działa (i wgrywanie obrazków do pytań)"
+      ]
+    },
+    {
       "version": "1.13.0",
       "date": "2026-12-08",
       "title": "Samouczki do Scratcha",

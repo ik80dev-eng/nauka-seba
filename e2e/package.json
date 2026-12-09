@@ -4,7 +4,7 @@
   "description": "Testy end-to-end (R-57): prawdziwa przeglądarka na serwerze w Dockerze",
   "scripts": {
     "test": "playwright test",
-    "typy": "tsc -p ../jsconfig.json"
+    "typy": "tsc -p ../jsconfig.json && node nazwy.js"
   },
   "devDependencies": {
     "@playwright/test": "1.49.1",

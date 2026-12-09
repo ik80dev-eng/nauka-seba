@@ -23,7 +23,7 @@ test("cel → nauka całego materiału → test → wynik na starcie i w statyst
   // nauka: „Poznaj” i trzy pytania wpisane dobrze
   await karta.locator("a.go").click();
   await h.odpowiadajDoKonca(uczen, ans);
-  await uczen.click("#homeBtn");
+  await uczen.click("#homeBtn"); await uczen.waitForURL(/\/$/);
 
   // cały materiał poznany → test odblokowany
   karta = await h.startUcznia(uczen, "Sebastian", "E2E nauka");
@@ -31,7 +31,7 @@ test("cel → nauka całego materiału → test → wynik na starcie i w statyst
   await karta.getByText("Zrób test").click();
   await h.odpowiadajDoKonca(uczen, ans);
   await expect(uczen.locator("#endScore")).toHaveText("100%");
-  await uczen.click("#homeBtn");
+  await uczen.click("#homeBtn"); await uczen.waitForURL(/\/$/);
 
   // wynik testu od razu na ekranie startowym (błąd z 1.12.0) …
   karta = await h.startUcznia(uczen, "Sebastian", "E2E nauka");
