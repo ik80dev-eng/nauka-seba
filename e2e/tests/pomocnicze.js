@@ -34,6 +34,7 @@ async function ustawCel(page, o) {
   if (o.nauka) await page.check(`input[name=gAnsLearn][value=${o.nauka}]`);
   if (o.test) await page.check(`input[name=gAnsTest][value=${o.test}]`);
   if (o.wielkieLitery === false) await page.uncheck("#mCase");
+  if (o.testOdRazu) await page.uncheck("#gLearnFirst");
   await page.fill("#gName", o.nazwa);
   await page.click("#gSave");
   await expect(page.locator("#gMsg")).toHaveText("Cel ustawiony");

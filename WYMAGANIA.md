@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.14** (2026-12-08) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.15** (2026-12-09) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -79,6 +79,7 @@ Wersja: **0.14** (2026-12-08) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-63](#r-63) | Scratch | Kolejność samouczków i „zrobione” | MUSI | E2 | zatwierdzone |
 | [R-64](#r-64) | Scratch | Projekty ucznia do sprawdzenia przez rodzica | MUSI | E2 | zatwierdzone |
 | [R-65](#r-65) | Scratch | Pliki samouczków na malince: typy, limity, kopia zapasowa | MUSI | E2 | zrobione |
+| [R-66](#r-66) | Nauka | Dokończenie przerwanego testu i rundy na innym urządzeniu | MUSI | E2 | zrobione |
 
 ## Szczegóły
 
@@ -994,10 +995,11 @@ Zapamiętana runda jest pomijana i usuwana, gdy:
 - minęło 14 dni;
 - materiał celu się zmienił (pytania zniknęły z zestawów).
 
-Test (tryb sprawdzania) nie jest wznawiany.
+Test (tryb sprawdzania) nie jest wznawiany (zmienione w R-66).
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „przy wielu zdaniach i powtórzeniach dobrze byłoby zachować postęp”
+- 2026-12-09: stan rundy zapisywany też na serwerze, więc runda wraca również na innym urządzeniu (R-66)
 
 ### R-54
 
@@ -1232,6 +1234,29 @@ Pliki leżą na SSD w wolumenie Dockera (`/data/samouczki`, zmienna `TUTORIALS_D
 
 Historia:
 - 2026-12-08: utworzone, zatwierdzone i zrobione (jak R-61)
+
+### R-66
+
+**Dokończenie przerwanego testu i rundy na innym urządzeniu**
+
+- Obszar: Nauka (aplikacja „Ćwicz”)
+- Priorytet: MUSI
+- Etap: E2
+- Status: zrobione
+
+Stan przerwanej rundy nauki (R-53) i przerwanego testu zapisuje serwer, osobno dla każdego ucznia i celu (`/api/wznowienie`); przeglądarka trzyma kopię na wypadek braku sieci. Dzięki temu np. test zaczęty na tablecie można dokończyć na komputerze.
+
+Zasady wznowienia testu (żeby wynik nadal mówił, co uczeń umie):
+- tylko w tym samym dniu, w którym test był przerwany (do północy);
+- przerwany test **przepada**, gdy uczeń w międzyczasie otworzy tryb nauki tego celu na dowolnym urządzeniu, bo nauka pokazuje odpowiedzi;
+- te same pytania w tej samej kolejności; pytania już odpowiedziane nie wracają;
+- przy wznowieniu uczeń widzi postęp, nie wynik: „↩️ Dokończ test: 6 z 10 pytań za tobą…”; wynik dopiero na końcu, jak dotąd; informacja „dobrze/źle” po każdym pytaniu zostaje;
+- ekran startowy zamiast „Zrób test” pokazuje „↩️ Dokończ test (6 z 10)”.
+
+Po wygaśnięciu albo nauce uczeń zaczyna nowy test; postęp pytań (gwiazdki) jest i tak zapisany na serwerze. Rodzic widzi w statystykach tylko zakończone testy. Runda nauki wraca na każdym urządzeniu bez dodatkowych ograniczeń (14 dni, jak w R-53). Z siecią o teście decyduje serwer, bez sieci — kopia z danego urządzenia.
+
+Historia:
+- 2026-12-09: utworzone i zrobione na prośbę rodzica: „czy przerwanie testu na tablecie i kontynuacja na kompie jest możliwa”; zasady (tylko ten sam dzień, nauka kasuje test, postęp zamiast wyniku) zaproponowane jako dobra praktyka i zatwierdzone
 
 ## Analizy
 

@@ -147,3 +147,13 @@ CREATE TABLE IF NOT EXISTS tut_file (
     created_at  TEXT    NOT NULL
 );
 CREATE INDEX IF NOT EXISTS tut_file_tutorial ON tut_file(tutorial_id);
+
+-- Przerwana runda nauki i przerwany test, do dokończenia na innym urządzeniu (R-66)
+CREATE TABLE IF NOT EXISTS resume_state (
+    student_id INTEGER NOT NULL,
+    goal_id    INTEGER NOT NULL,
+    kind       TEXT    NOT NULL,   -- runda | test
+    data       TEXT    NOT NULL,   -- JSON stanu z aplikacji „Ćwicz”
+    updated_at TEXT    NOT NULL,
+    PRIMARY KEY (student_id, goal_id, kind)
+);

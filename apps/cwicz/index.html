@@ -470,15 +470,30 @@ async function init() {
         `<a class="go" href="${goalLink(false)}">Ćwicz w trybie nauki</a>`);
       return;
     }
+    await loadRemote();
     start();
   } catch (e) { fail("Nie mogę połączyć się z serwerem, a materiał nie był jeszcze pobrany. Spróbuj za chwilę."); }
 }
 
 const learnedCount = () => items.filter(it => learned.has(k(it))).length;
 
-/* ---------- zapamiętana runda (R-53): przerwana nauka wraca w tym samym miejscu ---------- */
+/* ---------- zapamiętana runda (R-53) i test (R-66): przerwane wracają, także na innym urządzeniu ----------
+   Stan leży na serwerze (/api/wznowienie) i, na wypadek braku sieci, w pamięci przeglądarki. */
 const RKEY = () => S.studentKey("cwicz-runda-" + goalId);
+const TKEY = () => S.studentKey("cwicz-test-" + goalId);
 const RMAX_AGE = 14 * 864e5;
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+let remote = { runda: null, test: null, online: false };
+const lsGet = key => { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; } };
+const lsSet = (key, v) => { try { if (v == null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} };
+/** Zapis na serwer w tle; bez sieci zostaje kopia w przeglądarce. */
+const remotePut = (kind, data) => { S.put("api/wznowienie", { goalId: +goalId, kind, data }).catch(() => {}); };
+async function loadRemote() {
+  try {
+    const r = await S.getJSON("api/wznowienie?goal=" + goalId);
+    remote = { runda: r.data ? r.data.runda : null, test: r.data ? r.data.test : null, online: !r.offline };
+  } catch (e) { remote = { runda: null, test: null, online: false }; }
+}
 function saveRound() {
   if (!G || G.mode === "test") return;
   const keys = its => its.map(k);
@@ -486,12 +501,15 @@ function saveRound() {
     intro: keys(G.intro), introAt: G.introAt, introTotal: G.introTotal, mistakes: keys(G.mistakes), last: G.last ? k(G.last) : null,
     n: { asked: G.asked, good: G.good, bad: G.bad, newlyLearned: G.newlyLearned, sayAsked: G.sayAsked, sayOk: G.sayOk, sayGaveUp: G.sayGaveUp, sayNoMic: G.sayNoMic },
     startedAt: G.startedAt };
-  try { localStorage.setItem(RKEY(), JSON.stringify(data)); } catch (e) {}
+  lsSet(RKEY(), data); remotePut("runda", data);
+  lsSet(TKEY(), null);   // R-66: nauka w trakcie przerwanego testu — test przepada (serwer robi to samo)
 }
-const clearRound = () => { try { localStorage.removeItem(RKEY()); } catch (e) {} };
+const clearRound = () => { lsSet(RKEY(), null); remotePut("runda", null); };
 /** Odtwarza przerwaną rundę; null, gdy nie ma żadnej, jest za stara albo materiał celu się zmienił. */
 function loadRound(need) {
-  let d = null; try { d = JSON.parse(localStorage.getItem(RKEY()) || "null"); } catch (e) {}
+  // nowszy z dwóch zapisów: serwer (inne urządzenie) albo przeglądarka (to urządzenie, np. bez sieci)
+  const loc = lsGet(RKEY()), rem = remote.runda;
+  let d = rem && (!loc || (rem.at || 0) >= (loc.at || 0)) ? rem : loc;
   if (!d || d.v !== 1 || !(Date.now() - d.at < RMAX_AGE)) { clearRound(); return null; }
   const byKey = new Map(items.map(it => [k(it), it]));
   const get = ks => ks.map(x => byKey.get(x));
@@ -503,10 +521,37 @@ function loadRound(need) {
     ...d.n, mistakes, startedAt: d.startedAt, last: d.last ? byKey.get(d.last) || null : null, resumed: true };
 }
 
+/** R-66: stan przerwanego testu: te same pytania w tej samej kolejności; ważny tylko dziś. */
+function saveTest() {
+  if (!G || G.mode !== "test") return;
+  const data = { v: 1, at: Date.now(), day: localDay(), plan: G.plan.map(k), i: G.i, good: G.good, mistakes: G.mistakes.map(k), startedAt: G.startedAt };
+  lsSet(TKEY(), data); remotePut("test", data);
+}
+const clearTest = () => { lsSet(TKEY(), null); remotePut("test", null); };
+function loadTest() {
+  // z siecią decyduje serwer (wie o nauce na innym urządzeniu); bez sieci kopia z tego urządzenia
+  const d = remote.online ? remote.test : lsGet(TKEY());
+  if (!d || d.v !== 1 || d.day !== localDay()) { if (d) clearTest(); return null; }
+  const byKey = new Map(items.map(it => [k(it), it]));
+  const plan = d.plan.map(x => byKey.get(x)), mistakes = (d.mistakes || []).map(x => byKey.get(x));
+  if (!plan.length || [...plan, ...mistakes].some(it => !it) || !(d.i >= 1 && d.i <= plan.length)) { clearTest(); return null; }
+  return { mode: "test", plan, i: d.i, good: d.good, total: plan.length, mistakes, startedAt: d.startedAt, resumed: true };
+}
+
 function start() {
   const need = Math.max(1, goal.need || 3);
   const resumed = mode !== "test" ? loadRound(need) : null;
   $("resumeNote").classList.add("hide");
+  const resumedTest = mode === "test" ? loadTest() : null;
+  if (resumedTest) {
+    G = resumedTest;
+    $("resumeNote").textContent = `↩️ Dokończ test: ${G.i} z ${G.total} pytań za tobą. Pytania i kolejność są te same, wynik zobaczysz na końcu.`;
+    $("resumeNote").classList.remove("hide");
+    ["scrLoad", "scrEnd"].forEach(s => $(s).classList.add("hide"));
+    $("scrPlay").classList.remove("hide");
+    next();
+    return;
+  }
   if (resumed) {
     G = resumed;
     const done = G.round.filter(it => G.streak.get(it) >= G.need).length;
@@ -702,6 +747,7 @@ function answer(v, btn) {
   if (!ok) s.err = today();
   if (G.mode === "test") {
     if (ok) G.good++; else G.mistakes.push(cur);
+    saveTest();
     if (btn) btn.classList.add(ok ? "good" : "badc");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb " + (ok ? "ok" : "no");
@@ -749,7 +795,7 @@ $("homeBtn").onclick = () => { S.flushSoon(3000).then(() => { location.href = ".
 
 function finish() {
   const g = G; G = null; cur = null;
-  if (g.mode !== "test") clearRound();
+  if (g.mode !== "test") clearRound(); else clearTest();
   $("resumeNote").classList.add("hide");
   $("scrPlay").classList.add("hide"); $("scrEnd").classList.remove("hide");
   const questions = g.mode === "test" ? g.total : g.asked;

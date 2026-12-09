@@ -123,7 +123,7 @@ function render(cards, offline) {
           <p class="m">${g.testUnlocked ? "✅" : "📘"} Poznane w trybie nauki: <b>${g.learned || 0} z ${g.poolSize}</b></p>
           <a class="go" href="${link}">Ćwicz</a>
           ${g.testUnlocked
-            ? `<a class="small" href="${link}&tryb=test">Zrób test</a>`
+            ? `<a class="small" data-test-goal="${esc(g.goal.id)}" href="${link}&tryb=test">Zrób test</a>`
             : `<span class="small locked">🔒 Test po przejściu całego materiału w nauce</span>`}
         </section>`;
       }).join("");
@@ -131,6 +131,17 @@ function render(cards, offline) {
   box.classList.remove("hide");
   $("foot").classList.remove("hide");
   scratchTile();
+  testTiles();
+}
+/** R-66: przerwany dziś test (na tym albo innym urządzeniu) — link „Dokończ test”. */
+function testTiles() {
+  if (!S.isServer) return;
+  document.querySelectorAll("[data-test-goal]").forEach(a => {
+    S.getJSON("api/wznowienie?goal=" + a.dataset.testGoal).then(r => {
+      const t = r.data && r.data.test;
+      if (!r.offline && t && t.plan && t.i < t.plan.length) a.textContent = `↩️ Dokończ test (${t.i} z ${t.plan.length})`;
+    }).catch(() => {});
+  });
 }
 /* ---------- uczniowie (R-49, R-51): kto się uczy na tym urządzeniu ---------- */
 const COLORS = ["#2BA84A", "#1F7AE0", "#E5383B", "#8E44AD", "#F39C12", "#16A085", "#D35400", "#2C3E50"];
