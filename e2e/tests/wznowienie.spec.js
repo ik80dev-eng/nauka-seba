@@ -13,6 +13,7 @@ test("przerwany test → dokończenie na innym urządzeniu; nauka kasuje przerwa
   let karta = await h.startUcznia(tablet, "Sebastian", "E2E wznowienie");
   const ans = await h.odpowiedzi(tablet, h.goalIdZ(await karta.locator("a.go").getAttribute("href")));
   await karta.getByText("Zrób test").click();
+  await expect(tablet.locator("#typeIn:enabled")).toBeVisible();
   const key = await tablet.locator("#quiz").getAttribute("data-item");
   const zapis = tablet.waitForResponse(r => r.url().includes("/api/wznowienie") && r.request().method() === "PUT");
   await tablet.fill("#typeIn", ans.get(key));
@@ -26,6 +27,7 @@ test("przerwany test → dokończenie na innym urządzeniu; nauka kasuje przerwa
   await karta.getByText("↩️ Dokończ test (1 z 3)").click();
   await expect(komputer.locator("#resumeNote")).toContainText("Dokończ test: 1 z 3");
   await expect(komputer.locator("#status")).toHaveText("Test: pytanie 2 z 3");
+  await expect(komputer.locator("#typeIn:enabled")).toBeVisible();
   expect(await komputer.locator("#quiz").getAttribute("data-item")).not.toBe(key);   // pierwsze pytanie się nie powtarza
   await h.odpowiadajDoKonca(komputer, ans);
   await expect(komputer.locator("#endScore")).toHaveText("100%");
@@ -37,6 +39,7 @@ test("przerwany test → dokończenie na innym urządzeniu; nauka kasuje przerwa
   // tablet: nowy test, jedno pytanie, potem nauka na komputerze → przerwany test przepada
   karta = await h.startUcznia(tablet, "Sebastian", "E2E wznowienie");
   await karta.getByText("Zrób test").click();
+  await expect(tablet.locator("#typeIn:enabled")).toBeVisible();
   const key2 = await tablet.locator("#quiz").getAttribute("data-item");
   const zapis2 = tablet.waitForResponse(r => r.url().includes("/api/wznowienie") && r.request().method() === "PUT");
   await tablet.fill("#typeIn", ans.get(key2));
