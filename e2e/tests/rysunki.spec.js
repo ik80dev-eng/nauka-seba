@@ -71,7 +71,11 @@ test("[R-44][R-45][R-41] rysunki w pytaniach: mapa kierunków, mapa Europy, dwa 
   await expect(s.u.locator("#endMistakes .map.sm")).toHaveCount(1);
 
   // dwa zegary: ile czasu minęło
-  await cel(browser, "E2E dwa zegary", "matematyka", "cz-zegary");
+  // własny zestaw: w cz-zegary są też pytania z jednym zegarem
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.nowyZestaw(rodzic, "e2e-zegary", "[zegary 8:00 8:30] Ile minut minęło między pierwszym a drugim zegarem? ___ min = 30 | 45, 15, 60", "czas");
+  await h.ustawCel(rodzic, { nazwa: "E2E dwa zegary", obszar: "matematyka", zestawy: ["e2e-zegary"], powtorek: 1, nauka: "wpisywanie" });
   s = await uczen(browser, "E2E dwa zegary");
   await s.karta.locator("a.go").click();
   await expect(s.u.locator("#introQ .clocks svg.clock")).toHaveCount(2);
