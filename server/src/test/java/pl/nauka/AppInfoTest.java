@@ -1,5 +1,6 @@
 package pl.nauka;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -34,6 +35,7 @@ class AppInfoTest {
     AppInfoController info;
 
     @Test
+    @DisplayName("[R-48] wersja publiczna i zgodna z pom.xml")
     void versionIsPublicAndMatchesPom() throws Exception {
         mvc.perform(get("/api/version"))
             .andExpect(status().isOk())
@@ -45,6 +47,7 @@ class AppInfoTest {
     }
 
     @Test
+    @DisplayName("[R-49] uczeń ustawia swoje imię")
     void studentSetsOwnName() throws Exception {
         mvc.perform(get("/api/student")).andExpect(jsonPath("$.named").value(false)).andExpect(jsonPath("$.name").value("Uczeń"));
         mvc.perform(post("/api/student/name").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"  sebastian \"}"))

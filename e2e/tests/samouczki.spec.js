@@ -1,11 +1,11 @@
 // R-61, R-62: rodzic wgrywa samouczek do Scratcha, Sebastian go znajduje i pobiera projekt.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./fixtury");
 const h = require("./pomocnicze");
 
 const PDF = Buffer.from("%PDF-1.4\n%e2e\n");
 const SB3 = Buffer.from([0x50, 0x4b, 3, 4, 20, 0, 0, 0, 8, 0, 0, 0, 0, 0]);
 
-test("samouczek: rodzic wgrywa instrukcję i projekt → Sebastian otwiera i pobiera", async ({ browser }) => {
+test("[R-61][R-62] samouczek: rodzic wgrywa instrukcję i projekt → Sebastian otwiera i pobiera", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
   await rodzic.click("nav [data-tab=samouczki]");

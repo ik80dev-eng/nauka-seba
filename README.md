@@ -12,3 +12,9 @@ Aplikacje do nauki dla Sebastiana (angielski, matematyka), docelowo hostowane na
 - `deploy/docker/` — `compose.yml` (Traefik + DuckDNS + serwer) i instrukcja `SERWER.md` (Windows + Docker Desktop, później Raspberry Pi)
 
 Każda aplikacja to jeden plik HTML bez zależności: można go też po prostu otworzyć w przeglądarce.
+
+## Pokrycie testami
+
+<!-- pokrycie:start -->
+Wskaźniki pojawią się tu automatycznie po pierwszym przebiegu testów na `main` (zadanie „pokrycie” w GitHub Actions, skrypt `tools/pokrycie.js`).
+<!-- pokrycie:koniec -->

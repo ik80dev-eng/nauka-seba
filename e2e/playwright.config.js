@@ -8,12 +8,16 @@ module.exports = defineConfig({
   expect: { timeout: 15_000 },
   workers: 1,            // jedna baza, scenariusze po kolei
   retries: 0,
-  reporter: [["list"], ["html", { open: "never" }]],
+  // wyniki-e2e.json: które testy przeszły — z nich liczone jest pokrycie wymagań (tools/pokrycie.js)
+  reporter: [["list"], ["html", { open: "never" }], ["json", { outputFile: "wyniki-e2e.json" }]],
+  globalSetup: require.resolve("./globalne.js"),
   use: {
     baseURL: process.env.BASE_URL || "http://localhost:8080",
     locale: "pl-PL",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     ...devices["Pixel 7"],   // telefon, jak u Sebastiana; panel rodzica też musi się na nim obsługiwać
+    // lokalnie można wskazać zainstalowaną przeglądarkę: CHROME=/usr/bin/google-chrome
+    launchOptions: process.env.CHROME ? { executablePath: process.env.CHROME } : {},
   },
 });

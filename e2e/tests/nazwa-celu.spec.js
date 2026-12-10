@@ -1,8 +1,8 @@
 // R-68: nazwa celu układa się z zaznaczonych zestawów, dopóki rodzic nie wpisze własnej.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./fixtury");
 const h = require("./pomocnicze");
 
-test("nazwa celu z zaznaczenia; własna nazwa zostaje; „Ułóż z zaznaczenia” wraca", async ({ page }) => {
+test("[R-68][R-59] nazwa celu z zaznaczenia; własna nazwa zostaje; „Ułóż z zaznaczenia” wraca", async ({ page }) => {
   await h.zalogujRodzica(page);
   const nazwa = page.locator("#gName");
   await page.selectOption("#gArea", "matematyka");

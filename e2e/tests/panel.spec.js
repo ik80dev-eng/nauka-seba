@@ -1,8 +1,8 @@
 // R-34: wylogowanie z panelu rodzica (błąd w 1.12.2–1.13.0: przycisk nic nie robił).
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./fixtury");
 const h = require("./pomocnicze");
 
-test("rodzic się wylogowuje → panel znowu wymaga logowania", async ({ page }) => {
+test("[R-34] rodzic się wylogowuje → panel znowu wymaga logowania", async ({ page }) => {
   await h.zalogujRodzica(page);
   await page.click("#logout");
   await expect(page).toHaveURL(/\/$/);

@@ -1,5 +1,6 @@
 package pl.nauka;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -27,6 +28,7 @@ class ApiControllerTest {
     MockMvc mvc;
 
     @Test
+    @DisplayName("[R-24] serwer odpowiada na /api/health bez logowania")
     void healthIsPublic() throws Exception {
         mvc.perform(get("/api/health"))
             .andExpect(status().isOk())
@@ -34,11 +36,13 @@ class ApiControllerTest {
     }
 
     @Test
+    @DisplayName("[R-34] ustawienia ucznia czyta każdy")
     void settingsReadIsPublic() throws Exception {
         mvc.perform(get("/api/settings")).andExpect(status().isOk());
     }
 
     @Test
+    @DisplayName("[R-34] bez logowania nie da się zmienić ustawień")
     void anonymousCannotWriteSettings() throws Exception {
         mvc.perform(put("/api/settings").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"powtorki\":3}"))
@@ -46,11 +50,13 @@ class ApiControllerTest {
     }
 
     @Test
+    @DisplayName("[R-34] panel rodzica wymaga logowania")
     void adminPageRequiresLogin() throws Exception {
         mvc.perform(get("/admin/index.html")).andExpect(status().is3xxRedirection());
     }
 
     @Test
+    @DisplayName("[R-34] rodzic zapisuje i czyta ustawienia")
     @WithMockUser(roles = "ADMIN")
     void adminCanWriteAndReadSettings() throws Exception {
         mvc.perform(put("/api/settings").with(csrf())
@@ -62,6 +68,7 @@ class ApiControllerTest {
     }
 
     @Test
+    @DisplayName("[R-34] zapis bez tokenu CSRF odrzucony")
     @WithMockUser(roles = "ADMIN")
     void writeWithoutCsrfIsRejected() throws Exception {
         mvc.perform(put("/api/settings")
@@ -70,6 +77,7 @@ class ApiControllerTest {
     }
 
     @Test
+    @DisplayName("[R-34] błędny JSON ustawień odrzucony")
     @WithMockUser(roles = "ADMIN")
     void invalidJsonIsRejected() throws Exception {
         mvc.perform(put("/api/settings").with(csrf())

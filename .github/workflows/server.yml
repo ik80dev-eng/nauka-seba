@@ -24,6 +24,16 @@ jobs:
           cache: maven
       - name: Testy i paczka (Maven)
         run: mvn -B -f server/pom.xml verify
+      # wyniki testów i pokrycie kodu Java (JaCoCo) dla zadania „pokrycie”
+      - name: Wyniki testów Java
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wyniki-java
+          path: |
+            server/target/surefire-reports/TEST-*.xml
+            server/target/site/jacoco
+          retention-days: 7
       - name: Obraz Dockera
         run: docker build -f server/Dockerfile -t nauka-server:ci .
       - name: Kontener odpowiada
@@ -69,6 +79,16 @@ jobs:
         env:
           ADMIN_PASSWORD: ci-haslo-123
         run: npx playwright test
+      # wyniki testów i pokrycie kodu JavaScript dla zadania „pokrycie”
+      - name: Wyniki testów end-to-end
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wyniki-e2e
+          path: |
+            e2e/wyniki-e2e.json
+            e2e/pokrycie-js
+          retention-days: 7
       - name: Raport przy błędzie
         if: failure()
         uses: actions/upload-artifact@v4
@@ -81,6 +101,44 @@ jobs:
       - name: Logi serwera przy błędzie
         if: failure()
         run: docker logs nauka || true
+
+  # Pokrycie testami: wymagania (R-nn ↔ testy, które przeszły) i kod (Java + JavaScript).
+  # Zawsze w podsumowaniu zadania; na main dodatkowo w README (strona główna projektu na GitHubie).
+  pokrycie:
+    needs: [build, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wyniki-java
+          path: wyniki/java
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: wyniki-e2e
+          path: wyniki/e2e
+        continue-on-error: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Raport pokrycia
+        run: |
+          ARGS="--surefire wyniki/java/surefire-reports --jacoco wyniki/java/site/jacoco/jacoco.csv --e2e wyniki/e2e/wyniki-e2e.json --js wyniki/e2e/pokrycie-js/coverage-summary.json"
+          node tools/pokrycie.js $ARGS --summary "$GITHUB_STEP_SUMMARY"
+          node tools/pokrycie.js $ARGS
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then node tools/pokrycie.js $ARGS --readme README.md; fi
+      - name: README z pokryciem na main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git diff --quiet README.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Pokrycie testami w README [skip ci]" README.md
+          git pull --rebase origin main && git push origin HEAD:main
 
   # Obraz dla laptopa (amd64) i malinki (32-bitowy ARM). Na main trafia do ghcr.io/ik80dev-eng/nauka-server,
   # na innych gałęziach tylko sprawdzamy, że się buduje.

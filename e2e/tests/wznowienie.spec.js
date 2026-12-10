@@ -1,8 +1,8 @@
 // R-66: test przerwany na tablecie dokończony na komputerze; nauka w międzyczasie kasuje przerwany test.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./fixtury");
 const h = require("./pomocnicze");
 
-test("przerwany test → dokończenie na innym urządzeniu; nauka kasuje przerwany test", async ({ browser }) => {
+test("[R-66] przerwany test → dokończenie na innym urządzeniu; nauka kasuje przerwany test", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
   await h.ustawCel(rodzic, { nazwa: "E2E wznowienie", obszar: "angielski", zestawy: ["be"], pytan: 3, powtorek: 1,
@@ -57,7 +57,7 @@ test("przerwany test → dokończenie na innym urządzeniu; nauka kasuje przerwa
 
 // Błąd z 1.14.0: po dokończeniu rundy wznowionej z serwera „Następna runda” wczytywała tę samą, już zaliczoną rundę
 // (aplikacja trzymała w pamięci stan z serwera sprzed wejścia na stronę), więc druga runda nie dawała nowych pytań.
-test("runda dokończona na innym urządzeniu → „Następna runda” jest nowa", async ({ browser }) => {
+test("[R-53][R-66] runda dokończona na innym urządzeniu → „Następna runda” jest nowa", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
   await h.ustawCel(rodzic, { nazwa: "E2E następna runda", obszar: "angielski", zestawy: ["be"], pytan: 3, powtorek: 1, nauka: "wpisywanie" });

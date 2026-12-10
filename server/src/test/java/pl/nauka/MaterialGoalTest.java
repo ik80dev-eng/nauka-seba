@@ -1,5 +1,6 @@
 package pl.nauka;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -30,6 +31,7 @@ class MaterialGoalTest {
     MockMvc mvc;
 
     @Test
+    @DisplayName("[R-40][R-41][R-42][R-44][R-45][R-46][R-52][R-67] materiał startowy: wszystkie tematy i zestawy")
     void seedContainsExistingMaterial() throws Exception {
         mvc.perform(get("/api/areas"))
             .andExpect(status().isOk())
@@ -81,6 +83,7 @@ class MaterialGoalTest {
 
     /** Istniejąca baza (np. na malince) dostaje nowe tematy z kolejnej wersji, a zmiany rodzica zostają. */
     @Test
+    @DisplayName("[R-25] istniejąca baza dostaje nowe tematy, zmiany rodzica zostają")
     void seedAddsMissingTopicsToExistingDatabase() throws Exception {
         jdbc.update("DELETE FROM item WHERE set_id LIKE 'kr-%'");
         jdbc.update("DELETE FROM item_set WHERE id LIKE 'kr-%'");
@@ -92,6 +95,7 @@ class MaterialGoalTest {
     }
 
     @Test
+    @DisplayName("[R-01][R-03][R-34] tylko rodzic edytuje zestawy; błędne linijki zgłaszane")
     void onlyAdminCanEditSets() throws Exception {
         String body = "{\"topicId\":\"slowka\",\"name\":\"Kolory\",\"reverse\":false,\"text\":\"czerwony = red\\nzły wiersz\\nniebieski = blue\"}";
         mvc.perform(put("/api/sets/kolory").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
@@ -107,6 +111,7 @@ class MaterialGoalTest {
     }
 
     @Test
+    @DisplayName("[R-27][R-37][R-38][R-39][R-54][R-55][R-56] cel: wskaźniki, ekran startowy, poznanie, ustawienia")
     void goalProgressAndHome() throws Exception {
         mvc.perform(get("/api/goals")).andExpect(status().is3xxRedirection());
 
