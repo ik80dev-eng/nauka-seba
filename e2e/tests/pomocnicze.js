@@ -24,7 +24,8 @@ async function suwak(page, sel, v) {
 
 /**
  * Ustawia cel w panelu rodzica tak, jak robi to rodzic: suwaki, przełączniki, przycisk „Ustaw cel”.
- * o: { nazwa, obszar, zestawy[], pytan, powtorek, nauka, test, wielkieLitery }
+ * o: { nazwa, obszar, zestawy[], pytan, powtorek, nauka, test, wielkieLitery, polskieLitery, literowka,
+ *      kolejnosc (kolejno|mieszane|losowo), runda, testPytan, kolejnoscTestu (kolejno|losowo), wymowa (liczba prób), testOdRazu }
  */
 async function ustawCel(page, o) {
   await page.selectOption("#gArea", o.obszar);
@@ -34,10 +35,23 @@ async function ustawCel(page, o) {
   if (o.nauka) await page.check(`input[name=gAnsLearn][value=${o.nauka}]`);
   if (o.test) await page.check(`input[name=gAnsTest][value=${o.test}]`);
   if (o.wielkieLitery === false) await page.uncheck("#mCase");
+  if (o.polskieLitery === false) await page.uncheck("#mPolish");
+  if (o.literowka) await page.check("#mTypo");
+  if (o.kolejnosc) await page.check(`input[name=gOrder][value=${o.kolejnosc}]`);
+  if (o.runda) await suwak(page, "#gRound", o.runda);
+  if (o.testPytan) await suwak(page, "#gTestLen", o.testPytan);
+  if (o.kolejnoscTestu) await page.check(`input[name=gTestOrder][value=${o.kolejnoscTestu}]`);
+  if (o.wymowa) { await page.check("#gSayOn"); await suwak(page, "#gSay", o.wymowa); }
   if (o.testOdRazu) await page.uncheck("#gLearnFirst");
   await page.fill("#gName", o.nazwa);
   await page.click("#gSave");
   await expect(page.locator("#gMsg")).toHaveText("Cel ustawiony");
+}
+
+/** Świeży formularz celu w panelu (po zapisie formularz zostaje z poprzednimi zaznaczeniami). */
+async function nowyFormularz(page) {
+  await page.reload();
+  await expect(page.locator("#gArea option").first()).toBeAttached();
 }
 
 /** Ekran startowy ucznia; przy pierwszym wejściu podaje imię. Zwraca kartę celu o tej nazwie. */
@@ -79,4 +93,34 @@ async function odpowiadajDoKonca(page, ans, zmien = a => a) {
   throw new Error("Ćwiczenie się nie skończyło");
 }
 
-module.exports = { zalogujRodzica, ustawCel, startUcznia, odpowiedzi, goalIdZ, odpowiadajDoKonca };
+/** Zapytanie rodzica do API z tokenem CSRF (np. sprzątanie po teście). */
+async function apiRodzica(page, method, url, data) {
+  const csrf = (await page.context().cookies()).find(c => c.name === "XSRF-TOKEN");
+  return page.request.fetch(url, { method, data, headers: { "X-XSRF-TOKEN": csrf ? decodeURIComponent(csrf.value) : "" } });
+}
+
+/** Mowa w przeglądarce na niby: lektor kończy od razu, rozpoznawanie „słyszy” według planu
+ *  window.__plan (kolejne próby: "dobrze" | "zle" | "cisza"; domyślnie "dobrze"). */
+const mowaNaNiby = () => {
+  window.__plan = JSON.parse(sessionStorage.getItem("__plan") || "[]"); window.__proby = []; window.__lektor = [];
+  window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  Object.defineProperty(window, "speechSynthesis", { value: {
+    getVoices: () => [{ name: "Google UK English Female", lang: "en-GB" }], cancel() {},
+    speak(u) { window.__lektor.push(u.text); setTimeout(() => u.onend && u.onend(), 20); }, onvoiceschanged: null } });
+  class SR {
+    start() {
+      const cel = [...document.querySelectorAll(".fb")].map(e => e.textContent).find(t => t.startsWith("Powiedz po angielsku: "));
+      const co = window.__plan.shift() || "dobrze";
+      sessionStorage.setItem("__plan", JSON.stringify(window.__plan));
+      window.__proby.push(co);
+      this.t = setTimeout(() => {
+        if (co !== "cisza") this.onresult({ results: [[{ transcript: co === "dobrze" ? (cel || "").slice(22) : "banana split" }]] });
+        this.onend();
+      }, 60);
+    }
+    abort() { clearTimeout(this.t); if (this.onerror) this.onerror({ error: "aborted" }); if (this.onend) this.onend(); }
+  }
+  window.SpeechRecognition = SR; window.webkitSpeechRecognition = SR;
+};
+
+module.exports = { nowyFormularz, apiRodzica, mowaNaNiby, zalogujRodzica, ustawCel, startUcznia, odpowiedzi, goalIdZ, odpowiadajDoKonca };
