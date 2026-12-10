@@ -574,7 +574,13 @@ let remote = { runda: null, test: null, online: false };
 const lsGet = key => { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; } };
 const lsSet = (key, v) => { try { if (v == null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} };
 /** Zapis na serwer w tle; bez sieci zostaje kopia w przeglądarce. */
-const remotePut = (kind, data) => { S.put("api/wznowienie", { goalId: +goalId, kind, data }).catch(() => {}); };
+/** Kopia w pamięci (remote) idzie razem z zapisem — inaczej „Następna runda” wczytałaby stan sprzed wejścia na stronę. */
+let putChain = Promise.resolve();
+const remotePut = (kind, data) => {
+  remote[kind] = data;
+  // po kolei: zapis wysłany później nie może dotrzeć na serwer przed wcześniejszym (np. „wyczyść” po „zapisz”)
+  putChain = putChain.then(() => S.put("api/wznowienie", { goalId: +goalId, kind, data })).catch(() => {});
+};
 async function loadRemote() {
   try {
     const r = await S.getJSON("api/wznowienie?goal=" + goalId);
@@ -597,7 +603,8 @@ function loadRound(need) {
   // nowszy z dwóch zapisów: serwer (inne urządzenie) albo przeglądarka (to urządzenie, np. bez sieci)
   const loc = lsGet(RKEY()), rem = remote.runda;
   let d = rem && (!loc || (rem.at || 0) >= (loc.at || 0)) ? rem : loc;
-  if (!d || d.v !== 1 || !(Date.now() - d.at < RMAX_AGE)) { clearRound(); return null; }
+  if (!d) return null;   // nic zapisanego — nie ma czego kasować
+  if (d.v !== 1 || !(Date.now() - d.at < RMAX_AGE)) { clearRound(); return null; }
   const byKey = new Map(items.map(it => [k(it), it]));
   const get = ks => ks.map(x => byKey.get(x));
   const round = get(d.round), intro = get(d.intro), mistakes = get(d.mistakes);
