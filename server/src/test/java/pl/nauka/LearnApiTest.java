@@ -85,7 +85,9 @@ class LearnApiTest {
         assertThat(d.isRight("[ustaw 8:00] Za 2 h.", List.of("10:00"), "11:00")).isFalse();
         AnswerCheck strict = new AnswerCheck(new GoalService.Options(null, null, null, null, null, null, null, false, false, false, true, null));
         assertThat(strict.isRight("Kot?", List.of("mouse"), "mosue")).isTrue();   // jedna literówka (zamiana sąsiednich)
-        assertThat(strict.isRight("Kot?", List.of("Mouse"), "mouse")).isFalse();
+        assertThat(strict.isRight("Kot?", List.of("Mouse"), "mouse")).isTrue();   // jedna inna litera mieści się w literówce
+        AnswerCheck exact = new AnswerCheck(new GoalService.Options(null, null, null, null, null, null, null, false, false, false, false, null));
+        assertThat(exact.isRight("Kot?", List.of("Mouse"), "mouse")).isFalse();
         assertThat(strict.almost(List.of("Mouse"), "mouse")).contains("wielkie i małe litery");
         assertThat(strict.almost(List.of("Włochy"), "Wlochy")).contains("polskie litery");
         assertThat(strict.almost(List.of("cat."), "cat")).contains("znak na końcu");
@@ -241,7 +243,8 @@ class LearnApiTest {
         for (String p : new String[]{"/api/nauka/{goalId}/start", "/api/nauka/{goalId}/odpowiedz", "/api/nauka/{goalId}/dalej",
             "/api/goals/{id}", "/api/sets/{id}", "/api/obrazy/brakujace", "/api/trudnosc", "/api/students", "/api/home"})
             assertThat(paths.has(p)).as("opis %s", p).isTrue();
-        mvc.perform(get("/api/docs")).andExpect(status().is3xxRedirection());
-        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+        String ui = mvc.perform(get("/api/docs")).andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertThat(ui).contains("swagger-ui");
+        mvc.perform(get(ui.replaceFirst("^https?://[^/]+", ""))).andExpect(status().isOk());
     }
 }
