@@ -141,13 +141,13 @@ Cel: **100%** wymagań z testami i 100% kodu wykonanego w testach. Liczone autom
 | JS `apps/podzielnosc/index.html` | 93,4% (267/286) | 80,9% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
 | JS `server/src/main/resources/static/admin/samouczki.js` | 94,2% (81/86) | 83,5% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
 | JS `apps/scratch/index.html` | 94,3% (33/35) | 53,1% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
+| JS `apps/wspolne/sync.js` | 96,8% (92/95) | 70,6% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | JS `index.html` | 97% (97/100) | 75% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| JS `apps/wspolne/sync.js` | 97,9% (93/95) | 72,9% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | JS `server/src/main/resources/static/admin/formularz-celu.js` | 98,3% (57/58) | 87,3% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| JS `apps/cwicz/index.html` | 98,6% (544/552) | 77,5% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| JS `apps/tabliczka/index.html` | 99,4% (167/168) | 81,9% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| JS `apps/cwicz/index.html` | 98,6% (544/552) | 77,4% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | JS `apps/angielski/index.html` | 99,7% (317/318) | 83,9% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| JS `apps/he-she-it/index.html` | 100% (222/222) | 84% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| JS `apps/he-she-it/index.html` | 100% (222/222) | 83,5% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| JS `apps/tabliczka/index.html` | 100% (168/168) | 82,6% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | JS `apps/wspolne/api.js` | 100% (11/11) | 60% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | JS `apps/wspolne/ui.js` | 100% (11/11) | 90% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 
