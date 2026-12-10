@@ -265,6 +265,7 @@ table.mtab{min-width:640px}
           <li><code>[obraz nazwa.png]</code> — obrazek wgrany niżej (albo dołączony: <code>flagi/pl.svg</code>, <code>ang/1f4d6.svg</code>)</li>
           <li><code>[europa pl]</code> — mapa Europy z zaznaczonym krajem (kod kraju, 2 litery)</li>
           <li><code>[zegar 3:15]</code> — tarcza zegara; <code>[zegary 8:15 9:40]</code> — dwa zegary ze strzałką</li>
+          <li><code>[ustaw]</code> — uczeń ustawia wskazówki na zegarze, np. <code>[ustaw] Ustaw na zegarze: wpół do piątej. = 4:30 / 16:30</code>; <code>[ustaw 8:20]</code> — zegar startuje od 8:20 (np. „Ustaw godzinę za 2 h 30 min”)</li>
           <li><code>[kolor #e53935]</code> — kolorowy prostokąt</li>
           <li><code>[słuchaj Tom has got a red bike.]</code> — rozumienie ze słuchu: lektor czyta tekst, uczeń go nie widzi, dopóki nie odpowie</li>
           <li>odpowiedź-obrazek: <code>= [ang 1f34e] | [ang 1f34c], [ang 1f355]</code> (obrazki z <code>ang/</code>) albo <code>[flaga pl]</code></li>
@@ -474,6 +475,8 @@ function prettyQ(q) {
     .replace(/\[europa ([a-z]{2})\]\s*/g, (_, c) => `🗺️ <b>${c.toUpperCase()}</b> `)
     .replace(/\[zegary (\S+) (\S+)\]\s*/g, "🕒 $1 → $2 ")
     .replace(/\[zegar (\S+)\]\s*/g, "🕒 $1 ")
+    .replace(/\[ustaw (\S+)\]\s*/g, "🕘 $1 → ✋ ")
+    .replace(/\[ustaw\]\s*/g, "✋🕘 ")
     .replace(/\[kolor (#[0-9a-fA-F]{3,6})\]\s*/g, (_, h) => `<span class="sw" style="background:${h}"></span> `)
     .replace(/\[mapa [^\]]*\]\s*/g, "🗺️ ")
     .replace(/\[matryca [^\]]*\]\s*/g, "🧩 ")

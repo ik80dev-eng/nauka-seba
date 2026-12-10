@@ -91,6 +91,15 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
 .saycount i.on{background:var(--blu)}
 .go:disabled{opacity:.7;cursor:default}
 .go.skip{background:var(--line);color:var(--ink);box-shadow:0 4px 0 color-mix(in srgb,var(--line) 70%,#000);font-size:18px}
+/* R-67: zegar do ustawiania wskazówek */
+.setclock{text-align:center}
+.setclock .clock{width:min(260px,72vw);touch-action:none;cursor:grab;margin-bottom:8px}
+.setclock .clock.locked{cursor:default}
+.setclock .ask{font-size:16px;color:var(--soft);margin:0 0 6px}
+.clkbtn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+.clkbtn button{background:var(--bg);box-shadow:0 4px 0 var(--line);font-size:17px;padding:8px 4px}
+.clkbtn button:disabled{opacity:.45;cursor:default}
+.fb .clock.sm{width:90px}
 .big{font-size:56px;font-weight:900;margin:4px 0}
 .hide{display:none!important}
 </style>
@@ -127,6 +136,18 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
         <input id="typeIn" aria-label="Twoja odpowiedź" autocapitalize="off" spellcheck="false">
         <button class="go" style="width:auto;flex:0 0 auto">OK</button>
       </form>
+      <!-- R-67: uczeń ustawia wskazówki (przeciąganie albo przyciski) -->
+      <div id="clockForm" class="setclock hide">
+        <p class="ask">Przeciągnij wskazówki palcem albo użyj przycisków.</p>
+        <div id="clockBox"></div>
+        <div class="clkbtn" id="clockBtns">
+          <button type="button" data-d="-60" aria-label="mała wskazówka: godzina wstecz">−1 h</button>
+          <button type="button" data-d="60" aria-label="mała wskazówka: godzina do przodu">+1 h</button>
+          <button type="button" data-d="-5" aria-label="duża wskazówka wstecz">−5 min</button>
+          <button type="button" data-d="5" aria-label="duża wskazówka do przodu">+5 min</button>
+        </div>
+        <button type="button" id="clockOk" class="go">Sprawdź ✓</button>
+      </div>
       <div id="fb" class="fb hide" aria-live="polite"></div>
       <div class="say hide" id="quizSay"></div>
       <div id="sayFb" class="fb hide" aria-live="polite"></div>
@@ -171,7 +192,7 @@ const goalLink = test => "./?goal=" + encodeURIComponent(goalId) + (test ? "&try
 function fail(msg, actHtml) { $("loadMsg").textContent = msg; $("loadAct").innerHTML = actHtml || ""; }
 
 /* ---------- rysunki w pytaniach: [zegar 3:15], [mapa 🏫 · 🌳/· 🏠 ·/⛪ · 🏪] ---------- */
-function clockSvg(h, m, small) {
+function clockSvg(h, m, small, extra) {
   const ang = d => (d - 90) * Math.PI / 180, P = (d, r) => [100 + r * Math.cos(ang(d)), 100 + r * Math.sin(ang(d))].map(v => v.toFixed(1));
   let t = "";
   for (let i = 0; i < 60; i++) {
@@ -180,7 +201,7 @@ function clockSvg(h, m, small) {
   }
   for (let n = 1; n <= 12; n++) { const [x, y] = P(n * 30, 67); t += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="currentColor">${n}</text>`; }
   const [hx, hy] = P((h % 12) * 30 + m / 2, 44), [mx, my] = P(m * 6, 76);
-  return `<svg class="clock${small ? " sm" : ""}" viewBox="0 0 200 200" role="img" aria-label="zegar">
+  return `<svg class="clock${small ? " sm" : ""}${extra ? " " + extra : ""}" viewBox="0 0 200 200" role="img" aria-label="zegar">
     <circle cx="100" cy="100" r="95" fill="var(--card)" stroke="currentColor" stroke-width="5"/>${t}
     <line x1="100" y1="100" x2="${hx}" y2="${hy}" stroke="var(--red)" stroke-width="9" stroke-linecap="round"/>
     <line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="var(--blu)" stroke-width="5" stroke-linecap="round"/>
@@ -212,6 +233,71 @@ const clocksHtml = (a, b, small) => {
   const c = t => { const [h, m] = t.split(":"); return clockSvg(+h, +m, true); };
   return small ? c(a) + "→" + c(b) : `<div class="clocks">${c(a)}<span class="arrow">→</span>${c(b)}</div>`;
 };
+/* ---------- ustawianie zegara (R-67): [ustaw] — od 12:00, [ustaw 8:20] — zegar „jest teraz” i od tej godziny ----------
+ * Uczeń przeciąga wskazówki (duża co 5 min, mała co godzinę; duża przez 12 przesuwa małą) albo używa przycisków.
+ * Odpowiedź to godzina z tarczy, np. "10:50"; zaliczana także w zapisie 24-godzinnym (22:50) i o północy (0:35 = 12:35). */
+const SET = /\[ustaw(?: (\d{1,2}):(\d{2}))?\]/;
+const isSetQ = it => SET.test(it.question);
+const clockAt = s => { const m = String(s).match(/^\s*0?(\d{1,2})\s*[:.]\s*(\d{2})\s*$/); return m ? (+m[1] % 12) * 60 + (+m[2] % 60) : null; };
+const fmt12 = t => `${Math.floor(t / 60) || 12}:${String(t % 60).padStart(2, "0")}`;
+let CL = null;   // { t: minuty 0–719, step, locked, drag: "h" | "m" | null }
+function drawSetClock() {
+  const box = $("clockBox");
+  box.innerHTML = clockSvg(Math.floor(CL.t / 60), CL.t % 60, false, CL.locked ? "locked" : "");
+  box.dataset.value = fmt12(CL.t);   // dla testów end-to-end (R-57); uczeń widzi tylko tarczę
+  $("clockOk").disabled = CL.locked;
+  $("clockBtns").querySelectorAll("button").forEach(b => b.disabled = CL.locked);
+}
+function showSetClock(it) {
+  const m = it.question.match(SET);
+  const start = m && m[1] ? (+m[1] % 12) * 60 + (+m[2]) : 0;
+  // krok dużej wskazówki: 5 min, chyba że odpowiedź lub start wymaga dokładniejszego
+  const step = [start, ...it.answers.map(clockAt)].every(t => t === null || t % 5 === 0) ? 5 : 1;
+  CL = { t: start, step, locked: false, drag: null };
+  $("clockBtns").querySelectorAll("button").forEach(b => {
+    const d = +b.dataset.d;
+    if (Math.abs(d) < 60) { b.dataset.d = String(Math.sign(d) * step); b.textContent = (d < 0 ? "−" : "+") + step + " min"; }
+  });
+  drawSetClock();
+}
+const moveClock = d => { CL.t = ((CL.t + d) % 720 + 720) % 720; drawSetClock(); };
+/** Kąt (0° = godzina 12, zgodnie ze wskazówkami) i odległość od środka punktu dotknięcia, w jednostkach tarczy 200×200. */
+function clockPoint(e) {
+  const svg = $("clockBox").querySelector("svg"); if (!svg) return null;
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * 200 - 100, y = (e.clientY - r.top) / r.height * 200 - 100;
+  return { a: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, d: Math.hypot(x, y) };
+}
+const angDiff = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+function dragTo(p) {
+  const h = Math.floor(CL.t / 60), m = CL.t % 60;
+  if (CL.drag === "m") {
+    let nm = Math.round(p.a / 6 / CL.step) * CL.step % 60, dm = nm - m;
+    if (dm > 30) dm -= 60; else if (dm < -30) dm += 60;   // przez 12 → mała wskazówka idzie o godzinę
+    if (dm) moveClock(dm);
+  } else {
+    const nh = ((Math.round((p.a - m / 2) / 30) % 12) + 12) % 12;
+    if (nh !== h) { CL.t = nh * 60 + m; drawSetClock(); }
+  }
+}
+$("clockBox").addEventListener("pointerdown", e => {
+  if (!CL || CL.locked) return;
+  const p = clockPoint(e); if (!p || p.d > 100) return;
+  const h = Math.floor(CL.t / 60), m = CL.t % 60;
+  const dh = angDiff(p.a, (h % 12) * 30 + m / 2), dm = angDiff(p.a, m * 6);
+  // bliżej której wskazówki; gdy obie blisko — krótka mała wskazówka przy środku, długa duża dalej
+  CL.drag = dh < 25 && dm < 25 ? (p.d < 52 ? "h" : "m") : dh < dm ? "h" : "m";
+  $("clockBox").setPointerCapture(e.pointerId);
+  e.preventDefault();
+  dragTo(p);
+});
+$("clockBox").addEventListener("pointermove", e => { if (CL && CL.drag && !CL.locked) { const p = clockPoint(e); if (p && p.d > 8) dragTo(p); } });
+["pointerup", "pointercancel"].forEach(ev => $("clockBox").addEventListener(ev, () => { if (CL) CL.drag = null; }));
+$("clockBtns").onclick = e => { const b = e.target.closest("button"); if (b && CL && !CL.locked) moveClock(+b.dataset.d); };
+$("clockOk").onclick = () => { if (CL && !CL.locked) answer(fmt12(CL.t)); };
+/** Godzina z odpowiedzi jako mała tarcza (podpowiedź po błędzie, „Poznaj”). */
+const ansClock = (it, small = true) => { const t = clockAt(it.answers[0]); return t === null ? "" : clockSvg(Math.floor(t / 60), t % 60, small); };
+
 /* ---------- rozumienie ze słuchu (R-46): [słuchaj Tom has a red bike.] ---------- */
 const LISTEN = /\[słuchaj ([^\]]+)\]\s*/;
 const listenText = it => { const m = it.question.match(LISTEN); return m ? m[1].trim() : ""; };
@@ -290,6 +376,7 @@ function qHtml(text, small) {
     .replace(/\[słuchaj ([^\]]+)\]\s*/g, (_, t) => listenHtml(t.trim(), small))
     .replace(/\[matryca ([^\]]+)\]\s*/g, (_, m) => matrixHtml(m, small))
     .replace(/\[ciag ([^\]]+)\]\s*/g, (_, m) => seqHtml(m, small))
+    .replace(/\[ustaw(?: (\d{1,2}):(\d{2}))?\]\s*/g, (_, h, m) => h ? clockSvg(+h, +m, small) : small ? "🕘 " : "")
     .replace(/\[zegary (\d{1,2}:\d{2}) (\d{1,2}:\d{2})\]\s*/g, (_, a, b) => clocksHtml(a, b, small))
     .replace(/\[zegar (\d{1,2}):(\d{2})\]\s*/g, (_, h, m) => clockSvg(+h, +m, small))
     .replace(/\[mapa ([^\]]+)\]\s*/g, (_, rows) => mapHtml(rows, small))
@@ -590,7 +677,7 @@ function showIntro() {
   $("introCount").textContent = `nowe pytanie ${G.introAt + 1} z ${G.introTotal}`;
   showTranscript = true;
   const q = qHtml(it.question), a = `<span class="gap ok">${optHtml(it.answers[0])}</span>`;
-  $("introQ").innerHTML = q.includes("___") ? q.replace(/___/g, a) : q + " → " + a;
+  $("introQ").innerHTML = (q.includes("___") ? q.replace(/___/g, a) : q + " → " + a) + (isSetQ(it) ? ansClock(it, false) : "");
   $("introHint").textContent = it.hint || "";
   clearSay($("introSay"));
   $("introNext").focus();
@@ -667,7 +754,14 @@ function next() {
   const useChoice = cur.wrong.length > 0 && (listen || pics || how === "wybor"
     || (how === "mieszane" && (G.mode === "test" ? Math.random() < 0.5 : level < O.typeFromLevel)));
   if (listen) setTimeout(() => playListen(cur, 0.9, $("q").querySelector(".lis")), 250);
-  if (useChoice) {
+  $("clockForm").classList.toggle("hide", !isSetQ(cur));
+  if (isSetQ(cur)) {
+    // R-67: zawsze ustawianie wskazówek, niezależnie od sposobu odpowiadania w celu
+    $("typeForm").classList.add("hide");
+    $("choices").classList.add("hide"); $("choices").innerHTML = "";
+    showSetClock(cur);
+    $("clockOk").focus();
+  } else if (useChoice) {
     $("typeForm").classList.add("hide");
     const opts = shuffle([cur.answers[0], ...shuffle(cur.wrong).slice(0, 3)]);
     $("choices").classList.toggle("pics", pics);
@@ -703,7 +797,7 @@ function oneTypo(a, b) {
 }
 const sameAnswer = (a, v) => sameAnswer0(a, v) || (O.acceptNoPolish && bare(a) === bare(v))
   || (O.allowTypo && (O.acceptNoPolish ? oneTypo(bare(a), bare(v)) : oneTypo(canon(a), canon(v))));
-const spellNote = v => cur.answers.some(a => sameAnswer0(a, v)) ? "" : `<small>Pisze się: <b>${esc(cur.answers.find(a => sameAnswer(a, v)) || cur.answers[0])}</b></small>`;
+const spellNote = v => isSetQ(cur) ? "" : cur.answers.some(a => sameAnswer0(a, v)) ? "" : `<small>Pisze się: <b>${esc(cur.answers.find(a => sameAnswer(a, v)) || cur.answers[0])}</b></small>`;
 /** Podpowiedź, gdy odpowiedź odrzuciło tylko ustawienie rodzica (wielkie litery, znak na końcu, polskie litery). */
 function whyWrong(v) {
   const lo = s => String(s).toLowerCase().replace(/\s+/g, " ").trim(), np = s => s.replace(/[.!?,;:]+$/g, "").trim();
@@ -715,7 +809,9 @@ function whyWrong(v) {
   }
   return "";
 }
-const isRight = v => cur.answers.some(a => sameAnswer(a, v));
+const isRight = v => isSetQ(cur)
+  ? cur.answers.some(a => clockAt(a) !== null && clockAt(a) === clockAt(v))   // R-67: tarcza 12-godzinna
+  : cur.answers.some(a => sameAnswer(a, v));
 
 /**
  * Po odpowiedzi: przyciski 🔊 / 🎤. required = wymóg wymowy w tym miejscu (po poprawieniu błędu
@@ -731,7 +827,11 @@ function answer(v, btn) {
   if (!cur) return;
   const ok = isRight(v);
   if (cur.fixing) {
-    if (!ok) { if (btn) btn.classList.add("badc"); return; }
+    if (!ok) {
+      if (btn) btn.classList.add("badc");
+      else if (isSetQ(cur)) { $("fb").querySelector(".again")?.remove(); $("fb").insertAdjacentHTML("beforeend", `<small class="again"><b>Jeszcze nie — zegar pokazuje ${esc(v)}.</b> Porównaj z małym zegarem powyżej.</small>`); }
+      return;
+    }
     if (btn) btn.classList.add("good");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb ok"; $("fb").textContent = "Tak, teraz dobrze. Wróci jeszcze za chwilę.";
@@ -751,7 +851,7 @@ function answer(v, btn) {
     if (btn) btn.classList.add(ok ? "good" : "badc");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb " + (ok ? "ok" : "no");
-    $("fb").innerHTML = ok ? "Dobrze!" + spellNote(v) : `Źle. Poprawnie: <b>${optHtml(cur.answers[0])}</b>` + (btn ? "" : (w => w ? `<small>${w}</small>` : "")(whyWrong(v)));
+    $("fb").innerHTML = ok ? "Dobrze!" + spellNote(v) : `Źle. Poprawnie: <b>${optHtml(cur.answers[0])}</b>` + (isSetQ(cur) ? `<small>Twój zegar: ${esc(v)}</small>` + ansClock(cur) : btn ? "" : (w => w ? `<small>${w}</small>` : "")(whyWrong(v)));
     $("fb").classList.remove("hide");
     lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer();
     return;
@@ -775,7 +875,8 @@ function answer(v, btn) {
     if (btn) btn.classList.add("badc");
     const tr = $("q").querySelector(".transcript"); if (tr) tr.classList.remove("hide");
     $("fb").className = "fb no";
-    $("fb").innerHTML = `Poprawnie: <b>${optHtml(cur.answers[0])}</b>${!btn && whyWrong(v) ? `<small>${whyWrong(v)}</small>` : ""}${cur.hint ? `<small>${esc(cur.hint)}</small>` : ""}<small>Popraw: ${$("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
+    const set = isSetQ(cur);
+    $("fb").innerHTML = `Poprawnie: <b>${optHtml(cur.answers[0])}</b>${set ? `<small>Twój zegar pokazuje ${esc(v)}.</small>` + ansClock(cur) : ""}${!btn && !set && whyWrong(v) ? `<small>${whyWrong(v)}</small>` : ""}${cur.hint ? `<small>${esc(cur.hint)}</small>` : ""}<small>Popraw: ${set ? "ustaw wskazówki jeszcze raz i kliknij „Sprawdź”" : $("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
     if (!$("typeForm").classList.contains("hide")) { $("typeIn").value = ""; $("typeIn").focus(); }
     else $("choices").querySelectorAll("button").forEach(b => { if (!isRight(b.dataset.v)) b.disabled = true; });
   }
@@ -784,6 +885,7 @@ function answer(v, btn) {
 
 function lockInputs() {
   $("choices").querySelectorAll("button").forEach(b => b.disabled = true);
+  if (CL && isSetQ(cur)) { CL.locked = true; CL.drag = null; drawSetClock(); }
   $("typeIn").disabled = true;
 }
 

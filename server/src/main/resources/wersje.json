@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "1.15.0",
+      "date": "2026-12-09",
+      "title": "Ustaw zegar",
+      "changes": [
+        "Nowy zestaw „Ustaw zegar: godzina i za ile” — uczeń sam przesuwa wskazówki na tarczy (palcem albo przyciskami ±1 h, ±5 min)",
+        "Zadania: ustaw podaną godzinę (też „wpół do”, „za kwadrans”, 16:20), ustaw godzinę za 2 h 30 min albo sprzed 45 min",
+        "Po błędzie widać poprawny zegar i trzeba ustawić wskazówki jeszcze raz"
+      ]
+    },
+    {
       "version": "1.14.0",
       "date": "2026-12-09",
       "title": "Dokończ na innym urządzeniu",
