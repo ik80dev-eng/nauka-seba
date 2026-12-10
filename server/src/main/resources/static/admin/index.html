@@ -279,6 +279,7 @@ table.mtab{min-width:640px}
       <p class="soft">PNG, JPG, GIF lub WEBP, do 3 MB. Po wgraniu skopiuj znacznik do pytania.</p>
       <div class="row"><input type="file" id="imgFile" accept="image/png,image/jpeg,image/gif,image/webp" multiple>
         <span class="msg" id="imgMsg" aria-live="polite"></span></div>
+      <div id="imgMissing" aria-live="polite"></div>
       <div id="imgList" class="imgs"></div>
     </section>
   </div>
@@ -422,13 +423,19 @@ $("seSave").onclick = async () => {
     $("seErrors").innerHTML = r.errors.length ? "Pominięte linijki:<br>" + r.errors.map(x => `linia ${x.line}: ${esc(x.text)} — ${esc(x.why)}`).join("<br>") : "";
     $("seId").disabled = true;
     await loadTree();
+    loadImages().catch(() => {});   // nowy znacznik bez pliku → od razu na liście brakujących
   } catch (e) { msg("seMsg", e.message, false); }
 };
 
 /* ---------- start ---------- */
 /* ---------- obrazki (R-43) ---------- */
 async function loadImages() {
-  const list = await api("GET", "/api/obrazy");
+  const [list, brak] = await Promise.all([api("GET", "/api/obrazy"), api("GET", "/api/obrazy/brakujace")]);
+  // pytania wskazują obrazki, których nie ma — uczeń widzi wtedy pytanie bez obrazka
+  $("imgMissing").innerHTML = !brak.length ? "" : `<div class="err" style="margin:8px 0">
+    <b>${ile(brak.length, ["brakujący obrazek", "brakujące obrazki", "brakujących obrazków"])} w pytaniach</b> — uczeń widzi te pytania bez obrazka.
+    Wgraj plik o tej nazwie albo popraw znacznik w zestawie:
+    <ul style="margin:4px 0 0">${brak.map(b => `<li>${esc(b.setName)}: <code>${esc(b.marker)}</code></li>`).join("")}</ul></div>`;
   $("imgList").innerHTML = list.length ? list.map(i => `<figure><img src="${esc(i.url)}" alt="" loading="lazy">
     <code title="Kliknij, żeby skopiować" data-copy="${esc(i.marker)}">${esc(i.marker)}</code>
     <button class="warn" data-del="${esc(i.name)}">Usuń</button></figure>`).join("") : `<p class="soft">Nie ma jeszcze wgranych obrazków.</p>`;
