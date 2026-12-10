@@ -13,7 +13,7 @@ test("[R-47][R-37] wyszukiwarka celów: bez polskich znaków, kilka słów, filt
 
   await page.fill("#gQ", "zolwie szukaj");   // bez polskich znaków
   await expect(page.locator("#gCount")).toHaveText(/^Pokazano 1 z \d+ celów$/);
-  await expect(cel("Żółwie E2E szukaj").locator("h3 mark")).toHaveText(["szukaj"]);
+  await expect(cel("Żółwie E2E szukaj").locator("h3 mark")).toHaveText(["Żółwie", "szukaj"]);
   await page.fill("#gQ", "żółwie");
   await expect(cel("Żółwie E2E szukaj").locator("h3 mark")).toHaveText(["Żółwie"]);
   // nazwa zestawu też jest przeszukiwana

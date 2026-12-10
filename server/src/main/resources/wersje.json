@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.16.2",
+      "date": "2026-12-10",
+      "title": "Testy do każdej funkcji",
+      "changes": [
+        "Panel rodzica: wyszukiwarka celów podświetla trafienia także wtedy, gdy słowo ma polskie litery („zolwie” i „żółwie” podświetlają „Żółwie”)",
+        "Testy automatyczne do wszystkich wdrożonych funkcji; pokrycie testami widać na stronie projektu na GitHubie"
+      ]
+    },
+    {
       "version": "1.16.1",
       "date": "2026-12-10",
       "title": "Poprawka: następna runda po wznowieniu",

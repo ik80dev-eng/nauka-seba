@@ -872,6 +872,7 @@ Nad listą celów: pole wyszukiwania (nazwa celu, obszar, nazwy i identyfikatory
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „dodaj wyszukiwarkę aktywnych celów, bo robi się ich sporo”
+- 2026-12-10: poprawka (1.16.2) znaleziona testem end-to-end: podświetlanie trafień nie działało dla słów z polskimi literami; test: `panel-rodzica.spec.js`
 
 ### R-48
 
