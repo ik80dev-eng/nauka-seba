@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.22.0",
+      "date": "2026-12-10",
+      "title": "IT dla taty",
+      "changes": [
+        "Nowy obszar „IT dla taty”: Docker, Spring, JWT/JWS/JWE i SD-JWT, OAuth i OpenID Connect, technologie AI — po 3 poziomy, 180 pytań z wyjaśnieniami",
+        "Cel można ułożyć wg trudności — od podstaw"
+      ]
+    },
+    {
       "version": "1.21.1",
       "date": "2026-12-10",
       "title": "„Posłuchaj” na telefonie",

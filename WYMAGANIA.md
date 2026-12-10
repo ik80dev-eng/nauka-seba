@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.23** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.24** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -87,6 +87,7 @@ Wersja: **0.23** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-71](#r-71) | System | Cała funkcjonalność przez REST API: nauka i test liczone na serwerze, OpenAPI | POWINNA | E2 | w toku |
 | [R-72](#r-72) | Uczeń | Wygląd „klocki i bloki”: niebo z kanciastymi chmurami, ziemia z bloków, karty i przyciski jak klocki | MOŻE | E2 | zrobione |
 | [R-73](#r-73) | System | Tokeny JWT (JWS ES256) dla skryptów, JWKS z rotacją i laboratorium tokenów w panelu | MOŻE | E2 | zrobione |
+| [R-74](#r-74) | Materiał | Moduły „IT dla taty”: Docker, Spring, JWT/JWS/JWE i SD-JWT, OAuth i OpenID, AI — po 3 poziomy | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1419,6 +1420,28 @@ Cel praktyczny i edukacyjny (rodzic uczy się JOSE: JWS, JWT, JWKS — ćwiczeni
 
 Historia:
 - 2026-12-10: utworzone i zrobione na prośbę rodzica: „jak w ramach tego projektu mogę poćwiczyć z tokenami JWE, JWS, JWT”; „cel jest edukacyjny, więc dobrze, żeby w apce można było wszystko zobaczyć od środka i np. rozparsowane z opisami”
+
+### R-74
+
+**Moduły „IT dla taty”**
+
+- Obszar: Materiał (nowy obszar „IT dla taty” w materiale startowym), „Ćwicz”
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Materiał do nauki dla rodzica, ćwiczony tak samo jak materiał Sebastiana (cele, rundy, test, gwiazdki, statystyki). Obszar `it`, 5 tematów, w każdym 3 zestawy po 12 pytań — od podstaw do zaawansowanych (180 pytań):
+
+1. **Docker** — obraz i kontener, polecenia, porty, wolumeny, compose; warstwy i cache, multi-stage, sieć, użytkownik nie-root; namespaces, cgroups, OverlayFS, obrazy wieloarchitekturowe, JVM a limity pamięci, PID 1, sekrety, digest.
+2. **Spring i Spring Boot** — beany, DI, adnotacje web, ustawienia; transakcje i proxy, JdbcTemplate, auto-konfiguracja, profile, testy MockMvc; Spring Security: łańcuchy filtrów, CSRF, BCrypt, sesje, AOP, wątki wirtualne.
+3. **JWT, JWS, JWE i SD-JWT** — budowa tokena i claimy; algorytmy, kid, alg=none, rotacja kluczy, Base64URL; JWE (alg/enc, ECDH-ES), nested JWT, SD-JWT (_sd, disclosure, sól, KB-JWT, cnf).
+4. **OAuth 2.0 i OpenID Connect** — role, tokeny, scope, przepływy; PKCE, state, nonce, introspekcja, ID token; DPoP, PAR, rotacja refresh tokenów, OpenID4VCI i OpenID4VP, mTLS, FAPI 2.0, private_key_jwt, Token Exchange, acr.
+5. **Technologie AI** — LLM, tokeny, kontekst, halucynacje, temperatura; embeddingi, RAG, bazy wektorowe, fine-tuning, kwantyzacja, tool calling, MCP; attention, Transformer, KV cache, MoE, RLHF, BPE, prompt injection, dekodowanie spekulatywne, LoRA, ewaluacja, agenci.
+
+Każde pytanie ma 3 błędne odpowiedzi (do trybu „wybór”) i krótkie wyjaśnienie, często z przykładem z tej aplikacji; każde ma ocenę trudności (R-70: podstawy ok. 15–40, średni ok. 45–70, zaawansowany ok. 70–95), więc cel można ułożyć wg trudności. Obszar widzi tylko uczeń z celem w tym obszarze (R-38) — rodzic dodaje siebie jako ucznia (R-51).
+
+Historia:
+- 2026-12-10: utworzone i zrobione na prośbę rodzica: „do nauki dla mnie dorzuć moduły o: 1. Docker, 2. Spring, 3. JWT, JWE, JWS itp., 4. OAuth i OpenID, 5. technologie AI”
 
 ## Analizy
 
