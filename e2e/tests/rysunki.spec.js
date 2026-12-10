@@ -39,6 +39,12 @@ async function przejdz(u, ans, { zla = true } = {}) {
       await u.locator(`#choices button.choice[data-v="${v}"]`).click();
     }
     await expect(u.locator(pierwsza ? "#fb.no" : "#fb.ok")).toBeVisible();
+    if (pierwsza) {
+      // po błędzie trzeba samemu podać dobrą odpowiedź, dopiero potem „Dalej”
+      if (await u.locator("#typeIn:enabled").isVisible()) { await u.fill("#typeIn", dobra); await u.press("#typeIn", "Enter"); }
+      else await u.locator(`#choices button.choice[data-v="${dobra}"]`).click();
+      await expect(u.locator("#fb.ok")).toContainText("teraz dobrze");
+    }
     pierwsza = false;
     await u.locator("#nextBtn").click();
   }
