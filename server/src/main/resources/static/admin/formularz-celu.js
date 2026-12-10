@@ -184,7 +184,7 @@ function FormularzCelu({ tree, studentId, api, poZapisie }) {
       <${Wybor} name="gOrder" value=${s.learnOrder} onChange=${v => zmien({ learnOrder: v })} opcje=${[
         ["kolejno", "Po kolei — jak w materiale, w rundzie na zmianę"], ["mieszane", "Nowe po kolei, w rundzie losowo"], ["losowo", "Losowo"]]} />
       <h5>Ile pytań w jednej rundzie</h5>
-      <${Suwak} id="gRound" min="2" max="20" value=${rnd} label="Ile pytań w jednej rundzie" out=${ile(rnd, SLOWA.pytanie)} onInput=${v => zmien({ roundSize: v })} />
+      <${Suwak} id="gRound" min="2" max="30" value=${rnd} label="Ile pytań w jednej rundzie" out=${ile(rnd, SLOWA.pytanie)} onInput=${v => zmien({ roundSize: v })} />
     <//>
     <${Ramka} tytul="⭐ Kiedy pytanie jest „opanowane”"
       teraz=${`Pytanie jest opanowane, gdy ma ${lvl} ${gw(lvl)} lub więcej. Z zera to co najmniej ${lvl} ${lvl === 1 ? "dobra odpowiedź" : lvl < 5 ? "dobre odpowiedzi" : "dobrych odpowiedzi"} bez błędu.`}
