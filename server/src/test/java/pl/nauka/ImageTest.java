@@ -81,19 +81,25 @@ class ImageTest {
     @Test
     @DisplayName("[R-43] panel pokazuje znaczniki obrazków, których nie ma (ani wgranych, ani w aplikacji)")
     void missingImagesAreListed() throws Exception {
-        mvc.perform(multipart("/api/obrazy").file(new MockMultipartFile("file", "jest.png", "image/png", PNG))
-            .with(csrf()).with(user("rodzic").roles("ADMIN"))).andExpect(status().isOk());
-        String text = "[obraz jest.png] cat = kot\n[obraz nie-ma.png] dog = pies\n[obraz nie-ma.png] cow = krowa\n[obraz ../tajne] x = y";
+        String text = "[obraz jest.png] cat = kot\\n[obraz nie-ma.png] dog = pies\\n[obraz nie-ma.png] cow = krowa\\n[obraz ../tajne] x = y";   // \\n = nowa linia w JSON-ie
         mvc.perform(put("/api/sets/brak-obr").with(csrf()).with(user("rodzic").roles("ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"topicId\":\"slowka\",\"name\":\"Brak obrazka\",\"reverse\":false,\"text\":\"" + text + "\"}"))
             .andExpect(status().isOk());
+        // bez wgranego pliku brakuje obu; nie-ma.png raz, choć użyty w dwóch pytaniach; „../” nie jest znacznikiem
         mvc.perform(get("/api/obrazy/brakujace").with(user("rodzic").roles("ADMIN")))
-            .andExpect(jsonPath("$[?(@.setId=='brak-obr')].file", containsInAnyOrder("nie-ma.png")))
-            .andExpect(jsonPath("$[?(@.setId=='brak-obr')].setName", containsInAnyOrder("Brak obrazka")))
-            .andExpect(jsonPath("$[?(@.setId=='brak-obr')].marker", containsInAnyOrder("[obraz nie-ma.png]")));
+            .andExpect(jsonPath("$[?(@.setId=='brak-obr')].marker", containsInAnyOrder("[obraz jest.png]", "[obraz nie-ma.png]")))
+            .andExpect(jsonPath("$[?(@.setId=='brak-obr')].setName", containsInAnyOrder("Brak obrazka", "Brak obrazka")));
+        // po wgraniu jest.png zostaje tylko nie-ma.png
+        mvc.perform(multipart("/api/obrazy").file(new MockMultipartFile("file", "jest.png", "image/png", PNG))
+            .with(csrf()).with(user("rodzic").roles("ADMIN"))).andExpect(status().isOk());
+        try {
+            mvc.perform(get("/api/obrazy/brakujace").with(user("rodzic").roles("ADMIN")))
+                .andExpect(jsonPath("$[?(@.setId=='brak-obr')].file", containsInAnyOrder("nie-ma.png")));
+        } finally {
+            // drugi test liczy wgrane obrazki
+            mvc.perform(delete("/api/obrazy/jest.png").with(csrf()).with(user("rodzic").roles("ADMIN")));
+        }
         mvc.perform(get("/api/obrazy/brakujace")).andExpect(status().is3xxRedirection());
-        // sprzątanie: drugi test liczy wgrane obrazki
-        mvc.perform(delete("/api/obrazy/jest.png").with(csrf()).with(user("rodzic").roles("ADMIN"))).andExpect(jsonPath("$.deleted").value(true));
     }
 }
