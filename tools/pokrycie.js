@@ -2,7 +2,7 @@
 // Pokrycie testami: wymagania (R-nn) i kod (Java — JaCoCo, JavaScript — testy end-to-end).
 // Wymaganie jest pokryte, gdy ma co najmniej jeden test, który przeszedł, z jego numerem w nazwie:
 //   Java: @DisplayName("[R-66] …"), Playwright: test("[R-66] …").
-// Użycie: node tools/pokrycie.js [--readme README.md] [--summary plik.md] [--sprawdz 100]
+// Użycie: node tools/pokrycie.js [--readme README.md] [--summary plik.md] [--katalog DIR] [--niepokryte] [--sprawdz 100]
 //   katalogi z wynikami (domyślnie jak po `mvn verify` i `npx playwright test`):
 //   --surefire server/target/surefire-reports --jacoco server/target/site/jacoco/jacoco.csv
 //   --e2e e2e/wyniki-e2e.json --js e2e/pokrycie-js/coverage-summary.json
@@ -207,7 +207,13 @@ function raport() {
     L.push("\n</details>");
   }
   const brakuje = wiersze.filter(w => w.wdrozone && !pokryte.includes(w));
-  return { md: L.join("\n"), pW, pJ, pS, brakuje, T };
+  const odznaki = {
+    wymagania: { label: "wymagania z testami", message: `${pokryte.length}/${doTestu.length} (${fmt(pW)})`, color: kolor(pW) },
+    java: { label: "kod Java", message: fmt(pJ), color: kolor(pJ) },
+    javascript: { label: "kod JavaScript", message: fmt(pS), color: kolor(pS) },
+    razem: { label: "kod razem", message: fmt(razem), color: kolor(razem) },
+  };
+  return { md: L.join("\n"), pW, pJ, pS, brakuje, T, odznaki };
 }
 
 const r = raport();
@@ -219,6 +225,15 @@ if (readme) {
   const nowy = s.includes(A) ? s.slice(0, s.indexOf(A)) + blok + s.slice(s.indexOf(B) + B.length) : s.trimEnd() + "\n\n## Pokrycie testami\n\n" + blok + "\n";
   fs.writeFileSync(f, nowy);
 }
+// --katalog DIR: pełny raport (POKRYCIE.md) i odznaki dla shields.io (DIR/odznaki/*.json) — gałąź „pokrycie” w CI
+const katalog = arg("katalog");
+if (katalog) {
+  fs.mkdirSync(path.join(katalog, "odznaki"), { recursive: true });
+  const n = niepokryte(), kiedy = new Date().toISOString().slice(0, 16).replace("T", " ");
+  fs.writeFileSync(path.join(katalog, "POKRYCIE.md"), `# Pokrycie testami\n\nStan z ${kiedy} UTC, commit \`${(process.env.GITHUB_SHA || "lokalnie").slice(0, 7)}\` na main.\n\n` + r.md +
+    (n.length ? "\n\n<details><summary><b>Niepokryte linie</b></summary>\n\n| Plik | Linie |\n|---|---|\n" + n.map(([f, z]) => `| \`${f}\` | ${z} |`).join("\n") + "\n\n</details>\n" : "\n"));
+  for (const [k, v] of Object.entries(r.odznaki)) fs.writeFileSync(path.join(katalog, "odznaki", k + ".json"), JSON.stringify(Object.assign({ schemaVersion: 1 }, v)) + "\n");
+}
 const summary = arg("summary");
 if (summary) {
   const n = niepokryte();
@@ -226,7 +241,7 @@ if (summary) {
     n.map(([f, z]) => `| \`${f}\` | ${z} |`).join("\n") + "\n\n</details>\n" : ""));
 }
 if (process.argv.includes("--niepokryte")) for (const [f, z] of niepokryte()) console.log(`NIEPOKRYTE ${f}: ${z}`);
-if (!readme && !summary) console.log(r.md);
+if (!readme && !summary && !katalog) console.log(r.md);
 console.error(`Wymagania z testami: ${fmt(r.pW)}, Java: ${fmt(r.pJ)}, JavaScript: ${fmt(r.pS)}` +
   (r.brakuje.length ? `\nBez testu: ${r.brakuje.map(w => w.id).join(", ")}` : ""));
 const prog = arg("sprawdz");

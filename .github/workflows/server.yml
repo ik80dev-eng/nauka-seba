@@ -1,15 +1,10 @@
 name: Serwer — build i testy
 
 on:
+  # bez filtra ścieżek: każdy commit (też tylko z dokumentacją) dostaje wymagane testy build i e2e,
+  # inaczej PR do chronionego main zostałby zablokowany
   push:
-    paths:
-      - "server/**"
-      - "apps/**"
-      - "index.html"
-      - "jsconfig.json"
-      - "deploy/docker/**"
-      - "e2e/**"
-      - ".github/workflows/server.yml"
+    branches-ignore: [pokrycie]   # gałąź z raportem pokrycia (zapisuje ją bot)
   workflow_dispatch:
 
 jobs:
@@ -103,8 +98,8 @@ jobs:
         run: docker logs nauka || true
 
   # Pokrycie testami: wymagania (R-nn ↔ testy, które przeszły) i kod (Java + JavaScript).
-  # Zawsze w podsumowaniu zadania; na gałęzi roboczej (nie main) bot zapisuje sekcję w README,
-  # więc trafia na main razem z PR — main jest chroniony regułami i bot nie może na niego pushować.
+  # Zawsze w podsumowaniu zadania; po zmianie na main pełny raport i odznaki trafiają na gałąź „pokrycie”
+  # (main jest chroniony, a README pokazuje odznaki z tej gałęzi przez shields.io).
   pokrycie:
     needs: [build, e2e]
     if: always()
@@ -113,8 +108,6 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
       - uses: actions/download-artifact@v4
         with:
           name: wyniki-java
@@ -131,17 +124,20 @@ jobs:
       - name: Raport pokrycia
         run: |
           ARGS="--surefire wyniki/java/surefire-reports --jacoco wyniki/java/site/jacoco/jacoco.csv --e2e wyniki/e2e/wyniki-e2e.json --js wyniki/e2e/pokrycie-js/coverage-summary.json"
+          echo "ARGS=$ARGS" >> "$GITHUB_ENV"
           node tools/pokrycie.js $ARGS --summary "$GITHUB_STEP_SUMMARY"
           node tools/pokrycie.js $ARGS --niepokryte
-          node tools/pokrycie.js $ARGS --readme README.md
-      - name: README z pokryciem na gałęzi roboczej
-        if: github.event_name == 'push' && github.ref != 'refs/heads/main' && needs.build.result == 'success' && needs.e2e.result == 'success'
+      - name: Raport i odznaki na gałęzi „pokrycie”
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          git diff --quiet README.md && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Pokrycie testami w README" README.md
-          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin HEAD:"$GITHUB_REF_NAME"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin pokrycie; then git worktree add -B pokrycie raport FETCH_HEAD; else git worktree add --orphan -b pokrycie raport; fi
+          node tools/pokrycie.js $ARGS --katalog raport
+          cd raport
+          git add -A
+          git diff --cached --quiet || git commit -m "Pokrycie testami: ${GITHUB_SHA::7}"
+          git push origin pokrycie
 
   # Obraz dla laptopa (amd64) i malinki (32-bitowy ARM). Na main trafia do ghcr.io/ik80dev-eng/nauka-server,
   # na innych gałęziach tylko sprawdzamy, że się buduje.
