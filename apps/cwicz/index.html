@@ -323,7 +323,16 @@ function playListen(it, rate, btn) {
   const t = listenText(it); if (!t) return;
   document.querySelectorAll(".lis.playing").forEach(x => x.classList.remove("playing"));
   if (btn) btn.classList.add("playing");
-  speak(t, () => btn && btn.classList.remove("playing"), rate);
+  const box = btn && btn.closest(".listen");
+  if (box) box.parentElement.querySelector(".lisErr")?.remove();
+  speak(t, () => {
+    if (btn) btn.classList.remove("playing");
+    // nie słychać: podpowiedź, co sprawdzić, i tekst nagrania, żeby dało się odpowiedzieć
+    if (speakError && box) {
+      box.insertAdjacentHTML("afterend", `<div class="hint lisErr">Nie słychać? Podgłośnij <b>multimedia</b> w telefonie i spróbuj jeszcze raz. Jeśli dalej cisza: Ustawienia → Zamiana tekstu na mowę → pobierz głos angielski. <small>(${esc(speakError)})</small></div>`);
+      box.parentElement.querySelector(".transcript")?.classList.remove("hide");
+    }
+  }, rate);
 }
 /* ---------- logika (R-52): figury, matryce 3×3, ciągi figur ----------
  * Figura: kształt + liczba + wypełnienie, np. t3e = 3 puste trójkąty; strzałka: aN / aE / aS / aW (+ wypełnienie).
@@ -395,20 +404,49 @@ const vScore = v => (/natural/i.test(v.name) ? 100 : 0) + (/online/i.test(v.name
 function loadVoices() { try { voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a)); } catch (e) { voices = []; } }
 try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {}
 const canSpeak = () => english && !!window.speechSynthesis;
+/** Ostatni błąd czytania na głos (do podpowiedzi pod przyciskiem „Posłuchaj”); "" = bez błędu. */
+let speakError = "";
+/**
+ * Czytanie na głos, odporne na kaprysy Chrome na Androidzie:
+ * - po cancel() Chrome potrafi „zgubić” od razu podane zdanie — mówimy z krótkim odstępem, gdy coś jeszcze gra;
+ * - synteza potrafi utknąć w pauzie (resume() ją budzi);
+ * - wybrany głos (często sieciowy) bywa niedostępny — wtedy druga próba bez wskazanego głosu, sam język;
+ * - gdy po chwili nic nie zaczęło mówić, ta sama druga próba.
+ */
 function speak(t, onEnd, rate = 0.9) {
   if (!canSpeak() || !t) { if (onEnd) onEnd(); return; }
-  try {
-    speechSynthesis.cancel();
-    // dłuższe teksty zdanie po zdaniu (Chrome urywa długie wypowiedzi), z krótką pauzą między nimi
-    const parts = t.split(/(?<=[.!?])\s+/).filter(Boolean);
-    parts.forEach((part, i) => {
-      const u = new SpeechSynthesisUtterance(part);
-      if (voices[0]) { u.voice = voices[0]; u.lang = voices[0].lang; } else u.lang = "en-GB";
-      u.rate = rate;
-      if (onEnd && i === parts.length - 1) { let done = false; u.onend = u.onerror = () => { if (!done) { done = true; onEnd(); } }; }
-      speechSynthesis.speak(u);
-    });
-  } catch (e) { if (onEnd) onEnd(); }
+  speakError = "";
+  const parts = t.split(/(?<=[.!?])\s+/).filter(Boolean);   // dłuższe teksty zdanie po zdaniu (Chrome urywa długie wypowiedzi)
+  let finished = false;
+  const finish = err => { if (finished) return; finished = true; if (err) speakError = err; if (onEnd) onEnd(); };
+  const go = attempt => {
+    let started = false;
+    try {
+      const busy = speechSynthesis.speaking || speechSynthesis.pending;
+      speechSynthesis.cancel();
+      setTimeout(() => {
+        try {
+          if (speechSynthesis.resume) speechSynthesis.resume();
+          parts.forEach((part, i) => {
+            const u = new SpeechSynthesisUtterance(part);
+            if (attempt === 0 && voices[0]) { u.voice = voices[0]; u.lang = voices[0].lang; } else u.lang = "en-GB";
+            u.rate = rate;
+            u.onstart = () => { started = true; };
+            u.onerror = ev => {
+              const e = /** @type {any} */ (ev).error || "błąd";
+              if (e === "interrupted" || e === "canceled") return;   // przerwane przez nas (np. kolejne „Posłuchaj”)
+              if (!started && attempt === 0) go(1); else finish(e);
+            };
+            if (i === parts.length - 1) u.onend = () => finish("");
+            speechSynthesis.speak(u);
+          });
+          // nic nie zaczęło mówić — druga próba bez wskazanego głosu; po niej poddajemy się z podpowiedzią
+          setTimeout(() => { if (!started && !finished) { if (attempt === 0) go(1); else finish("brak dźwięku"); } }, 2500);
+        } catch (e) { finish("błąd"); }
+      }, busy ? 120 : 0);
+    } catch (e) { finish("błąd"); }
+  };
+  go(0);
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let micDenied = false;

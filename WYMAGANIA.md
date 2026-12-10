@@ -875,6 +875,7 @@ Temat „Rozumienie ze słuchu”, zestawy od najkrótszych: słowa → obrazek 
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „rozumienie ze słuchu, czyli apka wypowiada tekst po ang, a dziecko musi zaznaczyć odpowiedź w postaci zdania, obrazka lub konkretnego słowa; teksty dłuższe i krótsze”
+- 2026-12-10: po zgłoszeniu rodzica „nie działa Posłuchaj” (brak dźwięku na telefonie): czytanie odporne na Chrome na Androidzie — odstęp po przerwaniu, wybudzenie syntezy, druga próba bez wybranego (często sieciowego) głosu, gdy pierwsza zawiedzie albo milczy; gdy dalej cisza — podpowiedź (głośność multimediów, głos angielski w ustawieniach) i tekst nagrania na ekranie
 
 ### R-47
 
