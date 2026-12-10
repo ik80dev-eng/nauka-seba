@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.20** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.21** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -84,6 +84,7 @@ Wersja: **0.20** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-68](#r-68) | Rodzic | Nazwa celu układa się z zaznaczonych zestawów i terminu | MOŻE | E2 | zrobione |
 | [R-69](#r-69) | Rodzic | Efekty dźwiękowe przy dobrej i złej odpowiedzi, włączane w celu | MOŻE | E2 | zrobione |
 | [R-70](#r-70) | Rodzic | Cel z pytań wg trudności 1–100 z wybranych tematów obszaru | POWINNA | E2 | zrobione |
+| [R-71](#r-71) | System | Cała funkcjonalność przez REST API: nauka i test liczone na serwerze, OpenAPI | POWINNA | E2 | w toku |
 
 ## Szczegóły
 
@@ -1362,6 +1363,26 @@ Każde pytanie w bazie ma trudność od 1 (bardzo łatwe) do 100 (bardzo trudne)
 
 Historia:
 - 2026-12-10: utworzone i zrobione na prośbę rodzica: „czy mogę automatycznie poprosić o ułożenie celu z pytań na poziomie trudności 1 (bardzo łatwe) w skali od 1 do 100 z kategorii domyślnie wszystkich lub wrzucam kategorie do zbioru tych, które będą wzięte pod uwagę”; rodzic wybrał: ocena Claude + korekta wynikami, tematy w jednym obszarze, przedział od–do
+
+### R-71
+
+**Cała funkcjonalność przez REST API**
+
+- Obszar: System (serwer, `/api`), wszystkie aplikacje
+- Priorytet: POWINNA
+- Etap: E2
+- Status: w toku (etap 1 zrobiony)
+
+Wszystko, co robią aplikacje i panel rodzica, ma być dostępne przez REST API, żeby mógł z niego korzystać inny klient (np. aplikacja na telefon, konsola) i automatyzacja (skrypty, Claude). Logikę nauki liczy serwer.
+
+1. **Nauka i test na serwerze** (`/api/nauka/{cel}`): `POST …/start?tryb=nauka|test`, `GET …` (bieżący ekran), `POST …/odpowiedz` z `{"odpowiedz": "…"}`, `POST …/dalej`, `DELETE …` (przerwij). Ekrany: `poznaj`, `pytanie`, `wynik`, `koniec`, `brak`. Zasady jak w „Ćwicz”: runda z niepoznanych (najpierw „Poznaj”), potem najsłabsze; zaliczenie po `need` dobrych z rzędu; błąd → poprawka od razu (nie liczy się) i powrót pytania po kilku innych; sposób odpowiadania z celu (wybór z opcjami, wpisywanie, zegar); sprawdzanie odpowiedzi z opcjami celu (R-56); test zablokowany do poznania puli (R-39), bez poprawki, wynik w %; zapis zdarzeń, „poznane”, gwiazdek i sesji jak z przeglądarki. Stan rundy i testu w tym samym formacie co w przeglądarce (R-53, R-66) — można zacząć w API i dokończyć w aplikacji. Wymowy (R-27) API nie sprawdza.
+2. **Brakujące operacje na danych**: zmiana celu (`PUT /api/goals/{id}`, te same zasady co tworzenie, przerwana runda przepada), usunięcie celu (`DELETE /api/goals/{id}`, postęp zostaje), usunięcie zestawu (`DELETE /api/sets/{id}`; nie generowanego i nie z aktywnego celu; zestaw startowy wraca przy starcie serwera).
+3. **Dostęp**: rodzic — HTTP Basic (login i hasło administratora, bez CSRF) albo sesja z panelu; uczeń — bez logowania, nagłówek `X-Student`.
+4. **Opis API**: OpenAPI pod `/api/docs/openapi.json`, Swagger UI pod `/api/docs`.
+5. **Etap 2** (do zrobienia): aplikacja „Ćwicz” w przeglądarce korzysta z silnika na serwerze; tryb bez sieci (R-36) do ustalenia z rodzicem.
+
+Historia:
+- 2026-12-10: utworzone na prośbę rodzica: „cała funkcjonalność apki powinna być dostępna przez restowe api”; rodzic wybrał: inny klient, automatyzacja i dokumentacja OpenAPI, logikę liczy serwer. Etap 1 zrobiony (punkty 1–4).
 
 ## Analizy
 

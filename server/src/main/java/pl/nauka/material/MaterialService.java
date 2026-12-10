@@ -78,6 +78,20 @@ public class MaterialService {
         return out;
     }
 
+    /** Nazwy aktywnych celów, które ćwiczą ten zestaw (wtedy zestawu nie usuwamy). */
+    public List<String> activeGoalsUsing(String setId) {
+        return jdbc.queryForList("SELECT name FROM goal WHERE status = 'aktywny' AND set_ids LIKE ? ORDER BY id",
+            String.class, "%\"" + setId + "\"%");
+    }
+
+    /** Usunięcie zestawu z pytaniami i ich trudnością (R-71). Postęp ucznia i historia odpowiedzi zostają. */
+    @org.springframework.transaction.annotation.Transactional
+    public boolean deleteSet(String id) {
+        jdbc.update("DELETE FROM item_difficulty WHERE set_id = ?", id);
+        jdbc.update("DELETE FROM item WHERE set_id = ?", id);
+        return jdbc.update("DELETE FROM item_set WHERE id = ?", id) > 0;
+    }
+
     public boolean topicExists(String topicId) {
         Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM topic WHERE id = ?", Integer.class, topicId);
         return n != null && n > 0;
