@@ -6,7 +6,8 @@
       "title": "Poprawka: następna runda po wznowieniu",
       "changes": [
         "Po dokończeniu rundy przerwanej na innym urządzeniu „Następna runda” zaczyna nową rundę — wcześniej wracała ta sama, już zaliczona, więc druga runda nie dawała nowych pytań",
-        "To samo dotyczyło „Jeszcze raz” po dokończeniu wznowionego testu"
+        "To samo dotyczyło „Jeszcze raz” po dokończeniu wznowionego testu",
+        "Zapis przerwanej rundy na serwerze idzie po kolei — wcześniej zdarzało się, że starszy zapis (albo „wyczyść”) doszedł później i runda nie wracała na innym urządzeniu"
       ]
     },
     {
