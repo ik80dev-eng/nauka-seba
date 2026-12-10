@@ -158,6 +158,12 @@ test("[R-27] mikrofon: cisza i błąd liczą się jako próby, brak zgody pozwal
   // drugie urządzenie bez rozpoznawania mowy
   s = await uczen(browser, "E2E mikrofon", { bezMikrofonu: true });
   await s.karta.locator("a.go").click();
+  // „Poznaj” bywa jeszcze raz, jeśli odpowiedzi z pierwszego urządzenia nie doszły jeszcze na serwer
+  await expect(s.u.locator("#introNext:visible, #typeIn:enabled:visible").first()).toBeVisible();
+  if (await s.u.locator("#introNext").isVisible()) {
+    await expect(s.u.locator("#intro .saycount")).toHaveText("Mikrofon niedostępny na tym urządzeniu — wymowa pominięta.");
+    await s.u.locator("#introNext").click();
+  }
   await s.u.fill("#typeIn", "are"); await s.u.press("#typeIn", "Enter");
   await expect(s.u.locator("#quiz .saycount")).toHaveText("Mikrofon niedostępny na tym urządzeniu — wymowa pominięta.");
   await expect(s.u.locator("#nextBtn")).toBeEnabled();
