@@ -27,12 +27,17 @@ public class ApiDocs {
                     **Rodzic** (materiał, cele, uczniowie, statystyki, obrazki, samouczki): HTTP Basic, np.
                     `curl -u rodzic:HASLO https://…/api/goals`. Bez logowania te endpointy przekierowują na /login.
 
+                    **Token (R-73)**: `POST /api/token` (HTTP Basic) → JWT ES256 ważny 15 min; potem `Authorization: Bearer <token>`.
+                    Klucze publiczne: `/.well-known/jwks.json`. Token od środka: panel rodzica → Tokeny.
+
                     **Uczeń** (nauka, postęp, ekran startowy): bez logowania; uczeń w nagłówku `X-Student` (id z `GET /api/students`).
 
                     **Nauka przez API**: `POST /api/nauka/{cel}/start` → kolejne ekrany (`poznaj`, `pytanie`, `wynik`, `koniec`);
                     `POST …/odpowiedz` z `{"odpowiedz": "…"}`, `POST …/dalej`. Zasady jak w aplikacji „Ćwicz”.
                     """))
-            .components(new Components().addSecuritySchemes("rodzic", new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic")))
-            .addSecurityItem(new SecurityRequirement().addList("rodzic"));
+            .components(new Components().addSecuritySchemes("rodzic", new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic"))
+                .addSecuritySchemes("token", new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
+            .addSecurityItem(new SecurityRequirement().addList("rodzic"))
+            .addSecurityItem(new SecurityRequirement().addList("token"));
     }
 }

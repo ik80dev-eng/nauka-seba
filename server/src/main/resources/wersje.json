@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "1.21.0",
+      "date": "2026-12-10",
+      "title": "Tokeny JWT i laboratorium tokenów",
+      "changes": [
+        "API: token JWT (ES256, 15 min) zamiast hasła dla skryptów — POST /api/token, potem Authorization: Bearer",
+        "Klucze publiczne pod /.well-known/jwks.json, rotacja klucza",
+        "Panel rodzica → 🔐 Tokeny: token od środka, weryfikacja krok po kroku z opisami i gotowe ataki do sprawdzenia"
+      ]
+    },
+    {
       "version": "1.20.0",
       "date": "2026-12-10",
       "title": "Klocki i bloki",
