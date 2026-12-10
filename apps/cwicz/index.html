@@ -837,13 +837,13 @@ function answer(v, btn) {
   if (cur.fixing) {
     if (!ok) {
       if (btn) btn.classList.add("badc");
-      else if (isSetQ(cur)) { $("fb").querySelector(".again")?.remove(); $("fb").insertAdjacentHTML("beforeend", `<small class="again"><b>Jeszcze nie — zegar pokazuje ${esc(v)}.</b> Porównaj z małym zegarem powyżej.</small>`); }
+      else if (isSetQ(cur)) { $("fb").querySelector(".again")?.remove(); $("fb").insertAdjacentHTML("beforeend", `<small class="again"><b>Jeszcze nie — zegar pokazuje ${esc(v)}.</b> Porównaj z małym zegarem powyżej.</small>`); pokazWynik(); }
       return;
     }
     if (btn) btn.classList.add("good");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb ok"; $("fb").textContent = "Tak, teraz dobrze. Wróci jeszcze za chwilę.";
-    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(true);
+    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(true); pokazWynik();
     return;
   }
   // pierwsza próba: liczy się do postępu
@@ -861,7 +861,7 @@ function answer(v, btn) {
     $("fb").className = "fb " + (ok ? "ok" : "no");
     $("fb").innerHTML = ok ? "Dobrze!" + spellNote(v) : `Źle. Poprawnie: <b>${optHtml(cur.answers[0])}</b>` + (isSetQ(cur) ? `<small>Twój zegar: ${esc(v)}</small>` + ansClock(cur) : btn ? "" : (w => w ? `<small>${w}</small>` : "")(whyWrong(v)));
     $("fb").classList.remove("hide");
-    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer();
+    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(); pokazWynik();
     return;
   }
   G.asked++;
@@ -888,7 +888,18 @@ function answer(v, btn) {
     if (!$("typeForm").classList.contains("hide")) { $("typeIn").value = ""; $("typeIn").focus(); }
     else $("choices").querySelectorAll("button").forEach(b => { if (!isRight(b.dataset.v)) b.disabled = true; });
   }
-  $("fb").classList.remove("hide");
+  $("fb").classList.remove("hide");  pokazWynik();
+}
+
+/**
+ * Po odpowiedzi pokazuje wynik i „Dalej →” (albo samą podpowiedź przy poprawce). Na telefonie duży zegar (R-67)
+ * spychał je pod ekran i wyglądało, że po dobrej odpowiedzi nic się nie dzieje.
+ */
+function pokazWynik() {
+  requestAnimationFrame(() => {
+    const cel = $("nextBtn").classList.contains("hide") ? $("fb") : $("nextBtn");
+    if (!cel.classList.contains("hide")) cel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
 }
 
 function lockInputs() {

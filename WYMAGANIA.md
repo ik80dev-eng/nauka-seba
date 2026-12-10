@@ -1304,6 +1304,7 @@ Rodzic może pisać własne pytania tym znacznikiem (opis w panelu: Materiał �
 
 Historia:
 - 2026-12-09: utworzone i zrobione na prośbę rodzica: „dodaj wariant testu data czas, gdzie uczeń musi ustawić wskazówki na zegarze na konkretny czas lub na różnicę, np. za 2 h i 30 min”
+- 2026-12-10: poprawka po zgłoszeniu rodzica „po poprawnej odpowiedzi tu się nic nie zmienia”: na telefonie wynik i „Dalej →” były pod dużym zegarem, poza ekranem — teraz strona sama do nich przewija (dotyczy wszystkich pytań w „Ćwicz”)
 
 ### R-68
 

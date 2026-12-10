@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "1.17.1",
+      "date": "2026-12-10",
+      "title": "Widać „Dalej” po ustawieniu zegara",
+      "changes": [
+        "„Ćwicz”: po odpowiedzi strona sama przewija do wyniku i przycisku „Dalej →” — na telefonie były schowane pod dużym zegarem"
+      ]
+    },
+    {
       "version": "1.17.0",
       "date": "2026-12-10",
       "title": "Dźwięki przy odpowiedziach",
