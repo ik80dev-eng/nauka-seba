@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.21** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.22** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -85,6 +85,7 @@ Wersja: **0.21** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-69](#r-69) | Rodzic | Efekty dźwiękowe przy dobrej i złej odpowiedzi, włączane w celu | MOŻE | E2 | zrobione |
 | [R-70](#r-70) | Rodzic | Cel z pytań wg trudności 1–100 z wybranych tematów obszaru | POWINNA | E2 | zrobione |
 | [R-71](#r-71) | System | Cała funkcjonalność przez REST API: nauka i test liczone na serwerze, OpenAPI | POWINNA | E2 | w toku |
+| [R-72](#r-72) | Uczeń | Wygląd „klocki i bloki”: niebo z kanciastymi chmurami, ziemia z bloków, karty i przyciski jak klocki | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1383,6 +1384,20 @@ Wszystko, co robią aplikacje i panel rodzica, ma być dostępne przez REST API,
 
 Historia:
 - 2026-12-10: utworzone na prośbę rodzica: „cała funkcjonalność apki powinna być dostępna przez restowe api”; rodzic wybrał: inny klient, automatyzacja i dokumentacja OpenAPI, logikę liczy serwer. Etap 1 zrobiony (punkty 1–4).
+
+### R-72
+
+**Wygląd „klocki i bloki” w aplikacjach ucznia**
+
+- Obszar: Uczeń (ekran startowy i wszystkie aplikacje; panel rodzica bez zmian)
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Tło i wygląd w klimacie gier z klockami i budowania z bloków, które lubi Sebastian: niebo z kanciastymi, pikselowymi chmurami (w nocy — granatowe niebo z gwiazdami), na dole ekranu pas trawy i ziemi z pikselowych bloków, karty jak płaskie klocki z rzędem wypustek u góry, zielone przyciski z wypustkami i kanciastymi rogami. Wszystkie grafiki są własne (SVG w kodzie) — bez logo, nazw i postaci z gier ani zestawów klocków. Jeden wspólny arkusz `apps/wspolne/motyw.css`, dołączany do każdej aplikacji ucznia (także w instalacji na Windows). Treść przewija się nad ziemią, nic nie zasłania przycisków.
+
+Historia:
+- 2026-12-10: utworzone i zrobione na prośbę rodzica: „tło, warstwa wizualna u Sebka powinna mieć tematykę LEGO i Minecraft”
 
 ## Analizy
 

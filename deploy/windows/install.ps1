@@ -37,6 +37,10 @@ $desktop = [Environment]::GetFolderPath('Desktop')
 $start   = Join-Path ([Environment]::GetFolderPath('Programs')) 'Aplikacje Sebastiana'
 New-Item -ItemType Directory -Force -Path $start | Out-Null
 
+# R-72: wspólny motyw (klocki i bloki) — aplikacje wczytują go z ..\wspolne\motyw.css
+New-Item -ItemType Directory -Force -Path (Join-Path $dest 'wspolne') | Out-Null
+Copy-Item -Path (Join-Path $repo 'apps\wspolne\motyw.css') -Destination (Join-Path $dest 'wspolne') -Force -ErrorAction SilentlyContinue
+
 foreach ($a in $apps) {
     $srcFile = Join-Path $repo ("apps\" + $a.Dir + "\index.html")
     if (-not (Test-Path $srcFile)) { Write-Host "  Brak pliku: $srcFile" -ForegroundColor Yellow; continue }
