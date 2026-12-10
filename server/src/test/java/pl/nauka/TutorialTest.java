@@ -2,6 +2,7 @@ package pl.nauka;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -64,6 +65,7 @@ class TutorialTest {
     }
 
     @Test
+    @DisplayName("[R-61][R-62] rodzic wgrywa samouczek, uczeń pobiera")
     void parentUploadsAndStudentDownloads() throws Exception {
         // uczeń nie może zakładać kategorii
         mvc.perform(post("/api/samouczki/kategorie").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"x\"}"))
@@ -123,6 +125,7 @@ class TutorialTest {
     }
 
     @Test
+    @DisplayName("[R-65] złe typy i rozmiary plików odrzucone")
     void rejectsWrongFiles() throws Exception {
         long k = id(post("/api/samouczki/kategorie").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Listy\"}"));
         long t = id(post("/api/samouczki").contentType(MediaType.APPLICATION_JSON).content("{\"categoryId\":" + k + ",\"title\":\"Lista zakupów\"}"));

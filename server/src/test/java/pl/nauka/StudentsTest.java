@@ -1,5 +1,6 @@
 package pl.nauka;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -35,6 +36,7 @@ class StudentsTest {
     }
 
     @Test
+    @DisplayName("[R-51] każdy uczeń ma osobne cele, postęp i statystyki")
     void eachStudentHasOwnGoalsProgressAndStats() throws Exception {
         // pierwszy uczeń (z instalacji) i nowa uczennica
         mvc.perform(json(post("/api/student/name"), "{\"name\":\"Seba\"}")).andExpect(jsonPath("$.id").value(1));

@@ -1,8 +1,8 @@
 // R-66: test przerwany na tablecie dokończony na komputerze; nauka w międzyczasie kasuje przerwany test.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./fixtury");
 const h = require("./pomocnicze");
 
-test("przerwany test → dokończenie na innym urządzeniu; nauka kasuje przerwany test", async ({ browser }) => {
+test("[R-66] przerwany test → dokończenie na innym urządzeniu; nauka kasuje przerwany test", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
   await h.ustawCel(rodzic, { nazwa: "E2E wznowienie", obszar: "angielski", zestawy: ["be"], pytan: 3, powtorek: 1,
@@ -57,24 +57,39 @@ test("przerwany test → dokończenie na innym urządzeniu; nauka kasuje przerwa
 
 // Błąd z 1.14.0: po dokończeniu rundy wznowionej z serwera „Następna runda” wczytywała tę samą, już zaliczoną rundę
 // (aplikacja trzymała w pamięci stan z serwera sprzed wejścia na stronę), więc druga runda nie dawała nowych pytań.
-test("runda dokończona na innym urządzeniu → „Następna runda” jest nowa", async ({ browser }) => {
+test("[R-53][R-66] runda dokończona na innym urządzeniu → „Następna runda” jest nowa; zapisy stanu docierają po kolei", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
-  await h.ustawCel(rodzic, { nazwa: "E2E następna runda", obszar: "angielski", zestawy: ["be"], pytan: 3, powtorek: 1, nauka: "wpisywanie" });
+  await h.nowyZestaw(rodzic, "e2e-wznowienie", "jeden = one\ndwa = two\ntrzy = three");
+  await h.ustawCel(rodzic, { nazwa: "E2E następna runda", obszar: "angielski", zestawy: ["e2e-wznowienie"], powtorek: 1, nauka: "wpisywanie" });
 
-  // tablet: zaczyna rundę i ją przerywa po pierwszym kroku
+  // tablet: zaczyna rundę i ją przerywa po dwóch krokach „Poznaj”; pierwszy zapis stanu dociera z opóźnieniem
   const tablet = await (await browser.newContext()).newPage();
   let karta = await h.startUcznia(tablet, "Sebastian", "E2E następna runda");
-  const ans = await h.odpowiedzi(tablet, h.goalIdZ(await karta.locator("a.go").getAttribute("href")));
-  const zapis = tablet.waitForResponse(r => r.url().includes("/api/wznowienie") && r.request().method() === "PUT");
+  const goalId = h.goalIdZ(await karta.locator("a.go").getAttribute("href"));
+  const ans = await h.odpowiedzi(tablet, goalId);
+  let pierwszy = true;
+  await tablet.route("**/api/wznowienie", async r => {
+    if (r.request().method() === "PUT" && pierwszy) { pierwszy = false; await new Promise(ok => setTimeout(ok, 1500)); }
+    await r.continue();
+  });
   await karta.locator("a.go").click();
-  await zapis;
+  await tablet.locator("#introNext").click();
+  await expect(tablet.locator("#introCount")).toHaveText("nowe pytanie 2 z 3");
+  // na serwerze ma zostać najnowszy stan (drugie pytanie „Poznaj”), nie starszy, który doszedł później
+  await expect.poll(async () => {
+    const r = await (await tablet.request.get("/api/wznowienie?goal=" + goalId)).json();
+    return r.runda && r.runda.introAt;
+  }, { timeout: 10_000 }).toBe(1);
+  await tablet.waitForTimeout(2000);
+  expect((await (await tablet.request.get("/api/wznowienie?goal=" + goalId)).json()).runda.introAt).toBe(1);
 
   // komputer: wznawia, kończy rundę, „Następna runda” zaczyna od zera
   const komputer = await (await browser.newContext()).newPage();
   karta = await h.startUcznia(komputer, "Sebastian", "E2E następna runda");
   await karta.locator("a.go").click();
   await expect(komputer.locator("#resumeNote")).toContainText("Wracasz do przerwanej rundy");
+  await expect(komputer.locator("#introCount")).toHaveText("nowe pytanie 2 z 3");
   await h.odpowiadajDoKonca(komputer, ans);
   await komputer.locator("#againBtn").click();
   await expect(komputer.locator("#scrPlay")).toBeVisible();

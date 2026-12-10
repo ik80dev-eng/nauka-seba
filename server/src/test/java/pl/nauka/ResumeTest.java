@@ -1,6 +1,7 @@
 package pl.nauka;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -40,6 +41,7 @@ class ResumeTest {
     }
 
     @Test
+    @DisplayName("[R-53][R-66] przerwana runda i test przechodzą między urządzeniami")
     void testAndRoundMoveBetweenDevices() throws Exception {
         String r = mvc.perform(post("/api/goals").with(csrf()).with(user("rodzic").roles("ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON)

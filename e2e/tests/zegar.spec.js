@@ -1,5 +1,5 @@
 // R-67: uczeń ustawia wskazówki zegara — nauka z błędem i poprawką, potem test.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./fixtury");
 const h = require("./pomocnicze");
 
 test.describe.configure({ mode: "serial" });
@@ -29,7 +29,7 @@ async function ustawiajDoKonca(page, ans) {
   throw new Error("Ćwiczenie się nie skończyło");
 }
 
-test("ustaw zegar: zła godzina → poprawny zegar i poprawka → test 100%", async ({ browser }) => {
+test("[R-67][R-43] ustaw zegar: zła godzina → poprawny zegar i poprawka → test 100%", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
   await h.ustawCel(rodzic, { nazwa: "E2E zegar", obszar: "matematyka", zestawy: ["cz-ustaw"], pytan: 2, powtorek: 1,

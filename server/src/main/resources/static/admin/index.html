@@ -330,7 +330,17 @@ function renderGoals() {
       .sort((a, b) => STATUS_ORDER[a.goal.status] - STATUS_ORDER[b.goal.status] || b.goal.id - a.goal.id);
     const filtered = words.length || st || ar;
     $("gCount").textContent = goalsAll.length ? (filtered ? `Pokazano ${goals.length} z ${goalsAll.length} celów` : `Wszystkich celów: ${goalsAll.length}`) : "";
-    const hl = t => { let h = esc(t); for (const w of words) h = h.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`); return h; };
+    // podświetlenie bez rozróżniania polskich znaków: „zolwie” podświetla „Żółwie” (porównanie po literze, zapis oryginalny)
+    const hl = t => {
+      const znaki = [...String(t)], f = znaki.map(fold), gdzie = [];
+      f.forEach((x, i) => { for (let j = 0; j < x.length; j++) gdzie.push(i); });
+      const plaski = f.join(""), on = znaki.map(() => false);
+      for (const w of words) for (let p = plaski.indexOf(w); p >= 0; p = plaski.indexOf(w, p + 1))
+        for (let j = p; j < p + w.length; j++) on[gdzie[j]] = true;
+      let h = "";
+      znaki.forEach((c, i) => { h += (on[i] && !on[i - 1] ? "<mark>" : "") + esc(c) + (on[i] && !on[i + 1] ? "</mark>" : ""); });
+      return h;
+    };
     $("goalList").innerHTML = !goalsAll.length ? '<p class="soft">Nie ma jeszcze żadnego celu. Uczeń zobaczy prośbę o ustawienie materiału.</p>'
       : !goals.length ? `<p class="soft">Żaden cel nie pasuje do wyszukiwania. ${st ? "Spróbuj „Wszystkie stany”." : ""}</p>`
       : goals.map(v => {

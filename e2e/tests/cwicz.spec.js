@@ -1,0 +1,180 @@
+// Aplikacja „Ćwicz” (cel od rodzica): wymowa, praca bez serwera, kolejność i długość rundy, sprawdzanie odpowiedzi, słuchanie.
+const { test, expect } = require("./fixtury");
+const h = require("./pomocnicze");
+
+test.describe.configure({ mode: "serial" });
+
+/** Uczeń w nowym kontekście przeglądarki (osobne urządzenie); mowa = lektor i mikrofon na niby. */
+async function uczen(browser, { mowa } = {}) {
+  const ctx = await browser.newContext();
+  if (mowa) await ctx.addInitScript(h.mowaNaNiby);
+  return ctx.newPage();
+}
+/** Plan rozpoznawania mowy na kolejne próby (przeżywa przejście na inną stronę w tej samej karcie). */
+const planMowy = (page, plan) => page.evaluate(p => sessionStorage.setItem("__plan", JSON.stringify(p)), plan);
+
+test("[R-27] wymóg wymowy: „Dalej” czeka na rozpoznane zdanie, po N nieudanych próbach można iść dalej", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.nowyZestaw(rodzic, "e2e-wymowa", "I ___ happy. = am | is, are ; ja jestem szczęśliwy");
+  await h.ustawCel(rodzic, { nazwa: "E2E wymowa", obszar: "angielski", zestawy: ["e2e-wymowa"], pytan: 1, powtorek: 1, nauka: "wpisywanie", wymowa: 2 });
+
+  const u = await uczen(browser, { mowa: true });
+  const karta = await h.startUcznia(u, "Sebastian", "E2E wymowa");
+  const ans = await h.odpowiedzi(u, h.goalIdZ(await karta.locator("a.go").getAttribute("href")));
+  // „Poznaj”: najpierw źle, potem dobrze; po odpowiedzi: dwa razy źle → można iść dalej
+  await planMowy(u, ["zle", "dobrze", "zle", "zle"]);
+  await karta.locator("a.go").click();
+  await expect(u.locator("#intro .saycount")).toHaveText("Wymowa rozpoznana ✓ Możesz iść dalej.");
+  await expect(u.locator("#introNext")).toBeEnabled();
+  await u.locator("#introNext").click();
+
+  const key = await u.locator("#quiz").getAttribute("data-item");
+  await u.fill("#typeIn", ans.get(key));
+  await u.press("#typeIn", "Enter");
+  await expect(u.locator("#quiz .saycount")).toHaveText("Nie udało się rozpoznać w 2 próbach — możesz iść dalej.");
+  expect(await u.evaluate(() => window.__proby)).toEqual(["zle", "dobrze", "zle", "zle"]);
+  await u.locator("#nextBtn").click();
+  await expect(u.locator("#endInfo")).toContainText("Wymowa: rozpoznane 1 z 2 zdań, po 2 próbach dalej: 1.");
+});
+
+test("[R-36] bez serwera: odpowiedzi czekają w kolejce i wysyłają się po powrocie; start działa na ostatnio pobranym materiale", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.nowyZestaw(rodzic, "e2e-offline", "kot = cat\npies = dog");
+  await h.ustawCel(rodzic, { nazwa: "E2E offline", obszar: "angielski", zestawy: ["e2e-offline"], pytan: 2, powtorek: 1, nauka: "wpisywanie" });
+
+  const u = await uczen(browser);
+  let karta = await h.startUcznia(u, "Sebastian", "E2E offline");
+  const ans = await h.odpowiedzi(u, h.goalIdZ(await karta.locator("a.go").getAttribute("href")));
+
+  // serwer nie przyjmuje odpowiedzi (laptop uśpiony) — ćwiczenie działa dalej
+  const nie = r => r.abort();
+  await u.route("**/api/events", nie);
+  await u.route("**/api/sessions", nie);
+  await karta.locator("a.go").click();
+  await h.odpowiadajDoKonca(u, ans);
+  const kolejka = await u.evaluate(() => JSON.parse(localStorage.getItem("nauka-kolejka-v1")));
+  expect(kolejka.events.length).toBeGreaterThanOrEqual(2);
+  expect(kolejka.sessions.length).toBe(1);
+
+  // serwer wraca: powrót na start najpierw wysyła kolejkę
+  await u.unroute("**/api/events", nie);
+  await u.unroute("**/api/sessions", nie);
+  await u.click("#homeBtn"); await u.waitForURL(/\/$/);
+  karta = await h.startUcznia(u, "Sebastian", "E2E offline");
+  await expect(karta).toContainText("Poznane w trybie nauki: 2 z 2");
+  expect(await u.evaluate(() => JSON.parse(localStorage.getItem("nauka-kolejka-v1")).events.length)).toBe(0);
+
+  // serwer niedostępny: start pokazuje ostatnio pobrany cel z informacją
+  await u.route("**/api/**", nie);
+  await u.reload();
+  await expect(u.locator("#goals .note")).toContainText("Serwer jest niedostępny");
+  await expect(u.locator("section.goal", { hasText: "E2E offline" })).toBeVisible();
+  await u.unroute("**/api/**", nie);
+});
+
+test("[R-55] po kolei: nowe pytania i runda w kolejności materiału, długość rundy, długość i kolejność testu", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.nowyZestaw(rodzic, "e2e-kolejnosc", "jeden = one\ndwa = two\ntrzy = three\ncztery = four");
+  await h.ustawCel(rodzic, { nazwa: "E2E kolejność", obszar: "angielski", zestawy: ["e2e-kolejnosc"], pytan: 4, powtorek: 1, nauka: "wpisywanie", test: "wpisywanie",
+    kolejnosc: "kolejno", runda: 2, testPytan: 3, kolejnoscTestu: "kolejno", testOdRazu: true });
+
+  const u = await uczen(browser);
+  let karta = await h.startUcznia(u, "Sebastian", "E2E kolejność");
+  const goalId = h.goalIdZ(await karta.locator("a.go").getAttribute("href"));
+  const ans = await h.odpowiedzi(u, goalId);
+  const kolejnosc = [...ans.keys()];
+
+  await karta.locator("a.go").click();
+  await expect(u.locator("#introCount")).toHaveText("nowe pytanie 1 z 2");
+  await u.locator("#introNext").click();
+  await u.locator("#introNext").click();
+  await expect(u.locator("#status")).toHaveText("Runda: 0 z 2 pytań zaliczone (każde 1× pod rząd)");
+  const widziane = [];
+  for (let i = 0; i < 2; i++) {
+    const key = await u.locator("#quiz").getAttribute("data-item");
+    widziane.push(key);
+    await u.fill("#typeIn", ans.get(key)); await u.press("#typeIn", "Enter");
+    await u.locator("#nextBtn").click();
+  }
+  expect(widziane).toEqual(kolejnosc.slice(0, 2));
+  await expect(u.locator("#endInfo")).toContainText("Poznane w trybie nauki: 2 z 4");
+  await u.click("#homeBtn"); await u.waitForURL(/\/$/);
+
+  // test: 3 pytania po kolei jak w materiale
+  karta = await h.startUcznia(u, "Sebastian", "E2E kolejność");
+  await karta.getByText("Zrób test").click();
+  const wTescie = [];
+  for (let i = 1; i <= 3; i++) {
+    await expect(u.locator("#status")).toHaveText(`Test: pytanie ${i} z 3`);
+    const key = await u.locator("#quiz").getAttribute("data-item");
+    wTescie.push(key);
+    await u.fill("#typeIn", ans.get(key)); await u.press("#typeIn", "Enter");
+    await u.locator("#nextBtn").click();
+  }
+  expect(wTescie).toEqual(kolejnosc.slice(0, 3));
+  await expect(u.locator("#endScore")).toHaveText("100%");
+});
+
+test("[R-56][R-10] literówka i odpowiedź bez polskich liter zaliczone z pokazaniem pisowni; „zawsze wybór”", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.ustawCel(rodzic, { nazwa: "E2E pisownia", obszar: "angielski", zestawy: ["zw"], powtorek: 1, nauka: "wpisywanie", literowka: true });
+
+  const u = await uczen(browser);
+  let karta = await h.startUcznia(u, "Sebastian", "E2E pisownia");
+  const ans = await h.odpowiedzi(u, h.goalIdZ(await karta.locator("a.go").getAttribute("href")));
+  await karta.locator("a.go").click();
+  const bezOgonkow = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l");
+  let polskie = 0, literowki = 0;
+  for (let n = 0; n < 40; n++) {
+    await expect(u.locator("#introNext:visible, #typeIn:enabled:visible, #scrEnd:visible").first()).toBeVisible();
+    if (await u.locator("#scrEnd").isVisible()) break;
+    if (await u.locator("#introNext").isVisible()) { await u.locator("#introNext").click(); continue; }
+    const dobra = ans.get(await u.locator("#quiz").getAttribute("data-item"));
+    let wpis = dobra;
+    if (bezOgonkow(dobra) !== dobra) { wpis = bezOgonkow(dobra); polskie++; }
+    else if (dobra.length >= 4) { wpis = dobra.slice(0, -2) + dobra.at(-1) + dobra.at(-2); literowki++; }   // dwie litery zamienione miejscami
+    await u.fill("#typeIn", wpis); await u.press("#typeIn", "Enter");
+    await expect(u.locator("#fb.ok")).toBeVisible();
+    if (wpis !== dobra) await expect(u.locator("#fb")).toContainText(`Pisze się: ${dobra}`);
+    await u.locator("#nextBtn").click();
+  }
+  expect(polskie).toBeGreaterThan(0);
+  expect(literowki).toBeGreaterThan(0);
+
+  // „zawsze wybór”: przyciski zamiast pola do wpisywania
+  await h.nowyZestaw(rodzic, "e2e-wybor", "He ___ tall. = is | am, are");
+  await h.ustawCel(rodzic, { nazwa: "E2E wybór", obszar: "angielski", zestawy: ["e2e-wybor"], pytan: 1, powtorek: 1, nauka: "wybor" });
+  await u.goto("/");
+  karta = await h.startUcznia(u, "Sebastian", "E2E wybór");
+  await karta.locator("a.go").click();
+  await u.locator("#introNext").click();
+  await expect(u.locator("#choices button.choice")).toHaveCount(3);
+  await expect(u.locator("#typeForm")).toBeHidden();
+});
+
+test("[R-46] rozumienie ze słuchu: tekst czytany, ukryty do odpowiedzi, odpowiedź obrazkiem", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.ustawCel(rodzic, { nazwa: "E2E słuchanie", obszar: "angielski", zestawy: ["sl-slowa"], pytan: 1, powtorek: 1 });
+
+  const u = await uczen(browser, { mowa: true });
+  const karta = await h.startUcznia(u, "Sebastian", "E2E słuchanie");
+  const ans = await h.odpowiedzi(u, h.goalIdZ(await karta.locator("a.go").getAttribute("href")));
+  await karta.locator("a.go").click();
+  // „Poznaj”: tekst nagrania widoczny i czytany
+  await expect(u.locator("#introQ")).toContainText("Co słyszysz?");
+  await expect.poll(() => u.evaluate(() => window.__lektor.length)).toBeGreaterThan(0);
+  await u.locator("#introNext").click();
+  // pytanie: tekst ukryty, wybór obrazka
+  await expect(u.locator("#q .transcript")).toBeHidden();
+  const key = await u.locator("#quiz").getAttribute("data-item");
+  await expect(u.locator("#choices button.choice")).toHaveCount(4);
+  await expect(u.locator("#choices img").first()).toBeVisible();
+  await u.locator(`#choices button.choice[data-v="${ans.get(key)}"]`).click();
+  await expect(u.locator("#fb.ok")).toBeVisible();
+  await expect(u.locator("#q .transcript")).toBeVisible();
+});

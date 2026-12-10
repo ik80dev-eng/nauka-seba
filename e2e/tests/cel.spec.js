@@ -1,10 +1,10 @@
 // R-57: najważniejsze scenariusze od rodzica do ucznia, w prawdziwej przeglądarce.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./fixtury");
 const h = require("./pomocnicze");
 
 test.describe.configure({ mode: "serial" });
 
-test("cel → nauka całego materiału → test → wynik na starcie i w statystykach", async ({ browser }) => {
+test("[R-25][R-37][R-38][R-39][R-49][R-50][R-54][R-57][R-59] cel → nauka całego materiału → test → wynik na starcie i w statystykach", async ({ browser }) => {
   // rodzic ustawia cel suwakami: 3 pytania, zaliczenie po 1 dobrej odpowiedzi, odpowiedzi wpisywane
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
@@ -43,7 +43,7 @@ test("cel → nauka całego materiału → test → wynik na starcie i w statyst
   expect(st.tests[0].pct).toBe(100);
 });
 
-test("wielkie litery liczą się, gdy rodzic tak ustawi → podpowiedź „Prawie!”", async ({ browser }) => {
+test("[R-56] wielkie litery liczą się, gdy rodzic tak ustawi → podpowiedź „Prawie!”", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
   await h.ustawCel(rodzic, { nazwa: "E2E litery", obszar: "angielski", zestawy: ["be"], pytan: 1, powtorek: 1,

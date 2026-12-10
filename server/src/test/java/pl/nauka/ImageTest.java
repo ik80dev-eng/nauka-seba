@@ -1,5 +1,6 @@
 package pl.nauka;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -42,6 +43,7 @@ class ImageTest {
     static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0, 0, 0, 13, 'I', 'H', 'D', 'R'};
 
     @Test
+    @DisplayName("[R-43] rodzic wgrywa obrazek, uczeń go widzi")
     void parentUploadsImageAndStudentSeesIt() throws Exception {
         MockMultipartFile kot = new MockMultipartFile("file", "Mój Kot (1).PNG", "image/png", PNG);
         mvc.perform(multipart("/api/obrazy").file(kot).with(csrf()))
@@ -61,6 +63,7 @@ class ImageTest {
     }
 
     @Test
+    @DisplayName("[R-43] serwer odrzuca SVG i pliki udające obrazki")
     void rejectsSvgAndFakeImages() throws Exception {
         mvc.perform(multipart("/api/obrazy").file(new MockMultipartFile("file", "x.svg", "image/svg+xml", "<svg/>".getBytes()))
                 .with(csrf()).with(user("rodzic").roles("ADMIN")))
