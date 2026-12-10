@@ -30,9 +30,36 @@ const WSKAZNIKI = [
     jak: "Pokazuje, czy materiał już „siedzi”, a nie tylko był kiedyś przerobiony. Liczą się wszystkie odpowiedzi z ostatniego tygodnia." }
 ];
 
+const ZESTAW = /** @type {[string, string, string]} */ (["zestaw", "zestawy", "zestawów"]);
+const MAX_NAZWA = 70;
+
+/**
+ * Nazwa celu ułożona z zaznaczenia (R-68): cały temat (≥ 2 zestawy) → nazwa tematu, inaczej nazwy zestawów;
+ * za długie → pierwsza część i „+ N zestawów”; z terminem → „ (do 15.12)”.
+ * @param {{ name: string, sets: { id: string, name: string }[] }[]} tematy  @param {string[]} zazn  @param {string} termin
+ */
+export function nazwaZZaznaczenia(tematy, zazn, termin) {
+  /** @type {{ nazwa: string, ile: number }[]} */
+  const czesci = [];
+  for (const t of tematy) {
+    const wybrane = t.sets.filter(z => zazn.includes(z.id));
+    if (!wybrane.length) continue;
+    if (wybrane.length === t.sets.length && t.sets.length > 1) czesci.push({ nazwa: t.name, ile: wybrane.length });
+    else wybrane.forEach(z => czesci.push({ nazwa: z.name, ile: 1 }));
+  }
+  if (!czesci.length) return "";
+  let nazwa = czesci.map(c => c.nazwa).join(", ");
+  if (nazwa.length > MAX_NAZWA && czesci.length > 1) {
+    const reszta = czesci.slice(1).reduce((a, c) => a + c.ile, 0);
+    nazwa = `${czesci[0].nazwa} + ${ile(reszta, ZESTAW)}`;
+  }
+  const d = /^\d{4}-(\d{2})-(\d{2})$/.exec(termin || "");
+  return d ? `${nazwa} (do ${d[2]}.${d[1]})` : nazwa;
+}
+
 /** Stan nowego formularza: wartości domyślne jak w dotychczasowym panelu. */
 const nowyStan = area => ({
-  area, name: "", sets: /** @type {string[]} */ ([]), pool: null, need: 3, level: 3, learnFirst: true,
+  area, name: "", nameAuto: true, sets: /** @type {string[]} */ ([]), pool: null, need: 3, level: 3, learnFirst: true,
   learnOrder: DOMYSLNE_OPCJE.learnOrder, roundSize: DOMYSLNE_OPCJE.roundSize,
   testLen: DOMYSLNE_OPCJE.testLen, testOrder: DOMYSLNE_OPCJE.testOrder,
   answerLearn: DOMYSLNE_OPCJE.answerLearn, typeFrom: DOMYSLNE_OPCJE.typeFromLevel, answerTest: DOMYSLNE_OPCJE.answerTest,
@@ -89,10 +116,13 @@ function FormularzCelu({ tree, studentId, api, poZapisie }) {
   const tMax = Math.max(1, cnt || 1), tl = Math.min(s.testLen, tMax), tAll = cnt && tl >= tMax;
   const angielski = s.area === "angielski";
   const lvl = s.level, need = s.need, rnd = s.roundSize, tf = s.typeFrom;
+  // R-68: dopóki rodzic nie wpisze własnej, nazwa układa się z zaznaczonych zestawów i terminu
+  const auto = nazwaZZaznaczenia(area ? area.topics : [], s.sets, s.due);
+  const nazwa = s.nameAuto ? auto : s.name;
 
   async function zapisz() {
     const targets = Object.fromEntries(WSKAZNIKI.map(t => [t.id, s.targets[t.id].on ? s.targets[t.id].v : null]));
-    const body = { studentId: +studentId(), areaId: s.area, name: s.name.trim(), setIds: s.sets,
+    const body = { studentId: +studentId(), areaId: s.area, name: nazwa.trim() || auto, setIds: s.sets,
       poolSize: all ? null : poolV, need, masteredLevel: lvl, learnFirst: s.learnFirst,
       options: { learnOrder: s.learnOrder, roundSize: rnd, testOrder: s.testOrder, testLen: tAll ? NIESKONCZENIE : tl,
         answerLearn: s.answerLearn, typeFromLevel: tf, answerTest: s.answerTest,
@@ -100,7 +130,7 @@ function FormularzCelu({ tree, studentId, api, poZapisie }) {
       sayTries: s.sayOn && angielski ? s.sayTries : 0, targets, dueDate: s.due || null };
     if (!body.name) return setMsg({ t: "Wpisz nazwę celu", ok: false });
     if (!body.setIds.length) return setMsg({ t: "Zaznacz co najmniej jeden zestaw", ok: false });
-    try { await api("POST", "/api/goals", body); setMsg({ t: "Cel ustawiony", ok: true }); zmien({ name: "" }); poZapisie(); }
+    try { await api("POST", "/api/goals", body); setMsg({ t: "Cel ustawiony", ok: true }); zmien({ name: "", nameAuto: true }); poZapisie(); }
     catch (e) { setMsg({ t: e.message, ok: false }); }
   }
 
@@ -118,7 +148,11 @@ function FormularzCelu({ tree, studentId, api, poZapisie }) {
           ${tree.map(a => html`<option value=${a.id}>${a.name}</option>`)}
         </select></div>
       <div><label for="gName">Nazwa celu</label>
-        <input id="gName" placeholder="np. Sprawdzian: do / does" value=${s.name} onInput=${e => zmien({ name: e.currentTarget.value })} /></div>
+        <input id="gName" placeholder="ułoży się z zaznaczonych zestawów" value=${nazwa}
+          onInput=${e => { const v = e.currentTarget.value; zmien({ name: v, nameAuto: false }); }} />
+        <p class="soft" id="gNameHint" style="margin:4px 0 0;font-size:14px">${s.nameAuto
+          ? (nazwa ? "Ułożona z zaznaczenia — możesz ją zmienić." : "Zaznacz zestawy — nazwa ułoży się sama.")
+          : html`${nazwa.trim() ? "Twoja nazwa." : "Puste pole = nazwa z zaznaczenia."} <a href="#" onClick=${e => { e.preventDefault(); zmien({ name: "", nameAuto: true }); }}>Ułóż z zaznaczenia</a>`}</p></div>
     </div>
     <label>Zakres materiału</label>
     <div id="gSets">

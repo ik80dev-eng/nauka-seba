@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.16.0",
+      "date": "2026-12-10",
+      "title": "Nazwa celu sama się układa",
+      "changes": [
+        "Panel rodzica: nazwa celu układa się z zaznaczonych zestawów (cały temat → nazwa tematu) i terminu, np. „Data i czas (do 15.12)”",
+        "Własna nazwa zostaje; „Ułóż z zaznaczenia” wraca do nazwy automatycznej"
+      ]
+    },
+    {
       "version": "1.15.0",
       "date": "2026-12-09",
       "title": "Ustaw zegar",
