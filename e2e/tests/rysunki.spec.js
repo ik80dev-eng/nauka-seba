@@ -180,3 +180,16 @@ test("[R-39] test zablokowany, dopóki cały materiał nie jest poznany w trybie
   await u.locator("#loadAct a", { hasText: "Ćwicz w trybie nauki" }).click();
   await expect(u.locator("#introNext")).toBeVisible();
 });
+
+test("[R-43] brakujący obrazek: rodzic widzi listę w panelu, uczeń pytanie bez zepsutej ikonki", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.nowyZestaw(rodzic, "e2e-brak-obrazka", "[obraz e2e-nie-ma.png] He slipped on the ice and ___. = fell over | came back, turned on, got up");
+  await expect(rodzic.locator("#imgMissing")).toContainText("[obraz e2e-nie-ma.png]");
+  await expect(rodzic.locator("#imgMissing")).toContainText("uczeń widzi te pytania bez obrazka");
+  await h.ustawCel(rodzic, { nazwa: "E2E brak obrazka", obszar: "angielski", zestawy: ["e2e-brak-obrazka"], powtorek: 1, nauka: "wybor" });
+  const { u, goalId } = await uczen(browser, "E2E brak obrazka");
+  await u.goto(`/apps/cwicz/?goal=${goalId}`);
+  await expect(u.locator("#introQ")).toContainText("He slipped on the ice and");
+  await expect(u.locator("#introQ img.pic")).toHaveCount(0);   // zepsuty obrazek usunięty
+});

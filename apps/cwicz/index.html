@@ -227,6 +227,9 @@ function euroHtml(code, small) {
   return EUROPA.replaceAll(`data-c="${code}"`, `data-c="${code}" class="hit"`)
     .replace(`class="ring" data-r="${code}"`, `class="ring hit" data-r="${code}"`);
 }
+// brakujący obrazek (np. znacznik bez wgranego pliku): pytanie bez obrazka zamiast ikonki zepsutego pliku;
+// rodzic widzi listę brakujących w panelu (Obrazki)
+document.addEventListener("error", e => { const t = /** @type {HTMLElement} */ (e.target); if (t instanceof HTMLImageElement && t.classList.contains("pic")) t.remove(); }, true);
 const picHtml = (src, small) => `<img class="pic${small ? " sm" : ""}" src="../../obrazy/${src}" alt="obrazek">`;
 const colorHtml = (hex, small) => `<span class="swatch${small ? " sm" : ""}" style="background:${hex}" role="img" aria-label="kolor"></span>`;
 const clocksHtml = (a, b, small) => {

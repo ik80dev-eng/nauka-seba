@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -12,12 +13,14 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -73,5 +76,24 @@ class ImageTest {
             .andExpect(status().isBadRequest());
         mvc.perform(delete("/api/obrazy/..%2Fnauka.db").with(csrf()).with(user("rodzic").roles("ADMIN")))
             .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    @DisplayName("[R-43] panel pokazuje znaczniki obrazków, których nie ma (ani wgranych, ani w aplikacji)")
+    void missingImagesAreListed() throws Exception {
+        mvc.perform(multipart("/api/obrazy").file(new MockMultipartFile("file", "jest.png", "image/png", PNG))
+            .with(csrf()).with(user("rodzic").roles("ADMIN"))).andExpect(status().isOk());
+        String text = "[obraz jest.png] cat = kot\n[obraz nie-ma.png] dog = pies\n[obraz nie-ma.png] cow = krowa\n[obraz ../tajne] x = y";
+        mvc.perform(put("/api/sets/brak-obr").with(csrf()).with(user("rodzic").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"topicId\":\"slowka\",\"name\":\"Brak obrazka\",\"reverse\":false,\"text\":\"" + text + "\"}"))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/obrazy/brakujace").with(user("rodzic").roles("ADMIN")))
+            .andExpect(jsonPath("$[?(@.setId=='brak-obr')].file", containsInAnyOrder("nie-ma.png")))
+            .andExpect(jsonPath("$[?(@.setId=='brak-obr')].setName", containsInAnyOrder("Brak obrazka")))
+            .andExpect(jsonPath("$[?(@.setId=='brak-obr')].marker", containsInAnyOrder("[obraz nie-ma.png]")));
+        mvc.perform(get("/api/obrazy/brakujace")).andExpect(status().is3xxRedirection());
+        // sprzątanie: drugi test liczy wgrane obrazki
+        mvc.perform(delete("/api/obrazy/jest.png").with(csrf()).with(user("rodzic").roles("ADMIN"))).andExpect(jsonPath("$.deleted").value(true));
     }
 }

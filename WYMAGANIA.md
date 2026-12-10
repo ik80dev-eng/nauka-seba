@@ -819,6 +819,7 @@ Do zadań z czasem dodano zestaw „Zegary: ile minęło, która będzie” (dwa
 
 Historia:
 - 2026-12-06: utworzone i zrobione na prośbę rodzica: „niektóre pytania będą wymagały obrazka”, „do zadań z czasem będzie można dodać obrazy zegara”
+- 2026-12-10: po zgłoszeniu rodzica „tu i w wielu innych brak obrazka”: pytanie, którego obrazka nie ma (znacznik bez wgranego pliku), pokazuje się uczniowi bez ikonki zepsutego obrazka; panel (Obrazki) wypisuje wszystkie brakujące znaczniki z nazwą zestawu (`GET /api/obrazy/brakujace`)
 
 ### R-44
 

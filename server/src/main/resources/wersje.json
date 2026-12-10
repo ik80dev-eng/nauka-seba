@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.18.2",
+      "date": "2026-12-10",
+      "title": "Brakujące obrazki w pytaniach",
+      "changes": [
+        "„Ćwicz”: gdy obrazka z pytania nie ma, uczeń widzi samo pytanie zamiast ikonki zepsutego obrazka",
+        "Panel rodzica → Obrazki: lista brakujących obrazków z nazwą zestawu i znacznikiem do poprawy"
+      ]
+    },
+    {
       "version": "1.18.1",
       "date": "2026-12-10",
       "title": "Widać „Dalej” po ustawieniu zegara, jaśniejszy opis rundy",
