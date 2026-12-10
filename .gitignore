@@ -1,4 +1,5 @@
 # sekrety
+server/klucze/
 .env
 deploy/docker/.env
 

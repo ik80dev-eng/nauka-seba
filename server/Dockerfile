@@ -24,6 +24,7 @@ COPY apps /srv/static/apps
 ENV DB_PATH=/data/nauka.db
 ENV IMAGES_DIR=/data/obrazy
 ENV TUTORIALS_DIR=/data/samouczki
+ENV KEYS_DIR=/data/klucze
 USER nauka
 VOLUME /data
 EXPOSE 8080

@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.22** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.23** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -86,6 +86,7 @@ Wersja: **0.22** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-70](#r-70) | Rodzic | Cel z pytań wg trudności 1–100 z wybranych tematów obszaru | POWINNA | E2 | zrobione |
 | [R-71](#r-71) | System | Cała funkcjonalność przez REST API: nauka i test liczone na serwerze, OpenAPI | POWINNA | E2 | w toku |
 | [R-72](#r-72) | Uczeń | Wygląd „klocki i bloki”: niebo z kanciastymi chmurami, ziemia z bloków, karty i przyciski jak klocki | MOŻE | E2 | zrobione |
+| [R-73](#r-73) | System | Tokeny JWT (JWS ES256) dla skryptów, JWKS z rotacją i laboratorium tokenów w panelu | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1398,6 +1399,25 @@ Tło i wygląd w klimacie gier z klockami i budowania z bloków, które lubi Seb
 
 Historia:
 - 2026-12-10: utworzone i zrobione na prośbę rodzica: „tło, warstwa wizualna u Sebka powinna mieć tematykę LEGO i Minecraft”
+
+### R-73
+
+**Tokeny JWT dla skryptów, JWKS i laboratorium tokenów**
+
+- Obszar: System (`/api/token`, `/.well-known/jwks.json`) i panel rodzica (🔐 Tokeny)
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Cel praktyczny i edukacyjny (rodzic uczy się JOSE: JWS, JWT, JWKS — ćwiczenie 1 i 3 z planu nauki; JWE, SD-JWT i token ucznia później).
+
+1. **Token**: `POST /api/token` (rodzic: HTTP Basic albo sesja panelu) → JWT podpisany ES256 (ECDSA P-256), ważny 15 min. Nagłówek `alg`, `typ=JWT`, `kid`; claimy `iss=nauka`, `aud=nauka-api`, `sub`, `role=ADMIN`, `iat`, `nbf`, `exp`, `jti`. Użycie: `Authorization: Bearer …` — bez sesji i CSRF.
+2. **Weryfikacja** (Spring Security Resource Server + Nimbus): algorytm przypięty do ES256 (obrona przed `alg=none` i HS256 z kluczem publicznym), klucz tylko z naszego JWKS po `kid`, `typ` = JWT, dokładne `iss` i `aud`, wymagane `sub`, `exp`, `iat`, `jti`, `role`, czasy z tolerancją 60 s. Zły token → 401. Tokenem nie da się wziąć nowego tokena ani obrócić kluczy.
+3. **Klucze**: EC P-256 w pliku JWK Set w wolumenie `/data/klucze` (nie w repozytorium, prawa tylko dla właściciela), `kid` = odcisk klucza (RFC 7638). `GET /.well-known/jwks.json` — same klucze publiczne. Rotacja (`POST /api/token/rotacja`): nowy klucz podpisuje, poprzedni jeszcze weryfikuje; po drugiej rotacji najstarszy znika.
+4. **Laboratorium** (panel → 🔐 Tokeny, `/admin/tokeny.html`): token w trzech kolorach (nagłówek, ładunek, podpis), rozparsowany nagłówek i claimy z opisem każdego pola i czasami po ludzku, opis podpisu (64 bajty r‖s), weryfikacja krok po kroku z wyjaśnieniem każdego kroku i werdyktem dekodera Spring Security, gotowe ataki (podmieniona treść, `alg=none`, HS256 kluczem publicznym, obcy klucz, wygasły, zły `aud`) — widać, który krok je zatrzymuje, oraz JWKS z opisem pól i rotacją.
+
+Historia:
+- 2026-12-10: utworzone i zrobione na prośbę rodzica: „jak w ramach tego projektu mogę poćwiczyć z tokenami JWE, JWS, JWT”; „cel jest edukacyjny, więc dobrze, żeby w apce można było wszystko zobaczyć od środka i np. rozparsowane z opisami”
 
 ## Analizy
 

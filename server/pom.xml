@@ -13,7 +13,7 @@
 
     <groupId>pl.nauka</groupId>
     <artifactId>nauka-server</artifactId>
-    <version>1.20.0</version>
+    <version>1.21.0</version>
     <name>nauka-server</name>
     <description>Serwer aplikacji do nauki (R-24, R-25, R-34)</description>
 
@@ -34,6 +34,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        <!-- R-73: tokeny JWT (Nimbus JOSE+JWT) i Spring Security jako Resource Server -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
         </dependency>
         <!-- R-71: opis API (OpenAPI) i Swagger UI pod /api/docs -->
         <dependency>

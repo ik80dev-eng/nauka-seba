@@ -14,8 +14,11 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import pl.nauka.token.TokenService;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
@@ -48,7 +51,36 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.GET, "/api/samouczki", "/api/samouczki/pliki/*").permitAll()
             .requestMatchers("/api/samouczki", "/api/samouczki/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.DELETE, "/api/students/**").hasRole("ADMIN")
+            .requestMatchers("/api/token", "/api/token/**").hasRole("ADMIN")   // R-73
             .anyRequest().permitAll();
+    }
+
+    /**
+     * R-73: żądania z „Authorization: Bearer &lt;JWT&gt;” — token sprawdza {@link TokenService#decoder()} (ES256 przypięty, iss, aud,
+     * czasy, kid z naszego JWKS); rola z claimu „role”. Bez sesji i bez CSRF. Zły token → 401 z nagłówkiem WWW-Authenticate.
+     * Tokenem nie da się wziąć nowego tokena ani obrócić kluczy — do tego trzeba hasła (inaczej skradziony token żyłby wiecznie).
+     */
+    @Bean
+    @Order(0)
+    SecurityFilterChain bearerApiChain(HttpSecurity http, TokenService tokens) throws Exception {
+        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
+        roles.setAuthoritiesClaimName(TokenService.ROLE);
+        roles.setAuthorityPrefix("ROLE_");
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(roles);
+        http
+            .securityMatcher(request -> {
+                String a = request.getHeader("Authorization");
+                return a != null && a.regionMatches(true, 0, "Bearer ", 0, 7);
+            })
+            .authorizeHttpRequests(auth -> {
+                auth.requestMatchers("/api/token", "/api/token/**").denyAll();
+                rules(auth);
+            })
+            .oauth2ResourceServer(o -> o.jwt(j -> j.decoder(tokens.decoder()).jwtAuthenticationConverter(converter)))
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        return http.build();
     }
 
     /**

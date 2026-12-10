@@ -153,3 +153,35 @@ test("[R-48] wersja: stopka, „Nowa wersja” raz po aktualizacji, strona „O 
   await h.zalogujRodzica(page);
   await expect(page.locator("#appVer")).toContainText(v.version);
 });
+
+test("[R-73] laboratorium tokenów: token w kolorach, rozbiór z opisami, kroki weryfikacji, ataki odrzucone, JWKS", async ({ page }) => {
+  await h.zalogujRodzica(page);
+  await page.getByRole("link", { name: "🔐 Tokeny" }).click();
+  await expect(page).toHaveURL(/\/admin\/tokeny\.html$/);
+  await page.click("#wydaj");
+  await expect(page.locator("#token .h")).toBeVisible();
+  await expect(page.locator("#token .s")).not.toBeEmpty();
+  await expect(page.locator("#werdykt")).toHaveText(/^Przyjęty/);
+  await expect(page.locator("#analiza")).toContainText("Audience — dla kogo");   // opis claimu „aud”
+  await expect(page.locator("#analiza")).toContainText("64 bajty = dwie liczby r i s");
+  await expect(page.locator("#analiza ol.kroki li")).toHaveCount(10);
+  await expect(page.locator("#analiza ol.kroki li", { hasText: "❌" })).toHaveCount(0);
+
+  // atak alg=none: zatrzymany na kroku „Algorytm”
+  await page.click('#eksperymenty button[data-rodzaj="alg-none"]');
+  await expect(page.locator("#werdykt")).toHaveText(/^Odrzucony/);
+  const krok = nazwa => page.locator("#analiza ol.kroki li").filter({ has: page.locator("b", { hasText: new RegExp("^" + nazwa + "$") }) });
+  await expect(krok("Algorytm")).toContainText("❌");
+  await expect(page.locator("#analiza")).toContainText("Pusty — token bez podpisu");
+  // podmieniona treść: zatrzymana na podpisie
+  await page.click('#eksperymenty button[data-rodzaj="podmieniony"]');
+  await expect(krok("Podpis")).toContainText("❌");
+  await expect(page.locator("#werdykt")).toHaveText(/^Odrzucony/);
+
+  // JWKS z opisami pól; rotacja dodaje klucz poprzedni
+  await expect(page.locator("#jwks")).toContainText("Klucz bieżący (podpisuje)");
+  await expect(page.locator("#jwks")).toContainText("Krzywa: P-256");
+  await page.click("#rotacja");
+  await expect(page.locator("#rotMsg")).toHaveText(/^Nowy kid: /);
+  await expect(page.locator("#jwks")).toContainText("Poprzedni klucz (tylko sprawdza)");
+});
