@@ -7,7 +7,7 @@ const OUT = path.join(__dirname, "pokrycie-js");
 const opcje = {
   name: "Pokrycie JavaScript (testy end-to-end)",
   outputDir: OUT,
-  reports: ["json-summary", "console-summary", ["v8", { outputFile: "index.html" }]],
+  reports: ["json-summary", "lcovonly", "console-summary", ["v8", { outputFile: "index.html" }]],
   // tylko nasz kod: aplikacje, panel rodzica, strona startowa; bez bibliotek z vendor/
   entryFilter: e => /\/(apps\/|admin\/|index\.html|$)/.test(new URL(e.url).pathname) && !e.url.includes("/vendor/") && !e.url.includes("/obrazy/"),
   sourcePath: (p, info) => {

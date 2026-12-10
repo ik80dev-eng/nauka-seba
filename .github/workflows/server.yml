@@ -129,7 +129,7 @@ jobs:
         run: |
           ARGS="--surefire wyniki/java/surefire-reports --jacoco wyniki/java/site/jacoco/jacoco.csv --e2e wyniki/e2e/wyniki-e2e.json --js wyniki/e2e/pokrycie-js/coverage-summary.json"
           node tools/pokrycie.js $ARGS --summary "$GITHUB_STEP_SUMMARY"
-          node tools/pokrycie.js $ARGS
+          node tools/pokrycie.js $ARGS --niepokryte
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then node tools/pokrycie.js $ARGS --readme README.md; fi
       - name: README z pokryciem na main
         if: github.ref == 'refs/heads/main'

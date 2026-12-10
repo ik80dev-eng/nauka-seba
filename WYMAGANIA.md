@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.17** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.18** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -31,27 +31,27 @@ Wersja: **0.17** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-15](#r-15) | Dźwięk | Czytanie odpowiedzi | POWINNA | E1 | zrobione |
 | [R-16](#r-16) | Technika | Działa na Windowsie offline | MUSI | E1 | zrobione |
 | [R-17](#r-17) | Nauka | Powtórka następnego dnia | POWINNA | E2 | zrobione |
-| [R-18](#r-18) | Rodzic | Raport dla rodzica | MOŻE | E3 | zatwierdzone |
+| [R-18](#r-18) | Rodzic | Raport dla rodzica | MOŻE | E3 | zrobione |
 | [R-19](#r-19) | Nauka | Poziom opanowania 0–5 | MUSI | E1 | zrobione |
 | [R-20](#r-20) | Nauka | Słabe pytania częściej | MUSI | E1 | zrobione |
 | [R-21](#r-21) | Nauka | Tryb „tylko moje błędy” | MUSI | E1 | zrobione |
 | [R-22](#r-22) | Motywacja | Ekran postępów | MUSI | E1 | zrobione |
-| [R-23](#r-23) | Platforma | Wiele modułów | MUSI | E2 | zatwierdzone |
-| [R-24](#r-24) | Platforma | Hosting w kontenerze Docker (laptop, potem malinka) | MUSI | E2 | zatwierdzone |
-| [R-25](#r-25) | Platforma | Wspólny postęp | MUSI | E2 | zatwierdzone |
-| [R-26](#r-26) | Platforma | Panel rodzica | POWINNA | E2 | zatwierdzone |
-| [R-27](#r-27) | Wymowa | Sprawdzanie wymowy (rozpoznawanie mowy) | POWINNA | E2 | zatwierdzone |
+| [R-23](#r-23) | Platforma | Wiele modułów | MUSI | E2 | zrobione |
+| [R-24](#r-24) | Platforma | Hosting w kontenerze Docker (laptop, potem malinka) | MUSI | E2 | zrobione |
+| [R-25](#r-25) | Platforma | Wspólny postęp | MUSI | E2 | zrobione |
+| [R-26](#r-26) | Platforma | Panel rodzica | POWINNA | E2 | zrobione |
+| [R-27](#r-27) | Wymowa | Sprawdzanie wymowy (rozpoznawanie mowy) | POWINNA | E2 | zrobione |
 | [R-28](#r-28) | Wymowa | Punktowa ocena wymowy | MOŻE | E3 | zatwierdzone |
 | [R-29](#r-29) | Matematyka | Moduł: cechy podzielności | MUSI | E1 | zrobione |
 | [R-30](#r-30) | Matematyka | Wyjaśnienie błędu | MUSI | E1 | zrobione |
 | [R-31](#r-31) | Matematyka | Tryb nauki | MUSI | E1 | zrobione |
 | [R-32](#r-32) | Matematyka | Tryb testu | MUSI | E1 | zrobione |
 | [R-33](#r-33) | Matematyka | Opanowanie materiału | MUSI | E1 | zrobione |
-| [R-34](#r-34) | Rodzic | Logowanie administratora i ustawienia ucznia | MUSI | E2 | zatwierdzone |
-| [R-35](#r-35) | Rodzic | Tymczasowy tryb rodzica z PIN-em (bez serwera) | POWINNA | E1 | zatwierdzone |
-| [R-36](#r-36) | Platforma | Praca bez serwera i synchronizacja | MUSI | E2 | zatwierdzone |
-| [R-37](#r-37) | Rodzic | Cel nauki i wskaźniki | MUSI | E2 | zatwierdzone |
-| [R-38](#r-38) | Uczeń | Ekran startowy tylko z bieżącym celem | MUSI | E2 | zatwierdzone |
+| [R-34](#r-34) | Rodzic | Logowanie administratora i ustawienia ucznia | MUSI | E2 | w toku |
+| [R-35](#r-35) | Rodzic | Tymczasowy tryb rodzica z PIN-em (bez serwera) | POWINNA | E1 | wyłączone |
+| [R-36](#r-36) | Platforma | Praca bez serwera i synchronizacja | MUSI | E2 | zrobione |
+| [R-37](#r-37) | Rodzic | Cel nauki i wskaźniki | MUSI | E2 | zrobione |
+| [R-38](#r-38) | Uczeń | Ekran startowy tylko z bieżącym celem | MUSI | E2 | zrobione |
 | [R-39](#r-39) | Uczeń | Najpierw cały materiał w trybie nauki, potem test | MUSI | E2 | zrobione |
 | [R-40](#r-40) | Matematyka | Zamiana jednostek | POWINNA | E2 | zrobione |
 | [R-41](#r-41) | Matematyka | Data i czas: zegar, upływ czasu, kalendarz | POWINNA | E2 | zrobione |
@@ -363,13 +363,14 @@ Historia:
 - Obszar: Rodzic
 - Priorytet: MOŻE
 - Etap: E3
-- Status: zatwierdzone
+- Status: zrobione
 
 Raport: ile dziecko ćwiczyło i co sprawia mu trudność.
 
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-10: status uporządkowany: zrobione — raport realizują statystyki w panelu rodzica (R-50): aktywność dzień po dniu, opanowanie, pytania sprawiające trudność, testy
 
 ### R-19
 
@@ -442,13 +443,14 @@ Historia:
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Platforma z wieloma modułami (angielski, tabliczka mnożenia, podzielność liczb…); dziecko wybiera moduł z menu.
 
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
+- 2026-12-10: status uporządkowany: zrobione — moduły angielski, matematyka (tabliczka, podzielność), he/she/it; na serwerze uczeń widzi karty aktywnych obszarów (R-38), bez serwera lista aplikacji
 
 ### R-24
 
@@ -457,7 +459,7 @@ Historia:
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Serwer i aplikacje działają w kontenerze Docker w sieci domowej i są dostępne z komputera, tabletu i telefonu bez instalacji. Etap 1: kontener na laptopie rodzica. Docelowo: ten sam obraz na Raspberry Pi (obraz wieloarchitekturowy amd64 + arm64, uruchamiany przez docker compose).
 
@@ -467,6 +469,7 @@ Historia:
 - 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
 - 2026-12-05: w toku — szkielet: `server/` (Spring Boot), `deploy/docker/compose.yml` (Traefik + DuckDNS), instrukcja `deploy/docker/SERWER.md`
 - 2026-12-07: malinka: Raspberry Pi 2 (32-bit, 1 GB RAM), system przeniesiony na SSD przez USB. Obraz `linux/arm/v7` buduje GitHub Actions i wystawia jako `ghcr.io/ik80dev-eng/nauka-server`; malinka tylko go pobiera. Limit pamięci Javy w `.env` (`JAVA_TOOL_OPTIONS`). Instrukcja: `SERWER.md`, punkt 6
+- 2026-12-10: status uporządkowany: zrobione — serwer działa w Dockerze na malince (obraz z GitHub Actions, HTTPS przez nginx i DuckDNS)
 
 ### R-25
 
@@ -475,7 +478,7 @@ Historia:
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Postęp zapisuje się na serwerze (kontener Docker, R-24), więc jest wspólny dla wszystkich urządzeń. Baza w wolumenie Dockera, żeby przetrwała aktualizację kontenera.
 
@@ -485,6 +488,7 @@ Historia:
 - 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
 - 2026-12-05: w toku — baza SQLite: postęp uczeń × pytanie, zdarzenia odpowiedzi, sesje; API `POST /api/events`, `POST /api/sessions`, `GET /api/progress`; aplikacje jeszcze nie wysyłają postępu
 - 2026-12-05: `apps/cwicz/` i `apps/podzielnosc/` (w trybie celu) wysyłają odpowiedzi i sesje na serwer (`apps/wspolne/sync.js`)
+- 2026-12-10: status uporządkowany: zrobione — postęp, sesje, poznanie i przerwane rundy na serwerze, wspólne dla urządzeń; baza w wolumenie Dockera
 
 ### R-26
 
@@ -493,7 +497,7 @@ Historia:
 - Obszar: Platforma
 - Priorytet: POWINNA
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Prosty panel rodzica na serwerze (R-24) do wgrywania nowych wersji modułów i materiałów.
 
@@ -501,6 +505,7 @@ Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.2)
 - 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
+- 2026-12-10: status uporządkowany: zrobione — panel `/admin`: cele, materiał (zestawy, obrazki), samouczki, statystyki, uczniowie; nowe wersje aplikacji wgrywa obraz Dockera (R-24), nie panel
 
 ### R-27
 
@@ -509,7 +514,7 @@ Historia:
 - Obszar: Wymowa
 - Priorytet: POWINNA
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Dziecko mówi zdanie do mikrofonu, aplikacja sprawdza, czy zostało rozpoznane poprawnie (rozpoznawanie mowy w przeglądarce). Wymaga HTTPS na serwerze (R-24).
 
@@ -519,6 +524,7 @@ Historia:
 - 2026-12-05: zmiana: hosting najpierw na laptopie rodzica w kontenerze Docker, docelowo na malince
 - 2026-12-06: w toku — `apps/cwicz/`: zdanie czytane na głos (etap „Poznaj” i po odpowiedzi, przycisk 🔊) oraz przycisk 🎤 „Powiedz” (rozpoznawanie mowy w przeglądarce, porównanie z poprawnym zdaniem; nie wpływa na postęp). Mikrofon działa tylko przez HTTPS albo na `localhost`, w przeglądarkach z rozpoznawaniem mowy (Chrome, Edge); do sprawdzenia na tablecie po uruchomieniu HTTPS
 - 2026-12-06: na prośbę rodzica: **wymóg wymowy** — ustawienie celu „Wymagaj wymowy” z najwyższą liczbą prób (`sayTries`, 1–10, domyślnie 5; 0 = bez wymogu, jak dotąd tylko dobrowolny przycisk 🎤). Panel rodzica: przy tworzeniu celu i przy istniejącym celu. W trybie nauki wymóg działa tam, gdzie najwięcej daje: (1) etap „Poznaj” — najpierw lektor, potem uczeń powtarza; (2) po poprawieniu błędu i (3) gdy pytanie zostaje zaliczone (ostatnia z `need` dobrych odpowiedzi) — uczeń mówi najpierw sam, lektor czyta wzór dopiero po próbie (przywołanie z pamięci zamiast echa). Po pozostałych dobrych odpowiedziach 🎤 jest dobrowolne. Do rozpoznania „Dalej” jest zablokowane; licznik „próba X z N”; po nieudanej próbie lektor czyta wzór i mikrofon włącza się znowu. Próbą jest każde zakończone słuchanie (źle rozpoznane albo cisza). Po N nieudanych próbach „Dalej” się odblokowuje („Nie udało się rozpoznać w N próbach — możesz iść dalej”), bo rozpoznawanie bywa zawodne. Zdanie jest rozpoznane, gdy któraś wersja z rozpoznawania zawiera całe zdanie. Bez mikrofonu (brak HTTPS, przeglądarka bez rozpoznawania mowy, odmowa dostępu) wymóg jest pomijany z komunikatem. W teście wymogu nie ma. Koniec rundy: „Wymowa: rozpoznane X z Y zdań”
+- 2026-12-10: status uporządkowany: zrobione — lektor, przycisk 🎤 i wymóg wymowy z limitem prób; test end-to-end z mową na niby
 
 ### R-28
 
@@ -617,7 +623,7 @@ Historia:
 - Obszar: Rodzic
 - Priorytet: MUSI
 - Etap: E2
-- Status: zatwierdzone
+- Status: w toku
 
 Rodzic (administrator) loguje się hasłem i ustawia dla ucznia: materiał (zestawy angielskiego, cechy podzielności), zakres aktywnych zestawów/cech, liczbę powtórek do zaliczenia, rodzaj zadań, długość testu i opcjonalnie termin sprawdzianu. Uczeń widzi tylko ustawiony materiał i nie może zmieniać ustawień. Ustawienia obowiązują na wszystkich urządzeniach ucznia. Rozszerza R-26; zależy od R-24 i R-25. Analiza: A-01.
 
@@ -627,6 +633,7 @@ Historia:
 - 2026-12-05: w toku — szkielet: logowanie admina (Spring Security, BCrypt, CSRF), `GET/PUT /api/settings`, panel `/admin` (edycja JSON); brakuje: formularza ustawień, limitu prób logowania, użycia ustawień w aplikacjach
 - 2026-12-05: panel `/admin`: zakładki Cele (formularz celu, lista ze wskaźnikami, zmiana statusu) i Materiał (lista zestawów, edycja i dodawanie w formacie importu z listą pominiętych linijek)
 - 2026-12-08: poprawka po zgłoszeniu rodzica („nie działa wyloguj”): przy przenoszeniu panelu na moduły (R-58) zgubiła się funkcja tokenu CSRF, przez co nie działały „Wyloguj” i wgrywanie obrazków; CI sprawdza teraz nieznane nazwy w skryptach stron (`e2e/nazwy.js`), a test end-to-end — wylogowanie
+- 2026-12-10: status uporządkowany: w toku — logowanie, ustawienia ucznia przez cele (R-37) i uczniów (R-51) działają; brakuje limitu prób logowania
 
 ### R-35
 
@@ -635,13 +642,14 @@ Historia:
 - Obszar: Rodzic
 - Priorytet: POWINNA
 - Etap: E1
-- Status: zatwierdzone
+- Status: wyłączone
 
 Do czasu uruchomienia malinki: edycja zestawów i ustawienia (powtórki, tryb, zakres) są ukryte za 4-cyfrowym PIN-em rodzica na danym urządzeniu. Zabezpieczenie tylko przed przypadkową zmianą przez dziecko, nie przed kimś, kto zna przeglądarkę. Analiza: A-01.
 
 Historia:
 - 2026-12-05: utworzone
 - 2026-12-05: zatwierdzone (v0.7)
+- 2026-12-10: wyłączone — nieaktualne: serwer na malince działa (R-24), ustawienia są w panelu rodzica z logowaniem (R-34)
 
 ### R-36
 
@@ -650,7 +658,7 @@ Historia:
 - Obszar: Platforma
 - Priorytet: MUSI
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Gdy serwer jest niedostępny (laptop wyłączony lub uśpiony), aplikacje działają dalej na ostatnio pobranym materiale i ustawieniach, a postęp zapisują lokalnie. Po ponownym połączeniu postęp jest wysyłany na serwer i scalany (bez utraty odpowiedzi z żadnego urządzenia).
 
@@ -659,6 +667,7 @@ Historia:
 - 2026-12-05: zatwierdzone (v0.7)
 - 2026-12-05: w toku — kolejka odpowiedzi w przeglądarce, wysyłanie po powrocie serwera (ponowienie co 30 s), ostatnio pobrany cel i pytania z pamięci przeglądarki
 - 2026-12-07: poprawka po zgłoszeniu rodzica („zrobiłem test, nie ma o tym info”): ekran startowy i przycisk powrotu z ćwiczenia najpierw wysyłają kolejkę (najwyżej 3 s), dopiero potem pokazują postęp; dane odrzucone przez serwer jako błędne (400) są usuwane z kolejki, żeby nie blokowały reszty
+- 2026-12-10: status uporządkowany: zrobione — kolejka odpowiedzi i sesji w przeglądarce, ponowne wysyłanie, ostatnio pobrany cel i pytania; test end-to-end
 
 ### R-37
 
@@ -667,7 +676,7 @@ Historia:
 - Obszar: Rodzic
 - Priorytet: MUSI
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Rodzic ustawia dla bieżącego zakresu materiału **cel** i sprawdza, jak daleko do niego jest uczeń. Cel ma:
 - zakres: wybrane zestawy / cechy (bieżący materiał, z R-34),
@@ -684,6 +693,7 @@ Historia:
 - 2026-12-05: w toku — baza i API celów ze wskaźnikami (`/api/goals`); brakuje formularza w panelu rodzica
 - 2026-12-05: formularz celu w panelu rodzica (zakres, liczba pytań, powtórki, termin, 5 wskaźników z progami); nowy cel zastępuje poprzedni w obszarze
 - 2026-12-07: próg „opanowane” (poziom ≥ N) ustawiany w celu zamiast stałego 3; wartości formularza ustawiane suwakami (R-54)
+- 2026-12-10: status uporządkowany: zrobione — cel z zakresem, pulą, powtórkami, terminem i 5 wskaźnikami; pasek postępu u ucznia, wskaźniki i trend (R-50) w panelu
 
 ### R-38
 
@@ -692,7 +702,7 @@ Historia:
 - Obszar: Uczeń
 - Priorytet: MUSI
 - Etap: E2
-- Status: zatwierdzone
+- Status: zrobione
 
 Po wejściu do aplikacji uczeń od razu widzi **tylko to, co rodzic ustawił jako bieżące**, bez szukania i wybierania:
 - widoczne są wyłącznie aktywne obszary (np. angielski i matematyka; zwykle 1–2), pozostałe obszary, tematy i zestawy są ukryte,
@@ -707,6 +717,7 @@ Historia:
 - 2026-12-05: w toku — API `GET /api/home` (karty aktywnych obszarów z postępem) i `GET /api/goals/{id}/items`; brakuje ekranu ucznia
 - 2026-12-05: strona startowa z serwera pokazuje tylko karty bieżących celów (postęp, wskaźniki, „Ćwicz”, „Zrób test”); bez celu: „Poproś rodzica o ustawienie materiału”; na GitHub Pages bez zmian (lista aplikacji). Ćwiczenie celu: `apps/cwicz/` (angielski, tabliczka, he/she/it), podzielność w `apps/podzielnosc/?goal=`
 - 2026-12-06: „Zrób test” zależy od R-39 (zablokowany, dopóki cały materiał nie jest poznany w trybie nauki)
+- 2026-12-10: status uporządkowany: zrobione
 
 ### R-39
 

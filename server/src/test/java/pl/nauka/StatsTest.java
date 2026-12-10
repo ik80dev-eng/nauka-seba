@@ -36,7 +36,7 @@ class StatsTest {
     }
 
     @Test
-    @DisplayName("[R-50] statystyki: co opanowane, co do powtórki")
+    @DisplayName("[R-18][R-50] statystyki: co opanowane, co do powtórki")
     void statsShowWhatIsMasteredAndWhatToRepeat() throws Exception {
         mvc.perform(get("/api/stats")).andExpect(status().is3xxRedirection());   // tylko rodzic
 

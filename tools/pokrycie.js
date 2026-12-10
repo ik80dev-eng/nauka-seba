@@ -112,6 +112,32 @@ function liniiKodu(f) {
   return kod.split("\n").filter(l => l.trim() && !/^\s*(\/\/|\/?\*)/.test(l)).length;
 }
 
+/* ---------- niepokryte linie (do podsumowania w CI) ---------- */
+const zakresy = ns => {
+  const out = [];
+  for (const n of ns.sort((a, b) => a - b)) {
+    const z = out[out.length - 1];
+    if (z && n === z[1] + 1) z[1] = n; else out.push([n, n]);
+  }
+  return out.map(([a, b]) => a === b ? `${a}` : `${a}–${b}`).join(", ");
+};
+function niepokryte() {
+  const out = [];
+  const lcov = czytaj(path.join(path.dirname(P.js), "lcov.info"));
+  if (lcov) for (const blok of lcov.split("end_of_record")) {
+    const sf = (blok.match(/^SF:(.*)$/m) || [])[1];
+    const ns = [...blok.matchAll(/^DA:(\d+),0$/gm)].map(m => +m[1]);
+    if (sf && ns.length) out.push([sf, zakresy(ns)]);
+  }
+  const xml = czytaj(path.join(path.dirname(P.jacoco), "jacoco.xml"));
+  if (xml) for (const pk of xml.matchAll(/<package name="([^"]+)">([\s\S]*?)<\/package>/g))
+    for (const sf of pk[2].matchAll(/<sourcefile name="([^"]+)">([\s\S]*?)<\/sourcefile>/g)) {
+      const ns = [...sf[2].matchAll(/<line nr="(\d+)" mi="(\d+)"/g)].filter(m => +m[2] > 0).map(m => +m[1]);
+      if (ns.length) out.push([`server/src/main/java/${pk[1]}/${sf[1]}`, zakresy(ns)]);
+    }
+  return out;
+}
+
 /* ---------- raport ---------- */
 const pct = ([a, b]) => b ? Math.round(1000 * a / b) / 10 : null;
 const suma = m => [...m.values()].reduce((s, x) => [s[0] + x.linie[0], s[1] + x.linie[1]], [0, 0]);
@@ -194,7 +220,12 @@ if (readme) {
   fs.writeFileSync(f, nowy);
 }
 const summary = arg("summary");
-if (summary) fs.appendFileSync(summary, "## Pokrycie testami\n\n" + r.md + "\n");
+if (summary) {
+  const n = niepokryte();
+  fs.appendFileSync(summary, "## Pokrycie testami\n\n" + r.md + "\n" + (n.length ? "\n<details><summary><b>Niepokryte linie</b></summary>\n\n| Plik | Linie |\n|---|---|\n" +
+    n.map(([f, z]) => `| \`${f}\` | ${z} |`).join("\n") + "\n\n</details>\n" : ""));
+}
+if (process.argv.includes("--niepokryte")) for (const [f, z] of niepokryte()) console.log(`NIEPOKRYTE ${f}: ${z}`);
 if (!readme && !summary) console.log(r.md);
 console.error(`Wymagania z testami: ${fmt(r.pW)}, Java: ${fmt(r.pJ)}, JavaScript: ${fmt(r.pS)}` +
   (r.brakuje.length ? `\nBez testu: ${r.brakuje.map(w => w.id).join(", ")}` : ""));

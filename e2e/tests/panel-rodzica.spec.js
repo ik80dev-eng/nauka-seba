@@ -41,7 +41,7 @@ test("[R-47][R-37] wyszukiwarka celów: bez polskich znaków, kilka słów, filt
   await expect(page.locator("#goalList")).toContainText("Żaden cel nie pasuje");
 });
 
-test("[R-50] statystyki w panelu: kafelki, tabela opanowania z filtrami, pytania do powtórki, testy", async ({ page }) => {
+test("[R-18][R-50] statystyki w panelu: kafelki, tabela opanowania z filtrami, pytania do powtórki, testy", async ({ page }) => {
   await h.zalogujRodzica(page);
   await page.click('nav [data-tab="stats"]');
   await expect(page.locator("#stTiles")).not.toBeEmpty();
