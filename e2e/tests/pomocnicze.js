@@ -99,6 +99,13 @@ async function apiRodzica(page, method, url, data) {
   return page.request.fetch(url, { method, data, headers: { "X-XSRF-TOKEN": csrf ? decodeURIComponent(csrf.value) : "" } });
 }
 
+/** Własny zestaw testu (świeże pytania, których żaden wcześniejszy test nie „poznał”); potem świeży formularz celu. */
+async function nowyZestaw(page, id, tekst, topicId = "slowka") {
+  const r = await apiRodzica(page, "PUT", "/api/sets/" + id, { topicId, name: id, reverse: false, text: tekst });
+  expect(r.ok(), await r.text()).toBeTruthy();
+  await nowyFormularz(page);
+}
+
 /** Mowa w przeglądarce na niby: lektor kończy od razu, rozpoznawanie „słyszy” według planu
  *  window.__plan (kolejne próby: "dobrze" | "zle" | "cisza"; domyślnie "dobrze"). */
 const mowaNaNiby = () => {
@@ -123,4 +130,4 @@ const mowaNaNiby = () => {
   window.SpeechRecognition = SR; window.webkitSpeechRecognition = SR;
 };
 
-module.exports = { nowyFormularz, apiRodzica, mowaNaNiby, zalogujRodzica, ustawCel, startUcznia, odpowiedzi, goalIdZ, odpowiadajDoKonca };
+module.exports = { nowyZestaw, nowyFormularz, apiRodzica, mowaNaNiby, zalogujRodzica, ustawCel, startUcznia, odpowiedzi, goalIdZ, odpowiadajDoKonca };

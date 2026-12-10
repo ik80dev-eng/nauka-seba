@@ -16,7 +16,8 @@ const planMowy = (page, plan) => page.evaluate(p => sessionStorage.setItem("__pl
 test("[R-27] wymóg wymowy: „Dalej” czeka na rozpoznane zdanie, po N nieudanych próbach można iść dalej", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
-  await h.ustawCel(rodzic, { nazwa: "E2E wymowa", obszar: "angielski", zestawy: ["be"], pytan: 1, powtorek: 1, nauka: "wpisywanie", wymowa: 2 });
+  await h.nowyZestaw(rodzic, "e2e-wymowa", "I ___ happy. = am | is, are ; ja jestem szczęśliwy");
+  await h.ustawCel(rodzic, { nazwa: "E2E wymowa", obszar: "angielski", zestawy: ["e2e-wymowa"], pytan: 1, powtorek: 1, nauka: "wpisywanie", wymowa: 2 });
 
   const u = await uczen(browser, { mowa: true });
   const karta = await h.startUcznia(u, "Sebastian", "E2E wymowa");
@@ -40,7 +41,8 @@ test("[R-27] wymóg wymowy: „Dalej” czeka na rozpoznane zdanie, po N nieudan
 test("[R-36] bez serwera: odpowiedzi czekają w kolejce i wysyłają się po powrocie; start działa na ostatnio pobranym materiale", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
-  await h.ustawCel(rodzic, { nazwa: "E2E offline", obszar: "angielski", zestawy: ["be"], pytan: 2, powtorek: 1, nauka: "wpisywanie" });
+  await h.nowyZestaw(rodzic, "e2e-offline", "kot = cat\npies = dog");
+  await h.ustawCel(rodzic, { nazwa: "E2E offline", obszar: "angielski", zestawy: ["e2e-offline"], pytan: 2, powtorek: 1, nauka: "wpisywanie" });
 
   const u = await uczen(browser);
   let karta = await h.startUcznia(u, "Sebastian", "E2E offline");
@@ -75,7 +77,8 @@ test("[R-36] bez serwera: odpowiedzi czekają w kolejce i wysyłają się po pow
 test("[R-55] po kolei: nowe pytania i runda w kolejności materiału, długość rundy, długość i kolejność testu", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
-  await h.ustawCel(rodzic, { nazwa: "E2E kolejność", obszar: "angielski", zestawy: ["be"], pytan: 4, powtorek: 1, nauka: "wpisywanie", test: "wpisywanie",
+  await h.nowyZestaw(rodzic, "e2e-kolejnosc", "jeden = one\ndwa = two\ntrzy = three\ncztery = four");
+  await h.ustawCel(rodzic, { nazwa: "E2E kolejność", obszar: "angielski", zestawy: ["e2e-kolejnosc"], pytan: 4, powtorek: 1, nauka: "wpisywanie", test: "wpisywanie",
     kolejnosc: "kolejno", runda: 2, testPytan: 3, kolejnoscTestu: "kolejno", testOdRazu: true });
 
   const u = await uczen(browser);
@@ -143,8 +146,8 @@ test("[R-56][R-10] literówka i odpowiedź bez polskich liter zaliczone z pokaza
   expect(literowki).toBeGreaterThan(0);
 
   // „zawsze wybór”: przyciski zamiast pola do wpisywania
-  await h.nowyFormularz(rodzic);
-  await h.ustawCel(rodzic, { nazwa: "E2E wybór", obszar: "angielski", zestawy: ["be"], pytan: 1, powtorek: 1, nauka: "wybor" });
+  await h.nowyZestaw(rodzic, "e2e-wybor", "He ___ tall. = is | am, are");
+  await h.ustawCel(rodzic, { nazwa: "E2E wybór", obszar: "angielski", zestawy: ["e2e-wybor"], pytan: 1, powtorek: 1, nauka: "wybor" });
   await u.goto("/");
   karta = await h.startUcznia(u, "Sebastian", "E2E wybór");
   await karta.locator("a.go").click();

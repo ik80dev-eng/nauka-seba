@@ -11,9 +11,11 @@ test("[R-47][R-37] wyszukiwarka celów: bez polskich znaków, kilka słów, filt
   await h.ustawCel(page, { nazwa: "Tabliczka E2E szukaj", obszar: "matematyka", zestawy: ["tab"], pytan: 2 });
   const cel = nazwa => page.locator("#goalList .goal", { has: page.locator("h3", { hasText: nazwa }) });
 
-  await page.fill("#gQ", "zolwie szukaj");
+  await page.fill("#gQ", "zolwie szukaj");   // bez polskich znaków
   await expect(page.locator("#gCount")).toHaveText(/^Pokazano 1 z \d+ celów$/);
-  await expect(cel("Żółwie E2E szukaj").locator("mark").first()).toHaveText("Żółwie");
+  await expect(cel("Żółwie E2E szukaj").locator("h3 mark")).toHaveText(["szukaj"]);
+  await page.fill("#gQ", "żółwie");
+  await expect(cel("Żółwie E2E szukaj").locator("h3 mark")).toHaveText(["Żółwie"]);
   // nazwa zestawu też jest przeszukiwana
   await page.fill("#gQ", "e2e szukaj am is are");
   await expect(page.locator("#goalList .goal")).toHaveCount(1);
