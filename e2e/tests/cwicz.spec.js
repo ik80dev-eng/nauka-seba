@@ -179,6 +179,49 @@ test("[R-46] rozumienie ze słuchu: tekst czytany, ukryty do odpowiedzi, odpowie
   await expect(u.locator("#q .transcript")).toBeVisible();
 });
 
+test("[R-46] „Posłuchaj” na Androidzie: gdy wybrany głos zawodzi — druga próba bez niego; gdy cisza — podpowiedź i tekst", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.ustawCel(rodzic, { nazwa: "E2E słuchanie głos", obszar: "angielski", zestawy: ["sl-slowa"], pytan: 1, powtorek: 1 });
+
+  /** Lektor na niby: tryb "glos-zawodzi" — błąd przy wskazanym głosie; "cisza" — błąd zawsze. */
+  const lektor = () => {
+    const tryb = window.__tryb;
+    window.__lektor = [];
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    Object.defineProperty(window, "speechSynthesis", { value: {
+      speaking: false, pending: false,
+      getVoices: () => [{ name: "Google UK English Female (online)", lang: "en-GB" }], cancel() {}, resume() {},
+      speak(u) {
+        window.__lektor.push({ text: u.text, voice: u.voice ? u.voice.name : null });
+        setTimeout(() => {
+          if (tryb === "cisza" || (tryb === "glos-zawodzi" && u.voice)) { if (u.onerror) u.onerror({ error: "synthesis-failed" }); return; }
+          if (u.onstart) u.onstart(); if (u.onend) u.onend();
+        }, 20);
+      }, onvoiceschanged: null } });
+  };
+  for (const tryb of ["glos-zawodzi", "cisza"]) {
+    const ctx = await browser.newContext();
+    await ctx.addInitScript(t => { window.__tryb = t; }, tryb);
+    await ctx.addInitScript(lektor);
+    const u = await ctx.newPage();
+    const karta = await h.startUcznia(u, "Sebastian", "E2E słuchanie głos");
+    await karta.locator("a.go").click();
+    await expect(u.locator("#introQ .lis").first()).toBeVisible();
+    await u.locator("#introQ .lis").first().click();
+    if (tryb === "glos-zawodzi") {
+      // pierwsza próba z wybranym głosem, potem ten sam tekst bez wskazanego głosu (sam język) — i gra
+      await expect.poll(() => u.evaluate(() => window.__lektor.some(x => x.voice === null))).toBe(true);
+      await expect(u.locator("#introQ .lisErr")).toHaveCount(0);
+    } else {
+      await expect(u.locator("#introQ .lisErr")).toContainText("Podgłośnij multimedia");
+      await expect(u.locator("#introQ .lisErr")).toContainText("synthesis-failed");
+      await expect(u.locator("#introQ .transcript")).toBeVisible();
+    }
+    await ctx.close();
+  }
+});
+
 test("[R-55] runda do 30 pytań: cel z 24 pytaniami w jednej rundzie, bez dopisku o następnej", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);

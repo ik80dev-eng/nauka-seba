@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "1.21.1",
+      "date": "2026-12-10",
+      "title": "„Posłuchaj” na telefonie",
+      "changes": [
+        "„Ćwicz”: rozumienie ze słuchu — gdy wybrany głos nie zagra, druga próba innym; gdy dalej cisza, podpowiedź, co sprawdzić, i tekst nagrania na ekranie"
+      ]
+    },
+    {
       "version": "1.21.0",
       "date": "2026-12-10",
       "title": "Tokeny JWT i laboratorium tokenów",
