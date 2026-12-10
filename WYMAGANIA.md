@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.18** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.19** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -82,6 +82,7 @@ Wersja: **0.18** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-66](#r-66) | Nauka | Dokończenie przerwanego testu i rundy na innym urządzeniu | MUSI | E2 | zrobione |
 | [R-67](#r-67) | Matematyka | Data i czas: uczeń ustawia wskazówki zegara (godzina, za ile, ile temu) | POWINNA | E2 | zrobione |
 | [R-68](#r-68) | Rodzic | Nazwa celu układa się z zaznaczonych zestawów i terminu | MOŻE | E2 | zrobione |
+| [R-69](#r-69) | Rodzic | Efekty dźwiękowe przy dobrej i złej odpowiedzi, włączane w celu | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1323,6 +1324,20 @@ Gdy rodzic zacznie pisać, jego nazwa zostaje i nie zmienia się przy dalszym za
 
 Historia:
 - 2026-12-10: utworzone i zrobione na prośbę rodzica: „nazwa celu może być jakoś inicjalnie składana z tego, co zaznaczę”
+
+### R-69
+
+**Efekty dźwiękowe przy dobrej i złej odpowiedzi**
+
+- Obszar: Rodzic (panel `/admin`, formularz celu, R-54) i Uczeń („Ćwicz”, „Cechy podzielności” w celu)
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+W ustawieniach celu rodzic włącza lub wyłącza krótkie efekty dźwiękowe po odpowiedzi ucznia: przy dobrej dwa jasne tony w górę, przy złej dwa niskie w dół. **Domyślnie włączone** — także w celach ustawionych wcześniej. Dźwięk gra w nauce i w teście, również przy poprawce po błędzie. W „Cechach podzielności” otwartych z celu wyłączone dźwięki wyłączają też przycisk „🔊 Dźwięk” (napis „Bez dźwięków (ustawienie rodzica)”); gdy rodzic je zostawi, uczeń nadal może wyciszyć urządzenie przyciskiem. Ustawienie zapisuje serwer w opcjach celu (`options.sounds`).
+
+Historia:
+- 2026-12-10: utworzone i zrobione na prośbę rodzica: „admin w konfiguracji testu może włączyć efekty dźwiękowe dla dobrej i złej odpowiedzi. Domyślnie włączone”
 
 ## Analizy
 

@@ -63,7 +63,7 @@ const nowyStan = area => ({
   learnOrder: DOMYSLNE_OPCJE.learnOrder, roundSize: DOMYSLNE_OPCJE.roundSize,
   testLen: DOMYSLNE_OPCJE.testLen, testOrder: DOMYSLNE_OPCJE.testOrder,
   answerLearn: DOMYSLNE_OPCJE.answerLearn, typeFrom: DOMYSLNE_OPCJE.typeFromLevel, answerTest: DOMYSLNE_OPCJE.answerTest,
-  ignoreCase: true, ignorePunct: true, acceptNoPolish: true, allowTypo: false,
+  ignoreCase: true, ignorePunct: true, acceptNoPolish: true, allowTypo: false, sounds: DOMYSLNE_OPCJE.sounds,
   sayOn: false, sayTries: 5, due: "",
   targets: Object.fromEntries(WSKAZNIKI.map(t => [t.id, { on: t.on, v: t.def }]))
 });
@@ -126,7 +126,8 @@ function FormularzCelu({ tree, studentId, api, poZapisie }) {
       poolSize: all ? null : poolV, need, masteredLevel: lvl, learnFirst: s.learnFirst,
       options: { learnOrder: s.learnOrder, roundSize: rnd, testOrder: s.testOrder, testLen: tAll ? NIESKONCZENIE : tl,
         answerLearn: s.answerLearn, typeFromLevel: tf, answerTest: s.answerTest,
-        ignoreCase: s.ignoreCase, ignorePunct: s.ignorePunct, acceptNoPolish: s.acceptNoPolish, allowTypo: s.allowTypo },
+        ignoreCase: s.ignoreCase, ignorePunct: s.ignorePunct, acceptNoPolish: s.acceptNoPolish, allowTypo: s.allowTypo,
+        sounds: s.sounds },
       sayTries: s.sayOn && angielski ? s.sayTries : 0, targets, dueDate: s.due || null };
     if (!body.name) return setMsg({ t: "Wpisz nazwę celu", ok: false });
     if (!body.setIds.length) return setMsg({ t: "Zaznacz co najmniej jeden zestaw", ok: false });
@@ -223,6 +224,11 @@ function FormularzCelu({ tree, studentId, api, poZapisie }) {
       <${Pole} id="mPolish" checked=${s.acceptNoPolish} onChange=${v => zmien({ acceptNoPolish: v })}>Bez polskich liter też dobrze<//>
       <${Pole} id="mTypo" checked=${s.allowTypo} onChange=${v => zmien({ allowTypo: v })}>Jedna literówka dozwolona (w słowach od 4 liter)<//>
       <div class="now">${przyklady.map((p, i) => html`${i ? html`<br />` : ""}${p}`)}</div>
+    <//>
+    <${Ramka} tytul="🔔 Dźwięki" id="gSoundBox" off=${!s.sounds}
+      teraz=${s.sounds ? "Krótki dźwięk po każdej odpowiedzi: wesoły przy dobrej, niski przy złej." : "Bez dźwięków przy odpowiedziach."}
+      jak="dźwięk od razu mówi, czy odpowiedź była dobra, zanim uczeń przeczyta komunikat. Działa w nauce i w teście.">
+      <${Pole} id="gSounds" checked=${s.sounds} onChange=${v => zmien({ sounds: v })}>Efekty dźwiękowe przy dobrej i złej odpowiedzi<//>
     <//>
     ${angielski && html`<${Ramka} tytul="🎤 Wymowa" id="gSayBox" off=${!s.sayOn}
       teraz=${s.sayOn ? `Uczeń ma najwyżej ${ile(s.sayTries, SLOWA.probe)} na powiedzenie zdania, potem idzie dalej.` : "Wymowa nie jest wymagana."}

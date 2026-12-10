@@ -25,7 +25,8 @@ async function suwak(page, sel, v) {
 /**
  * Ustawia cel w panelu rodzica tak, jak robi to rodzic: suwaki, przełączniki, przycisk „Ustaw cel”.
  * o: { nazwa, obszar, zestawy[], pytan, powtorek, nauka, test, wielkieLitery, polskieLitery, literowka,
- *      kolejnosc (kolejno|mieszane|losowo), runda, testPytan, kolejnoscTestu (kolejno|losowo), wymowa (liczba prób), testOdRazu }
+ *      kolejnosc (kolejno|mieszane|losowo), runda, testPytan, kolejnoscTestu (kolejno|losowo), wymowa (liczba prób), testOdRazu,
+ *      dzwieki (false = wyłączone) }
  */
 async function ustawCel(page, o) {
   await page.selectOption("#gArea", o.obszar);
@@ -41,6 +42,7 @@ async function ustawCel(page, o) {
   if (o.runda) await suwak(page, "#gRound", o.runda);
   if (o.testPytan) await suwak(page, "#gTestLen", o.testPytan);
   if (o.kolejnoscTestu) await page.check(`input[name=gTestOrder][value=${o.kolejnoscTestu}]`);
+  if (o.dzwieki === false) await page.uncheck("#gSounds");
   if (o.wymowa) { await page.check("#gSayOn"); await suwak(page, "#gSay", o.wymowa); }
   if (o.testOdRazu) await page.uncheck("#gLearnFirst");
   await page.fill("#gName", o.nazwa);
@@ -106,6 +108,16 @@ async function nowyZestaw(page, id, tekst, topicId = "slowka") {
   await nowyFormularz(page);
 }
 
+/** Dźwięk w przeglądarce na niby: window.__tony — częstotliwości zagranych tonów (dobra 660, 880; zła 300, 220). */
+const dzwiekiNaNiby = () => {
+  window.__tony = [];
+  window.AudioContext = window.webkitAudioContext = class {
+    constructor() { this.currentTime = 0; this.destination = {}; }
+    createOscillator() { return { type: "", frequency: { set value(v) { window.__tony.push(v); } }, connect() {}, start() {}, stop() {} }; }
+    createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }; }
+  };
+};
+
 /** Mowa w przeglądarce na niby: lektor kończy od razu, rozpoznawanie „słyszy” według planu
  *  window.__plan (kolejne próby: "dobrze" | "zle" | "cisza" | "err:<kod błędu>"; domyślnie "dobrze"). */
 const mowaNaNiby = () => {
@@ -131,4 +143,4 @@ const mowaNaNiby = () => {
   window.SpeechRecognition = SR; window.webkitSpeechRecognition = SR;
 };
 
-module.exports = { nowyZestaw, nowyFormularz, apiRodzica, mowaNaNiby, zalogujRodzica, ustawCel, startUcznia, odpowiedzi, goalIdZ, odpowiadajDoKonca };
+module.exports = { dzwiekiNaNiby, nowyZestaw, nowyFormularz, apiRodzica, mowaNaNiby, zalogujRodzica, ustawCel, startUcznia, odpowiedzi, goalIdZ, odpowiadajDoKonca };
