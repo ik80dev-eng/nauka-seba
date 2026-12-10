@@ -1065,7 +1065,7 @@ Rodzic ustawia w celu (wcześniej było to na stałe w aplikacji):
   - „po kolei” — nowe pytania jak w materiale, w rundzie na zmianę 1, 2, 3… i od nowa;
   - „nowe po kolei, w rundzie losowo” — domyślnie, dotychczasowe zachowanie;
   - „losowo” — nowe pytania losowane, w rundzie losowo;
-- **ile pytań w rundzie nauki:** suwak 2–20, domyślnie 8;
+- **ile pytań w rundzie nauki:** suwak 2–30, domyślnie 8;
 - **ile pytań w teście:** suwak od 1 do liczby pytań celu, do końca = wszystkie; domyślnie 10;
 - **kolejność w teście:** losowo (domyślnie) albo po kolei jak w materiale.
 
@@ -1073,6 +1073,7 @@ Każda opcja ma ramkę z opisem „co to znaczy” i „Jak to działa” (jak w
 
 Historia:
 - 2026-12-07: utworzone i zrobione na prośbę rodzica: „a gdzie jest ustawiana kolejność podczas nauki i testu”
+- 2026-12-10: suwak rundy do 30 (był do 20), po zgłoszeniu rodzica, że celu z 24 pytaniami nie da się przerobić w jednej rundzie
 
 ### R-56
 
@@ -1305,6 +1306,7 @@ Rodzic może pisać własne pytania tym znacznikiem (opis w panelu: Materiał �
 
 Historia:
 - 2026-12-09: utworzone i zrobione na prośbę rodzica: „dodaj wariant testu data czas, gdzie uczeń musi ustawić wskazówki na zegarze na konkretny czas lub na różnicę, np. za 2 h i 30 min”
+- 2026-12-10: poprawka po zgłoszeniu rodzica „po poprawnej odpowiedzi tu się nic nie zmienia”: na telefonie wynik i „Dalej →” były pod dużym zegarem, poza ekranem — teraz strona sama do nich przewija (dotyczy wszystkich pytań w „Ćwicz”)
 
 ### R-68
 

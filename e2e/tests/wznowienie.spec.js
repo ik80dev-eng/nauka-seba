@@ -94,5 +94,5 @@ test("[R-53][R-66] runda dokończona na innym urządzeniu → „Następna runda
   await komputer.locator("#againBtn").click();
   await expect(komputer.locator("#scrPlay")).toBeVisible();
   await expect(komputer.locator("#resumeNote")).toBeHidden();
-  await expect(komputer.locator("#status")).toContainText("Runda: 0 z");
+  await expect(komputer.locator("#status")).toContainText("Runda: zaliczone 0 z");
 });

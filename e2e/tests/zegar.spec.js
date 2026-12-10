@@ -24,6 +24,7 @@ async function ustawiajDoKonca(page, ans) {
     if (await page.locator("#introNext").isVisible()) { await page.locator("#introNext").click(); continue; }
     await ustaw(page, ans.get(await page.locator("#quiz").getAttribute("data-item")));
     await page.click("#clockOk");
+    await expect(page.locator("#nextBtn")).toBeInViewport();   // „Dalej” widać bez przewijania (telefon)
     await page.locator("#nextBtn").click();
   }
   throw new Error("Ćwiczenie się nie skończyło");
@@ -55,12 +56,16 @@ test("[R-67][R-43] ustaw zegar: zła godzina → poprawny zegar i poprawka → t
   await expect(uczen.locator("#fb")).toContainText("Poprawnie: " + dobra);
   await expect(uczen.locator("#fb svg.clock")).toBeVisible();
   await expect(uczen.locator("#clockOk")).toBeEnabled();
+  await expect(uczen.locator("#fb")).toBeInViewport();   // podpowiedź widać bez przewijania
 
   // poprawka
   await ustaw(uczen, dobra);
   await uczen.click("#clockOk");
   await expect(uczen.locator("#fb")).toContainText("teraz dobrze");
   await expect(uczen.locator("#clockOk")).toBeDisabled();
+  // na telefonie wynik i „Dalej” są pod dużym zegarem — strona sama do nich przewija
+  await expect(uczen.locator("#nextBtn")).toBeInViewport();
+  await expect(uczen.locator("#fb")).toBeInViewport();
   await uczen.locator("#nextBtn").click();
 
   await ustawiajDoKonca(uczen, ans);

@@ -667,7 +667,7 @@ function start() {
     const w = it => { const s = lv[k(it)] || { l: 0 }; return (MAXL + 1 - s.l) + (s.err === today() ? 3 : 0) + Math.random() * 2; };
     const round = fresh.length ? fresh.slice(0, ROUND) : items.slice().sort((a, b) => w(b) - w(a)).slice(0, Math.min(ROUND, items.length));
     G = { mode, round, need, streak: new Map(round.map(it => [it, 0])), wait: new Map(round.map(it => [it, 0])),
-          intro: round.filter(it => !learned.has(k(it))), introAt: 0, introTotal: 0,
+          intro: round.filter(it => !learned.has(k(it))), introAt: 0, introTotal: 0, later: fresh.length - round.length,
           asked: 0, good: 0, bad: 0, newlyLearned: 0, sayAsked: 0, sayOk: 0, sayGaveUp: 0, sayNoMic: 0, mistakes: [], startedAt: new Date().toISOString(), last: null };
     G.introTotal = G.intro.length;
   }
@@ -726,7 +726,11 @@ function renderStatus() {
   saveRound();
   const done = G.round.reduce((a, it) => a + Math.min(G.need, G.streak.get(it)), 0);
   const all = G.round.length * G.need;
-  $("status").textContent = `Runda: ${G.round.filter(it => G.streak.get(it) >= G.need).length} z ${G.round.length} pytań zaliczone (każde ${G.need}× pod rząd)`;
+  // „każde 1× pod rząd” było niejasne — mówimy wprost, kiedy pytanie jest zaliczone
+  $("status").textContent = `Runda: zaliczone ${G.round.filter(it => G.streak.get(it) >= G.need).length} z ${G.round.length} pytań. `
+    + (G.need === 1 ? "Pytanie jest zaliczone po pierwszej dobrej odpowiedzi." : `Pytanie jest zaliczone, gdy odpowiesz dobrze ${G.need} razy z rzędu.`)
+    // cel ma więcej nowych pytań niż mieści runda — reszta przyjdzie w kolejnych rundach
+    + (G.later > 0 ? ` Pozostałe nowe (${G.later}) — w następnej rundzie.` : "");
   $("roundBar").style.width = (done / all * 100) + "%";
   const n = learnedCount();
   $("learnStatus").textContent = n >= items.length
@@ -837,13 +841,13 @@ function answer(v, btn) {
   if (cur.fixing) {
     if (!ok) {
       if (btn) btn.classList.add("badc");
-      else if (isSetQ(cur)) { $("fb").querySelector(".again")?.remove(); $("fb").insertAdjacentHTML("beforeend", `<small class="again"><b>Jeszcze nie — zegar pokazuje ${esc(v)}.</b> Porównaj z małym zegarem powyżej.</small>`); }
+      else if (isSetQ(cur)) { $("fb").querySelector(".again")?.remove(); $("fb").insertAdjacentHTML("beforeend", `<small class="again"><b>Jeszcze nie — zegar pokazuje ${esc(v)}.</b> Porównaj z małym zegarem powyżej.</small>`); pokazWynik(); }
       return;
     }
     if (btn) btn.classList.add("good");
     showQ(cur, cur.answers[0]);
     $("fb").className = "fb ok"; $("fb").textContent = "Tak, teraz dobrze. Wróci jeszcze za chwilę.";
-    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(true);
+    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(true); pokazWynik();
     return;
   }
   // pierwsza próba: liczy się do postępu
@@ -861,7 +865,7 @@ function answer(v, btn) {
     $("fb").className = "fb " + (ok ? "ok" : "no");
     $("fb").innerHTML = ok ? "Dobrze!" + spellNote(v) : `Źle. Poprawnie: <b>${optHtml(cur.answers[0])}</b>` + (isSetQ(cur) ? `<small>Twój zegar: ${esc(v)}</small>` + ansClock(cur) : btn ? "" : (w => w ? `<small>${w}</small>` : "")(whyWrong(v)));
     $("fb").classList.remove("hide");
-    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer();
+    lockInputs(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(); pokazWynik();
     return;
   }
   G.asked++;
@@ -872,7 +876,7 @@ function answer(v, btn) {
     $("fb").className = "fb ok";
     $("fb").innerHTML = G.streak.get(cur) >= G.need
       ? "Dobrze! To pytanie zaliczone ✓" + (nowLearned ? "<small>Poznane w trybie nauki.</small>" : "")
-      : `Dobrze! (${G.streak.get(cur)} z ${G.need} pod rząd)`;
+      : `Dobrze! (${G.streak.get(cur)} z ${G.need} razy z rzędu)`;
     $("fb").innerHTML += spellNote(v);
     lockInputs(); renderStatus(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(G.streak.get(cur) >= G.need);
   } else {
@@ -888,7 +892,18 @@ function answer(v, btn) {
     if (!$("typeForm").classList.contains("hide")) { $("typeIn").value = ""; $("typeIn").focus(); }
     else $("choices").querySelectorAll("button").forEach(b => { if (!isRight(b.dataset.v)) b.disabled = true; });
   }
-  $("fb").classList.remove("hide");
+  $("fb").classList.remove("hide");  pokazWynik();
+}
+
+/**
+ * Po odpowiedzi pokazuje wynik i „Dalej →” (albo samą podpowiedź przy poprawce). Na telefonie duży zegar (R-67)
+ * spychał je pod ekran i wyglądało, że po dobrej odpowiedzi nic się nie dzieje.
+ */
+function pokazWynik() {
+  requestAnimationFrame(() => {
+    const cel = $("nextBtn").classList.contains("hide") ? $("fb") : $("nextBtn");
+    if (!cel.classList.contains("hide")) cel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
 }
 
 function lockInputs() {

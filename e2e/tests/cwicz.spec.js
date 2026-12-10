@@ -91,7 +91,7 @@ test("[R-55] po kolei: nowe pytania i runda w kolejności materiału, długość
   await expect(u.locator("#introCount")).toHaveText("nowe pytanie 1 z 2");
   await u.locator("#introNext").click();
   await u.locator("#introNext").click();
-  await expect(u.locator("#status")).toHaveText("Runda: 0 z 2 pytań zaliczone (każde 1× pod rząd)");
+  await expect(u.locator("#status")).toHaveText("Runda: zaliczone 0 z 2 pytań. Pytanie jest zaliczone po pierwszej dobrej odpowiedzi. Pozostałe nowe (2) — w następnej rundzie.");
   const widziane = [];
   for (let i = 0; i < 2; i++) {
     const key = await u.locator("#quiz").getAttribute("data-item");
@@ -177,4 +177,19 @@ test("[R-46] rozumienie ze słuchu: tekst czytany, ukryty do odpowiedzi, odpowie
   await u.locator(`#choices button.choice[data-v="${ans.get(key)}"]`).click();
   await expect(u.locator("#fb.ok")).toBeVisible();
   await expect(u.locator("#q .transcript")).toBeVisible();
+});
+
+test("[R-55] runda do 30 pytań: cel z 24 pytaniami w jednej rundzie, bez dopisku o następnej", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  const tekst = Array.from({ length: 24 }, (_, i) => `slowo${i + 1} = word${i + 1}`).join("\n");
+  await h.nowyZestaw(rodzic, "e2e-runda24", tekst);
+  await expect(rodzic.locator("#gRound")).toHaveAttribute("max", "30");
+  await h.ustawCel(rodzic, { nazwa: "E2E runda 24", obszar: "angielski", zestawy: ["e2e-runda24"], powtorek: 1, nauka: "wpisywanie", runda: 24 });
+
+  const u = await uczen(browser);
+  const karta = await h.startUcznia(u, "Sebastian", "E2E runda 24");
+  await karta.locator("a.go").click();
+  await expect(u.locator("#introCount")).toHaveText("nowe pytanie 1 z 24");
+  await expect(u.locator("#status")).toHaveText("Runda: zaliczone 0 z 24 pytań. Pytanie jest zaliczone po pierwszej dobrej odpowiedzi.");
 });
