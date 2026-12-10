@@ -44,6 +44,15 @@ CREATE TABLE IF NOT EXISTS item (
     PRIMARY KEY (set_id, item_key)
 );
 
+-- Trudność pytań 1–100 (R-70): ocena Claude z seed/trudnosc.json albo z panelu; osobno od item,
+-- żeby przetrwała edycję zestawu (klucz pytania się nie zmienia, gdy linijka zostaje ta sama)
+CREATE TABLE IF NOT EXISTS item_difficulty (
+    set_id     TEXT    NOT NULL,
+    item_key   TEXT    NOT NULL,
+    difficulty INTEGER NOT NULL CHECK (difficulty BETWEEN 1 AND 100),
+    PRIMARY KEY (set_id, item_key)
+);
+
 -- 7. Konta: uczniowie (rodzic = administrator ze zmiennych środowiskowych)
 CREATE TABLE IF NOT EXISTS student (
     id       INTEGER PRIMARY KEY,
@@ -67,7 +76,9 @@ CREATE TABLE IF NOT EXISTS goal (
     say_tries  INTEGER NOT NULL DEFAULT 0, -- wymóg wymowy (R-27): maks. prób rozpoznania, 0 = bez wymogu
     mastered_level INTEGER NOT NULL DEFAULT 3, -- od którego poziomu pytanie jest opanowane we wskaźniku celu (R-54)
     learn_first    INTEGER NOT NULL DEFAULT 1, -- 1 = test dopiero po poznaniu całej puli w nauce (R-39), 0 = od razu (R-54)
-    options        TEXT    NOT NULL DEFAULT '{}' -- JSON: kolejność, długość testu, sposób odpowiadania, porównanie odpowiedzi (R-55, R-56)
+    options        TEXT    NOT NULL DEFAULT '{}', -- JSON: kolejność, długość testu, sposób odpowiadania, porównanie odpowiedzi (R-55, R-56)
+    selection      TEXT,                       -- R-70: JSON {topicIds, minDifficulty, maxDifficulty}; NULL = cel z zestawów
+    pool_keys      TEXT                        -- R-70: JSON ["zestaw\u0000klucz", …] — pula ustalona przy tworzeniu, od najłatwiejszych
 );
 
 -- 5. Postęp: uczeń × pytanie (R-19, R-25)

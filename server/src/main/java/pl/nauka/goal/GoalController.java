@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import pl.nauka.app.StudentService;
+import pl.nauka.difficulty.DifficultyService;
 import pl.nauka.material.MaterialService;
 
 import java.util.HashSet;
@@ -41,10 +42,13 @@ public class GoalController {
     private final MaterialService material;
     private final StudentService students;
 
-    public GoalController(GoalService goals, MaterialService material, StudentService students) {
+    private final DifficultyService difficulty;
+
+    public GoalController(GoalService goals, MaterialService material, StudentService students, DifficultyService difficulty) {
         this.goals = goals;
         this.material = material;
         this.students = students;
+        this.difficulty = difficulty;
     }
 
     @GetMapping("/home")
@@ -60,7 +64,16 @@ public class GoalController {
     @GetMapping("/goals/{id}/items")
     public List<PoolItem> items(@PathVariable long id) {
         GoalService.Goal g = find(id);
-        Set<String> pool = new HashSet<>(goals.pool(g));
+        List<String> order = goals.pool(g);
+        Set<String> pool = new HashSet<>(order);
+        if (g.poolKeys() != null) {
+            // R-70: kolejność puli (od najłatwiejszych), nie zestawów
+            java.util.Map<String, PoolItem> byKey = new java.util.HashMap<>();
+            for (String setId : g.setIds())
+                for (MaterialService.ItemDto i : material.items(List.of(setId)))
+                    byKey.put(setId + "\u0000" + i.key(), new PoolItem(setId, i.key(), i.question(), i.answers(), i.wrong(), i.hint(), i.reversed()));
+            return order.stream().map(byKey::get).filter(java.util.Objects::nonNull).toList();
+        }
         return g.setIds().stream()
             .flatMap(setId -> material.items(List.of(setId)).stream()
                 .filter(i -> pool.contains(setId + "\u0000" + i.key()))
@@ -74,10 +87,27 @@ public class GoalController {
         List<MaterialService.AreaInfo> tree = material.tree();
         MaterialService.AreaInfo area = tree.stream().filter(a -> a.id().equals(in.areaId())).findFirst()
             .orElseThrow(() -> bad("Nieznany obszar"));
-        Set<String> areaSets = new HashSet<>();
-        area.topics().forEach(t -> t.sets().forEach(s -> areaSets.add(s.id())));
-        if (in.setIds() == null || in.setIds().isEmpty()) throw bad("Wybierz co najmniej jeden zestaw");
-        for (String s : in.setIds()) if (!areaSets.contains(s)) throw bad("Zestaw " + s + " nie należy do obszaru " + area.name());
+        List<String> setIds = in.setIds(), poolKeys = null;
+        GoalService.Selection selection = null;
+        if (in.minDifficulty() != null || in.maxDifficulty() != null) {
+            // R-70: pytania wg trudności z wybranych tematów; pula ustalona teraz, od najłatwiejszych
+            int min = in.minDifficulty() == null ? 1 : in.minDifficulty(), max = in.maxDifficulty() == null ? 100 : in.maxDifficulty();
+            DifficultyService.Pick p;
+            try {
+                p = difficulty.pick(area.id(), in.topicIds(), min, max);
+            } catch (IllegalArgumentException e) {
+                throw bad(e.getMessage());
+            }
+            if (p.items().isEmpty()) throw bad("Żadne pytanie nie ma trudności " + min + "–" + max + " w wybranych tematach");
+            poolKeys = p.items().stream().map(r -> r.setId() + "\u0000" + r.key()).toList();
+            setIds = p.items().stream().map(DifficultyService.Rated::setId).distinct().toList();
+            selection = new GoalService.Selection(in.topicIds() == null || in.topicIds().isEmpty() ? null : in.topicIds(), min, max);
+        } else {
+            Set<String> areaSets = new HashSet<>();
+            area.topics().forEach(t -> t.sets().forEach(s -> areaSets.add(s.id())));
+            if (setIds == null || setIds.isEmpty()) throw bad("Wybierz co najmniej jeden zestaw");
+            for (String s : setIds) if (!areaSets.contains(s)) throw bad("Zestaw " + s + " nie należy do obszaru " + area.name());
+        }
         if (in.need() != null && (in.need() < 1 || in.need() > 20)) throw bad("Liczba powtórek: 1–20");
         if (in.sayTries() != null && (in.sayTries() < 0 || in.sayTries() > MAX_SAY)) throw bad("Próby wymowy: 0–" + MAX_SAY);
         if (in.poolSize() != null && in.poolSize() < 1) throw bad("Liczba pytań musi być dodatnia");
@@ -98,7 +128,7 @@ public class GoalController {
             if (o.testLen() != null && (o.testLen() < 1 || o.testLen() > 500)) throw bad("Pytań w teście: 1–500");
             if (o.typeFromLevel() != null && (o.typeFromLevel() < 0 || o.typeFromLevel() > 5)) throw bad("Wpisywanie od gwiazdek: 0–5");
         }
-        long id = goals.create(students.require(in.studentId()), in);
+        long id = goals.create(students.require(in.studentId()), in, setIds, selection, poolKeys);
         return goals.view(find(id));
     }
 

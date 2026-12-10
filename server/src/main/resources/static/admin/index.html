@@ -347,7 +347,7 @@ function renderGoals() {
       const g = v.goal;
       return `<div class="goal ${g.status === "aktywny" ? "aktywny" : ""}">
         <div class="row" style="margin:0;justify-content:space-between"><h3>${hl(g.name)}</h3><span class="badge ${g.status === "aktywny" ? "aktywny" : ""}">${esc(g.status)}</span></div>
-        <div class="soft">${hl(areaName(g.areaId))} · zestawy: ${g.setIds.map(id => hl(setName(id))).join(", ")} · pytań: ${v.poolSize} · powtórki: ${g.need} · opanowane od ${"★".repeat(g.masteredLevel || 3)}${optSummary(g.options)}${g.areaId === "angielski" ? " · wymowa: " + (g.sayTries ? "wymagana (maks. " + g.sayTries + " prób)" : "nie wymagana") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
+        <div class="soft">${hl(areaName(g.areaId))}${g.selection ? ` · trudność ${g.selection.minDifficulty}–${g.selection.maxDifficulty} (od najłatwiejszych)` : ""} · zestawy: ${g.setIds.map(id => hl(setName(id))).join(", ")} · pytań: ${v.poolSize} · powtórki: ${g.need} · opanowane od ${"★".repeat(g.masteredLevel || 3)}${optSummary(g.options)}${g.areaId === "angielski" ? " · wymowa: " + (g.sayTries ? "wymagana (maks. " + g.sayTries + " prób)" : "nie wymagana") : ""}${g.dueDate ? " · termin: " + esc(g.dueDate) : ""}</div>
         <div class="bar"><i style="width:${v.progressPct}%"></i></div>
         <div><b>${v.progressPct}%</b> drogi do celu${v.achieved ? ' — <b class="ok">cel osiągnięty 🎉</b>' : ""}</div>
         <div class="soft">Poznane w trybie nauki: <b>${v.learned || 0} z ${v.poolSize}</b> · test ${g.learnFirst === false ? "dostępny od razu (bez wymogu nauki)" : v.testUnlocked ? "odblokowany 🔓" : "zablokowany 🔒 (najpierw cały materiał w nauce)"}</div>
