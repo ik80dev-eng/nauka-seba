@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.18.0",
+      "date": "2026-12-10",
+      "title": "Cel wg trudności pytań",
+      "changes": [
+        "Każde pytanie ma trudność od 1 (bardzo łatwe) do 100 (bardzo trudne): na start ocena Claude, potem korygują ją odpowiedzi uczniów",
+        "Panel rodzica: cel można ułożyć z pytań o wybranej trudności (od–do) z wybranych tematów obszaru — domyślnie wszystkich; pytania od najłatwiejszych"
+      ]
+    },
+    {
       "version": "1.17.0",
       "date": "2026-12-10",
       "title": "Dźwięki przy odpowiedziach",

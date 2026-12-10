@@ -3,6 +3,7 @@ package pl.nauka.material;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
+import pl.nauka.difficulty.DifficultyService;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -27,11 +28,13 @@ public class SeedLoader implements ApplicationRunner {
     private final JdbcTemplate jdbc;
     private final MaterialService material;
     private final ObjectMapper mapper;
+    private final DifficultyService difficulty;
 
-    public SeedLoader(JdbcTemplate jdbc, MaterialService material, ObjectMapper mapper) {
+    public SeedLoader(JdbcTemplate jdbc, MaterialService material, ObjectMapper mapper, DifficultyService difficulty) {
         this.jdbc = jdbc;
         this.material = material;
         this.mapper = mapper;
+        this.difficulty = difficulty;
     }
 
     @Override
@@ -85,6 +88,11 @@ public class SeedLoader implements ApplicationRunner {
             sort++;
         }
         if (sets > 0) log.info("Wczytano materiał startowy: {} zestawów", sets);
+        // R-70: oceny trudności pytań (tylko brakujące, także w istniejącej bazie)
+        try (InputStream in = new ClassPathResource("seed/trudnosc.json").getInputStream()) {
+            int n = difficulty.applySeed(root.path("sets"), mapper.readTree(in));
+            if (n > 0) log.info("Trudność pytań: dodano {} ocen", n);
+        }
     }
 
     private boolean exists(String table, String id) {
@@ -110,6 +118,12 @@ public class SeedLoader implements ApplicationRunner {
         if (!cols.contains("options")) {
             jdbc.execute("ALTER TABLE goal ADD COLUMN options TEXT NOT NULL DEFAULT '{}'");
             log.info("Baza: dodano kolumnę goal.options");
+        }
+        for (String c : new String[]{"selection", "pool_keys"}) {   // R-70: cel wg trudności
+            if (!cols.contains(c)) {
+                jdbc.execute("ALTER TABLE goal ADD COLUMN " + c + " TEXT");
+                log.info("Baza: dodano kolumnę goal.{}", c);
+            }
         }
     }
 

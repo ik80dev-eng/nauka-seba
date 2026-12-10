@@ -54,7 +54,10 @@ test("[R-56] wielkie litery liczą się, gdy rodzic tak ustawi → podpowiedź �
   const ans = await h.odpowiedzi(uczen, h.goalIdZ(await karta.locator("a.go").getAttribute("href")));
   await karta.locator("a.go").click();
 
-  await uczen.locator("#introNext").click();
+  // „Poznaj” tylko wtedy, gdy wylosowane pytanie nie jest jeszcze poznane (inne testy mogły je poznać)
+  await expect(uczen.locator("#introNext:visible, #typeIn:visible").first()).toBeVisible();
+  if (await uczen.locator("#introNext").isVisible()) await uczen.locator("#introNext").click();
+  await expect(uczen.locator("#typeIn")).toBeVisible();
   const key = await uczen.locator("#quiz").getAttribute("data-item");
   const dobra = ans.get(key);
   await uczen.fill("#typeIn", dobra.toUpperCase());

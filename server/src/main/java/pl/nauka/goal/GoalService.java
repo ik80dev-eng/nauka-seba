@@ -1,5 +1,6 @@
 package pl.nauka.goal;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -34,9 +35,14 @@ public class GoalService {
      * najwyżej N prób — potem może iść dalej (rozpoznawanie mowy bywa zawodne).
      * masteredLevel: od którego poziomu (1–5) pytanie liczy się jako opanowane we wskaźniku celu (R-54, domyślnie 3).
      * learnFirst: test dopiero po poznaniu całej puli w trybie nauki (R-39); false = test od razu (R-54, domyślnie true).
+     * minDifficulty/maxDifficulty (R-70): zamiast zestawów — pytania z tematów topicIds (puste = wszystkie) o trudności od–do.
      */
     public record GoalInput(String areaId, String name, List<String> setIds, Integer poolSize, Integer need, Targets targets, String dueDate,
-                            Integer sayTries, Long studentId, Integer masteredLevel, Boolean learnFirst, Options options) {}
+                            Integer sayTries, Long studentId, Integer masteredLevel, Boolean learnFirst, Options options,
+                            List<String> topicIds, Integer minDifficulty, Integer maxDifficulty) {}
+
+    /** Wybór pytań wg trudności (R-70): tematy (null = wszystkie) i przedział; pula ustalona przy tworzeniu celu. */
+    public record Selection(List<String> topicIds, int minDifficulty, int maxDifficulty) {}
 
     /**
      * Ustawienia ćwiczenia w celu (R-55, R-56); null = wartość domyślna (dotychczasowe zachowanie).
@@ -66,7 +72,8 @@ public class GoalService {
 
     public record Goal(long id, long studentId, String areaId, String name, List<String> setIds, Integer poolSize, int need,
                        Targets targets, String dueDate, String status, String createdAt, int sayTries,
-                       int masteredLevel, boolean learnFirst, Options options) {}
+                       int masteredLevel, boolean learnFirst, Options options, Selection selection,
+                       @JsonIgnore List<String> poolKeys) {}
 
     public static final int DEFAULT_MASTERED_LEVEL = ProgressService.MASTERED_LEVEL;
 
@@ -94,16 +101,23 @@ public class GoalService {
     /** Nowy cel staje się aktywny, a poprzedni aktywny cel w tym obszarze zostaje zakończony (R-38: jeden bieżący cel na obszar). */
     @Transactional
     public long create(long studentId, GoalInput in) {
+        return create(studentId, in, in.setIds(), null, null);
+    }
+
+    /** Cel z pulą ustaloną z góry (R-70): poolKeys = „zestaw\0klucz” w kolejności od najłatwiejszych. */
+    @Transactional
+    public long create(long studentId, GoalInput in, List<String> setIds, Selection selection, List<String> poolKeys) {
         endActive(studentId, in.areaId());
         jdbc.update(
-            "INSERT INTO goal(student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_tries, mastered_level, learn_first, options) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'aktywny', ?, ?, ?, ?, ?)",
-            studentId, in.areaId(), in.name(), write(in.setIds()), in.poolSize(), in.need() == null ? 3 : in.need(),
+            "INSERT INTO goal(student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_tries, mastered_level, learn_first, options, selection, pool_keys) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'aktywny', ?, ?, ?, ?, ?, ?, ?)",
+            studentId, in.areaId(), in.name(), write(setIds), in.poolSize(), in.need() == null ? 3 : in.need(),
             write(in.targets() == null ? new Targets(80, null, null, null, null) : in.targets()), in.dueDate(), Instant.now().toString(),
             in.sayTries() == null ? 0 : in.sayTries(),
             in.masteredLevel() == null ? DEFAULT_MASTERED_LEVEL : in.masteredLevel(),
             in.learnFirst() == null || in.learnFirst() ? 1 : 0,
-            write(in.options() == null ? Options.DEFAULT : in.options().withDefaults()));
+            write(in.options() == null ? Options.DEFAULT : in.options().withDefaults()),
+            selection == null ? null : write(selection), poolKeys == null ? null : write(poolKeys));
         return jdbc.queryForObject("SELECT last_insert_rowid()", Long.class);
     }
 
@@ -126,12 +140,13 @@ public class GoalService {
 
     public List<Goal> list(Long studentId, String status) {
         return jdbc.query(
-            "SELECT id, student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_tries, mastered_level, learn_first, options FROM goal "
+            "SELECT id, student_id, area_id, name, set_ids, pool_size, need, targets, due_date, status, created_at, say_tries, mastered_level, learn_first, options, "
+                + "selection, pool_keys FROM goal "
                 + "WHERE (? IS NULL OR student_id = ?) AND (? IS NULL OR status = ?) ORDER BY id DESC",
             (rs, n) -> new Goal(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), read(rs.getString(5)),
                 rs.getObject(6) == null ? null : Integer.valueOf(rs.getInt(6)), rs.getInt(7), readTargets(rs.getString(8)),
                 rs.getString(9), rs.getString(10), rs.getString(11), rs.getInt(12), rs.getInt(13), rs.getInt(14) != 0,
-                readOptions(rs.getString(15))),
+                readOptions(rs.getString(15)), readSelection(rs.getString(16)), rs.getString(17) == null ? null : read(rs.getString(17))),
             studentId, studentId, status, status);
     }
 
@@ -202,8 +217,19 @@ public class GoalService {
         return cards;
     }
 
-    /** Pula pytań celu: wszystkie z zestawów albo stałe losowe N (ziarno = id celu). Klucz: set_id + \0 + item_key. */
+    /**
+     * Pula pytań celu: wszystkie z zestawów albo stałe losowe N (ziarno = id celu). Klucz: set_id + \0 + item_key.
+     * Cel wg trudności (R-70) ma pulę ustaloną przy tworzeniu; losowe N zachowuje w niej kolejność od najłatwiejszych.
+     */
     public List<String> pool(Goal g) {
+        if (g.poolKeys() != null) {
+            List<String> keys = g.poolKeys();
+            if (g.poolSize() == null || g.poolSize() <= 0 || g.poolSize() >= keys.size()) return keys;
+            List<String> los = new ArrayList<>(keys);
+            Collections.shuffle(los, new Random(g.id()));
+            java.util.Set<String> wybrane = new java.util.HashSet<>(los.subList(0, g.poolSize()));
+            return keys.stream().filter(wybrane::contains).toList();
+        }
         List<String> keys = new ArrayList<>();
         for (String setId : g.setIds()) {
             for (MaterialService.ItemDto i : material.items(List.of(setId))) keys.add(setId + "\u0000" + i.key());
@@ -273,6 +299,14 @@ public class GoalService {
             return mapper.readValue(json, Targets.class);
         } catch (JsonProcessingException e) {
             return new Targets(80, null, null, null, null);
+        }
+    }
+
+    private Selection readSelection(String json) {
+        try {
+            return json == null || json.isBlank() ? null : mapper.readValue(json, Selection.class);
+        } catch (JsonProcessingException e) {
+            return null;
         }
     }
 
