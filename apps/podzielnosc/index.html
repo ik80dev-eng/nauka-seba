@@ -322,8 +322,9 @@ let sel = new Set(store.sel), mode = store.mode;
 
 /* ---------- dźwięk ---------- */
 let actx = null;
+let goalSounds = true;   // R-69: przy celu od rodzica — ustawienie z celu
 function beep(ok) {
-  if (!store.sound) return;
+  if (!store.sound || !goalSounds) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     (ok ? [660, 880] : [300, 220]).forEach((f, i) => {
@@ -334,7 +335,10 @@ function beep(ok) {
     });
   } catch (e) {}
 }
-const renderSnd = () => { $("sndBtn").textContent = store.sound ? "🔊 Dźwięk" : "🔇 Cisza"; };
+const renderSnd = () => {
+  $("sndBtn").textContent = !goalSounds ? "🔇 Bez dźwięków (ustawienie rodzica)" : store.sound ? "🔊 Dźwięk" : "🔇 Cisza";
+  $("sndBtn").disabled = !goalSounds;
+};
 $("sndBtn").onclick = () => { store.sound = !store.sound; save(); renderSnd(); };
 
 /* ---------- start i opanowanie materiału (R-33) ---------- */
@@ -558,6 +562,7 @@ if (GOAL) {
   Promise.all([SYNC.getJSON("api/goals/" + GOAL + "/items"), SYNC.getJSON("api/home").catch(() => null)]).then(([r, home]) => {
     const card = home && home.data.find(c => String(c.goal.goal.id) === String(GOAL));
     if (card && card.goal.testUnlocked === false) testLock = card.goal.learned + " z " + card.goal.poolSize;
+    if (card && card.goal.goal.options && card.goal.goal.options.sounds === false) { goalSounds = false; renderSnd(); }
     const ds = r.data.map(i => +i.key).filter(d => DIVS.includes(d));
     if (!ds.length) throw new Error("pusty cel");
     sel = new Set(ds);

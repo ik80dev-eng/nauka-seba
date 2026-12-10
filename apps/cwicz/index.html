@@ -170,7 +170,7 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
 <script src="../wspolne/sync.js"></script>
 <script type="module">
 // R-58: wspólne moduły (bez budowania)
-import { $, esc } from "../wspolne/ui.js";
+import { $, esc, dzwiek } from "../wspolne/ui.js";
 import { DOMYSLNE_OPCJE } from "../wspolne/api.js";
 {
 const S = window.NaukaSync;
@@ -833,6 +833,7 @@ function answer(v, btn) {
   $("resumeNote").classList.add("hide");
   if (!cur) return;
   const ok = isRight(v);
+  if (O.sounds) dzwiek(ok);   // R-69: efekt dźwiękowy, gdy rodzic go nie wyłączył
   if (cur.fixing) {
     if (!ok) {
       if (btn) btn.classList.add("badc");

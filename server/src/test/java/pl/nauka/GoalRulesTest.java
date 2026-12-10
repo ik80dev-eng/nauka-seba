@@ -69,6 +69,17 @@ class GoalRulesTest {
     }
 
     @Test
+    @DisplayName("[R-69] efekty dźwiękowe: domyślnie włączone (także w starych celach bez opcji), rodzic może wyłączyć")
+    void soundsOption() throws Exception {
+        mvc.perform(admin(post("/api/goals"), "{" + OK + "}")).andExpect(jsonPath("$.goal.options.sounds").value(true));
+        mvc.perform(admin(post("/api/goals"), "{" + OK + ",\"options\":{\"allowTypo\":true}}")).andExpect(jsonPath("$.goal.options.sounds").value(true));
+        mvc.perform(admin(post("/api/goals"), "{" + OK + ",\"options\":{\"sounds\":false}}"))
+            .andExpect(jsonPath("$.goal.options.sounds").value(false))
+            .andExpect(jsonPath("$.goal.options.allowTypo").value(false));
+        mvc.perform(get("/api/home")).andExpect(jsonPath("$[?(@.areaId=='angielski')].goal.goal.options.sounds").value(false));
+    }
+
+    @Test
     @DisplayName("[R-37] zmiana stanu i wymowy: błędne wartości 400, nieznany cel 404, tylko rodzic")
     void statusAndSayErrors() throws Exception {
         String id = JsonPath.read(mvc.perform(admin(post("/api/goals"), "{" + OK + "}")).andReturn().getResponse().getContentAsString(), "$.goal.id").toString();

@@ -43,17 +43,20 @@ public class GoalService {
      * learnOrder: kolejno / mieszane (nowe po kolei, w rundzie losowo) / losowo; roundSize: pytań w rundzie nauki;
      * testOrder: losowo / kolejno; testLen: pytań w teście (≥ liczby pytań celu = wszystkie);
      * answerLearn: mieszane (wybór, od typeFromLevel gwiazdek wpisywanie) / wybor / wpisywanie; answerTest: mieszane / wybor / wpisywanie;
-     * porównanie wpisanej odpowiedzi: ignoreCase, ignorePunct (znaki na końcu), acceptNoPolish (bez polskich liter), allowTypo (jedna literówka).
+     * porównanie wpisanej odpowiedzi: ignoreCase, ignorePunct (znaki na końcu), acceptNoPolish (bez polskich liter), allowTypo (jedna literówka);
+     * sounds: efekty dźwiękowe przy dobrej i złej odpowiedzi (R-69, domyślnie włączone).
      */
     public record Options(String learnOrder, Integer roundSize, String testOrder, Integer testLen, String answerLearn, Integer typeFromLevel,
-                          String answerTest, Boolean ignoreCase, Boolean ignorePunct, Boolean acceptNoPolish, Boolean allowTypo) {
-        public static final Options DEFAULT = new Options("mieszane", 8, "losowo", 10, "mieszane", 2, "mieszane", true, true, true, false);
+                          String answerTest, Boolean ignoreCase, Boolean ignorePunct, Boolean acceptNoPolish, Boolean allowTypo,
+                          Boolean sounds) {
+        public static final Options DEFAULT = new Options("mieszane", 8, "losowo", 10, "mieszane", 2, "mieszane", true, true, true, false, true);
 
         Options withDefaults() {
             Options d = DEFAULT;
             return new Options(or(learnOrder, d.learnOrder), or(roundSize, d.roundSize), or(testOrder, d.testOrder), or(testLen, d.testLen),
                 or(answerLearn, d.answerLearn), or(typeFromLevel, d.typeFromLevel), or(answerTest, d.answerTest), or(ignoreCase, d.ignoreCase),
-                or(ignorePunct, d.ignorePunct), or(acceptNoPolish, d.acceptNoPolish), or(allowTypo, d.allowTypo));
+                or(ignorePunct, d.ignorePunct), or(acceptNoPolish, d.acceptNoPolish), or(allowTypo, d.allowTypo),
+                or(sounds, d.sounds));
         }
 
         private static <T> T or(T v, T d) {

@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.17.0",
+      "date": "2026-12-10",
+      "title": "Dźwięki przy odpowiedziach",
+      "changes": [
+        "Krótki dźwięk po każdej odpowiedzi: wesoły przy dobrej, niski przy złej — w „Ćwicz” i w „Cechach podzielności” otwartych z celu",
+        "Panel rodzica: w ustawieniach celu „🔔 Dźwięki” — domyślnie włączone, można wyłączyć"
+      ]
+    },
+    {
       "version": "1.16.2",
       "date": "2026-12-10",
       "title": "Testy do każdej funkcji",

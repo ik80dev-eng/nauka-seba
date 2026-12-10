@@ -41,5 +41,25 @@ export const SLOWA = {
   /** @type {[string, string, string]} */ dzien: ["dzień", "dni", "dni"],
 };
 
+/** @type {AudioContext|null} */
+let audio = null;
+/**
+ * Krótki efekt dźwiękowy odpowiedzi (R-69): dobra — dwa jasne tony w górę, zła — dwa niskie w dół.
+ * Bez plików, z Web Audio; gdy przeglądarka nie pozwala, po cichu nic. @param {boolean} ok
+ */
+export function dzwiek(ok) {
+  try {
+    const W = /** @type {any} */ (window);
+    audio = audio || new (W.AudioContext || W.webkitAudioContext)();
+    const a = /** @type {AudioContext} */ (audio);
+    (ok ? [660, 880] : [300, 220]).forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * 0.12;
+      o.type = ok ? "triangle" : "sawtooth"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.2);
+    });
+  } catch (e) { /* bez dźwięku */ }
+}
+
 /** Ile sztuk to co najmniej pct% z n (zaokrąglone w górę): czesc(80, 12) → 10. @param {number} pct @param {number} n */
 export const czesc = (pct, n) => Math.ceil(pct * n / 100 - 1e-9);

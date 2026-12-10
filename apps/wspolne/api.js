@@ -15,7 +15,7 @@
  * Ustawienia ćwiczenia w celu (R-55, R-56).
  * @typedef {{ learnOrder: KolejnoscNauki, roundSize: number, testOrder: KolejnoscTestu, testLen: number,
  *             answerLearn: Odpowiadanie, typeFromLevel: number, answerTest: Odpowiadanie,
- *             ignoreCase: boolean, ignorePunct: boolean, acceptNoPolish: boolean, allowTypo: boolean }} Options
+ *             ignoreCase: boolean, ignorePunct: boolean, acceptNoPolish: boolean, allowTypo: boolean, sounds: boolean }} Options
  *
  * @typedef {{ id: number, studentId: number, areaId: string, name: string, setIds: string[], poolSize: number|null,
  *             need: number, targets: Targets, dueDate: string|null, status: string, createdAt: string,
@@ -38,7 +38,7 @@
 /** Ustawienia ćwiczenia, gdy cel ich nie ma (stare cele) — takie same jak w Javie (GoalService.Options.DEFAULT). */
 /** @type {Options} */
 export const DOMYSLNE_OPCJE = { learnOrder: "mieszane", roundSize: 8, testOrder: "losowo", testLen: 10, answerLearn: "mieszane",
-  typeFromLevel: 2, answerTest: "mieszane", ignoreCase: true, ignorePunct: true, acceptNoPolish: true, allowTypo: false };
+  typeFromLevel: 2, answerTest: "mieszane", ignoreCase: true, ignorePunct: true, acceptNoPolish: true, allowTypo: false, sounds: true };
 
 /** Ustawienia celu z uzupełnionymi brakami. @param {Partial<Options>|null|undefined} o @returns {Options} */
 export const opcje = o => Object.assign({}, DOMYSLNE_OPCJE, o || {});
