@@ -574,7 +574,8 @@ let remote = { runda: null, test: null, online: false };
 const lsGet = key => { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; } };
 const lsSet = (key, v) => { try { if (v == null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} };
 /** Zapis na serwer w tle; bez sieci zostaje kopia w przeglądarce. */
-const remotePut = (kind, data) => { S.put("api/wznowienie", { goalId: +goalId, kind, data }).catch(() => {}); };
+/** Kopia w pamięci (remote) idzie razem z zapisem — inaczej „Następna runda” wczytałaby stan sprzed wejścia na stronę. */
+const remotePut = (kind, data) => { remote[kind] = data; S.put("api/wznowienie", { goalId: +goalId, kind, data }).catch(() => {}); };
 async function loadRemote() {
   try {
     const r = await S.getJSON("api/wznowienie?goal=" + goalId);

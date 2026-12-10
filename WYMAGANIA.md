@@ -1262,6 +1262,7 @@ Po wygaśnięciu albo nauce uczeń zaczyna nowy test; postęp pytań (gwiazdki) 
 
 Historia:
 - 2026-12-09: utworzone i zrobione na prośbę rodzica: „czy przerwanie testu na tablecie i kontynuacja na kompie jest możliwa”; zasady (tylko ten sam dzień, nauka kasuje test, postęp zamiast wyniku) zaproponowane jako dobra praktyka i zatwierdzone
+- 2026-12-10: poprawka (1.16.1) po zgłoszeniu „zrobił 2 rundy, zaliczyła się jedna”: po dokończeniu wznowionej rundy „Następna runda” wczytywała tę samą rundę z nieaktualnej kopii stanu z serwera; test end-to-end w wznowienie.spec.js
 
 ### R-67
 

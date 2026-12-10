@@ -54,3 +54,30 @@ test("przerwany test → dokończenie na innym urządzeniu; nauka kasuje przerwa
   await expect(karta.getByText("Zrób test")).toBeVisible();
   await expect(karta).not.toContainText("Dokończ test");
 });
+
+// Błąd z 1.14.0: po dokończeniu rundy wznowionej z serwera „Następna runda” wczytywała tę samą, już zaliczoną rundę
+// (aplikacja trzymała w pamięci stan z serwera sprzed wejścia na stronę), więc druga runda nie dawała nowych pytań.
+test("runda dokończona na innym urządzeniu → „Następna runda” jest nowa", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.ustawCel(rodzic, { nazwa: "E2E następna runda", obszar: "angielski", zestawy: ["be"], pytan: 3, powtorek: 1, nauka: "wpisywanie" });
+
+  // tablet: zaczyna rundę i ją przerywa po pierwszym kroku
+  const tablet = await (await browser.newContext()).newPage();
+  let karta = await h.startUcznia(tablet, "Sebastian", "E2E następna runda");
+  const ans = await h.odpowiedzi(tablet, h.goalIdZ(await karta.locator("a.go").getAttribute("href")));
+  const zapis = tablet.waitForResponse(r => r.url().includes("/api/wznowienie") && r.request().method() === "PUT");
+  await karta.locator("a.go").click();
+  await zapis;
+
+  // komputer: wznawia, kończy rundę, „Następna runda” zaczyna od zera
+  const komputer = await (await browser.newContext()).newPage();
+  karta = await h.startUcznia(komputer, "Sebastian", "E2E następna runda");
+  await karta.locator("a.go").click();
+  await expect(komputer.locator("#resumeNote")).toContainText("Wracasz do przerwanej rundy");
+  await h.odpowiadajDoKonca(komputer, ans);
+  await komputer.locator("#againBtn").click();
+  await expect(komputer.locator("#scrPlay")).toBeVisible();
+  await expect(komputer.locator("#resumeNote")).toBeHidden();
+  await expect(komputer.locator("#status")).toContainText("Runda: 0 z");
+});
