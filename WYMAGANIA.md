@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.16** (2026-12-09) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.17** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `wyłączone` / `zrobione` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -81,6 +81,7 @@ Wersja: **0.16** (2026-12-09) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-65](#r-65) | Scratch | Pliki samouczków na malince: typy, limity, kopia zapasowa | MUSI | E2 | zrobione |
 | [R-66](#r-66) | Nauka | Dokończenie przerwanego testu i rundy na innym urządzeniu | MUSI | E2 | zrobione |
 | [R-67](#r-67) | Matematyka | Data i czas: uczeń ustawia wskazówki zegara (godzina, za ile, ile temu) | POWINNA | E2 | zrobione |
+| [R-68](#r-68) | Rodzic | Nazwa celu układa się z zaznaczonych zestawów i terminu | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1034,6 +1035,7 @@ Serwer sprawdza zakresy (poziom 1–5, progi procentowe 0–100, dni 1–60). St
 Historia:
 - 2026-12-07: utworzone i zrobione na prośbę rodzica: „to musi być ustawiane suwakami, ilość prób 3/5 jest aktualnie na sztywno, wymóg nauki przed testem też ustawiany w trakcie ustawiania celu, ilość powtórzeń itp. również”
 - 2026-12-07: przeprojektowane na prośbę rodzica: „poziom ≥4 z 5 co najmniej, potem suwak — to jest zaciemnione, trzeba to przeprojektować, żeby dziecko zrozumiało; w ramce innym kolorem opis, jak działa każdy ficzer” — ramki funkcji, zdania „co to znaczy”, ramki „Jak to działa”, gwiazdki zamiast „poziomu”
+- 2026-12-10: nazwa celu układa się z zaznaczenia (R-68)
 
 ### R-55
 
@@ -1287,6 +1289,26 @@ Rodzic może pisać własne pytania tym znacznikiem (opis w panelu: Materiał �
 
 Historia:
 - 2026-12-09: utworzone i zrobione na prośbę rodzica: „dodaj wariant testu data czas, gdzie uczeń musi ustawić wskazówki na zegarze na konkretny czas lub na różnicę, np. za 2 h i 30 min”
+
+### R-68
+
+**Nazwa celu układa się z zaznaczenia**
+
+- Obszar: Rodzic (panel `/admin`, formularz celu, R-54)
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Pole „Nazwa celu” wypełnia się samo z tego, co rodzic zaznaczy:
+- jeden zestaw → nazwa zestawu, np. „Ustaw zegar: godzina i za ile”;
+- wszystkie zestawy tematu (co najmniej 2) → nazwa tematu, np. „Data i czas”;
+- kilka → nazwy po przecinku; gdy wyjdzie dłużej niż 70 znaków → pierwsza część i „+ 4 zestawy”;
+- z terminem (data sprawdzianu) → na końcu „ (do 15.12)”.
+
+Gdy rodzic zacznie pisać, jego nazwa zostaje i nie zmienia się przy dalszym zaznaczaniu; link „Ułóż z zaznaczenia” wraca do nazwy automatycznej. Puste pole przy zapisie = nazwa z zaznaczenia. Pod polem krótka informacja, skąd jest nazwa.
+
+Historia:
+- 2026-12-10: utworzone i zrobione na prośbę rodzica: „nazwa celu może być jakoś inicjalnie składana z tego, co zaznaczę”
 
 ## Analizy
 
