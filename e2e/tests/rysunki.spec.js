@@ -98,10 +98,16 @@ test("[R-52] logika: matryce i ciągi figur rysowane w pytaniu i w przyciskach o
 });
 
 test("[R-67] ustaw zegar: przeciąganie wskazówek, duża przez 12 przesuwa małą; druga zła odpowiedź przy poprawce", async ({ browser }) => {
-  await cel(browser, "E2E przeciąganie", "matematyka", "cz-ustaw");
+  // własny zestaw: zegar od 12:00 (w cz-ustaw są też zegary od innej godziny)
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.nowyZestaw(rodzic, "e2e-ustaw", "[ustaw] Ustaw na zegarze godzinę 3:00. = 3:00 / 15:00", "czas");
+  await h.ustawCel(rodzic, { nazwa: "E2E przeciąganie", obszar: "matematyka", zestawy: ["e2e-ustaw"], powtorek: 1, nauka: "wpisywanie" });
   const { u, karta } = await uczen(browser, "E2E przeciąganie");
   await karta.locator("a.go").click();
+  await expect(u.locator("#introNext:visible, #clockForm:visible").first()).toBeVisible();
   while (await u.locator("#introNext").isVisible()) await u.locator("#introNext").click();
+  await expect(u.locator("#clockForm")).toBeVisible();
   await expect(u.locator("#clockBox")).toHaveAttribute("data-value", "12:00");
   const svg = u.locator("#clockBox svg");
   /** Punkt na tarczy: kąt w stopniach od 12, odległość od środka 0–100. */
@@ -126,7 +132,7 @@ test("[R-67] ustaw zegar: przeciąganie wskazówek, duża przez 12 przesuwa mał
   // poza tarczą: nic się nie dzieje
   await przeciagnij([90, 140], [180, 140]);
   await expect(u.locator("#clockBox")).toHaveAttribute("data-value", "4:05");
-  // 4:05 nie jest odpowiedzią z zestawu (pełne i połówki) → błąd, a ta sama zła godzina przy poprawce → „Jeszcze nie”
+  // 4:05 to nie 3:00 → błąd, a ta sama zła godzina przy poprawce → „Jeszcze nie”
   await u.click("#clockOk");
   await expect(u.locator("#fb.no")).toContainText("Poprawnie:");
   await u.click("#clockOk");
