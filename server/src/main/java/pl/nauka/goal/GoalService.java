@@ -121,6 +121,53 @@ public class GoalService {
         return jdbc.queryForObject("SELECT last_insert_rowid()", Long.class);
     }
 
+    /** Zmiana celu (R-71): te same pola co przy tworzeniu; status i data utworzenia zostają. Przerwana runda i test przepadają. */
+    @Transactional
+    public boolean update(long id, GoalInput in, List<String> setIds, Selection selection, List<String> poolKeys) {
+        int n = jdbc.update(
+            "UPDATE goal SET area_id = ?, name = ?, set_ids = ?, pool_size = ?, need = ?, targets = ?, due_date = ?, say_tries = ?, "
+                + "mastered_level = ?, learn_first = ?, options = ?, selection = ?, pool_keys = ? WHERE id = ?",
+            in.areaId(), in.name(), write(setIds), in.poolSize(), in.need() == null ? 3 : in.need(),
+            write(in.targets() == null ? new Targets(80, null, null, null, null) : in.targets()), in.dueDate(),
+            in.sayTries() == null ? 0 : in.sayTries(),
+            in.masteredLevel() == null ? DEFAULT_MASTERED_LEVEL : in.masteredLevel(),
+            in.learnFirst() == null || in.learnFirst() ? 1 : 0,
+            write(in.options() == null ? Options.DEFAULT : in.options().withDefaults()),
+            selection == null ? null : write(selection), poolKeys == null ? null : write(poolKeys), id);
+        jdbc.update("DELETE FROM resume_state WHERE goal_id = ?", id);
+        return n > 0;
+    }
+
+    /** Usunięcie celu (R-71) razem z przerwaną rundą i testem; postęp ucznia w pytaniach zostaje. */
+    @Transactional
+    public boolean delete(long id) {
+        jdbc.update("DELETE FROM resume_state WHERE goal_id = ?", id);
+        return jdbc.update("DELETE FROM goal WHERE id = ?", id) > 0;
+    }
+
+    public java.util.Optional<Goal> find(long id) {
+        return list(null, null).stream().filter(g -> g.id() == id).findFirst();
+    }
+
+    /** Pytanie z puli celu (treść ze znacznikami rysunków, odpowiedzi; pierwsza = wzorcowa). */
+    public record PoolItem(String setId, String key, String question, List<String> answers, List<String> wrong, String hint, boolean reversed) {}
+
+    /** Pytania puli celu: w kolejności zestawów, a w celu wg trudności (R-70) — w kolejności puli (od najłatwiejszych). */
+    public List<PoolItem> items(Goal g) {
+        List<String> order = pool(g);
+        java.util.Map<String, PoolItem> byKey = new java.util.HashMap<>();
+        for (String setId : g.setIds())
+            for (MaterialService.ItemDto i : material.items(List.of(setId)))
+                byKey.put(setId + "\u0000" + i.key(), new PoolItem(setId, i.key(), i.question(), i.answers(), i.wrong(), i.hint(), i.reversed()));
+        if (g.poolKeys() != null) return order.stream().map(byKey::get).filter(java.util.Objects::nonNull).toList();
+        java.util.Set<String> pool = new java.util.HashSet<>(order);
+        List<PoolItem> out = new ArrayList<>();
+        for (String setId : g.setIds())
+            for (MaterialService.ItemDto i : material.items(List.of(setId)))
+                if (pool.contains(setId + "\u0000" + i.key())) out.add(byKey.get(setId + "\u0000" + i.key()));
+        return out;
+    }
+
     @Transactional
     public boolean setStatus(long id, String status) {
         if ("aktywny".equals(status)) {

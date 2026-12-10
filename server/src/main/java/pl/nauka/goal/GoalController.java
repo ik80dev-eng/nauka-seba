@@ -1,6 +1,7 @@
 package pl.nauka.goal;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,8 +37,6 @@ public class GoalController {
     static final int MAX_SAY = 10;
     private static final Set<String> STATUSES = Set.of("aktywny", "osiągnięty", "zakończony");
 
-    public record PoolItem(String setId, String key, String question, List<String> answers, List<String> wrong, String hint, boolean reversed) {}
-
     private final GoalService goals;
     private final MaterialService material;
     private final StudentService students;
@@ -62,27 +61,37 @@ public class GoalController {
     }
 
     @GetMapping("/goals/{id}/items")
-    public List<PoolItem> items(@PathVariable long id) {
-        GoalService.Goal g = find(id);
-        List<String> order = goals.pool(g);
-        Set<String> pool = new HashSet<>(order);
-        if (g.poolKeys() != null) {
-            // R-70: kolejność puli (od najłatwiejszych), nie zestawów
-            java.util.Map<String, PoolItem> byKey = new java.util.HashMap<>();
-            for (String setId : g.setIds())
-                for (MaterialService.ItemDto i : material.items(List.of(setId)))
-                    byKey.put(setId + "\u0000" + i.key(), new PoolItem(setId, i.key(), i.question(), i.answers(), i.wrong(), i.hint(), i.reversed()));
-            return order.stream().map(byKey::get).filter(java.util.Objects::nonNull).toList();
-        }
-        return g.setIds().stream()
-            .flatMap(setId -> material.items(List.of(setId)).stream()
-                .filter(i -> pool.contains(setId + "\u0000" + i.key()))
-                .map(i -> new PoolItem(setId, i.key(), i.question(), i.answers(), i.wrong(), i.hint(), i.reversed())))
-            .toList();
+    public List<GoalService.PoolItem> items(@PathVariable long id) {
+        return goals.items(find(id));
     }
+
+    /** Zestawy, wybór wg trudności i pula po sprawdzeniu danych celu (wspólne dla tworzenia i zmiany). */
+    private record Prepared(List<String> setIds, GoalService.Selection selection, List<String> poolKeys) {}
 
     @PostMapping("/goals")
     public GoalService.GoalView create(@RequestBody GoalService.GoalInput in) {
+        Prepared p = prepare(in);
+        long id = goals.create(students.require(in.studentId()), in, p.setIds(), p.selection(), p.poolKeys());
+        return goals.view(find(id));
+    }
+
+    /** R-71: zmiana celu — te same pola i zasady co przy tworzeniu; uczeń i status bez zmian. */
+    @PutMapping("/goals/{id}")
+    public GoalService.GoalView update(@PathVariable long id, @RequestBody GoalService.GoalInput in) {
+        find(id);
+        Prepared p = prepare(in);
+        goals.update(id, in, p.setIds(), p.selection(), p.poolKeys());
+        return goals.view(find(id));
+    }
+
+    /** R-71: usunięcie celu; postęp ucznia w pytaniach zostaje. */
+    @DeleteMapping("/goals/{id}")
+    public Map<String, Boolean> delete(@PathVariable long id) {
+        find(id);
+        return Map.of("deleted", goals.delete(id));
+    }
+
+    private Prepared prepare(GoalService.GoalInput in) {
         if (in.name() == null || in.name().isBlank()) throw bad("Brak nazwy celu");
         List<MaterialService.AreaInfo> tree = material.tree();
         MaterialService.AreaInfo area = tree.stream().filter(a -> a.id().equals(in.areaId())).findFirst()
@@ -128,8 +137,7 @@ public class GoalController {
             if (o.testLen() != null && (o.testLen() < 1 || o.testLen() > 500)) throw bad("Pytań w teście: 1–500");
             if (o.typeFromLevel() != null && (o.typeFromLevel() < 0 || o.typeFromLevel() > 5)) throw bad("Wpisywanie od gwiazdek: 0–5");
         }
-        long id = goals.create(students.require(in.studentId()), in, setIds, selection, poolKeys);
-        return goals.view(find(id));
+        return new Prepared(setIds, selection, poolKeys);
     }
 
     @PutMapping("/goals/{id}/status")
@@ -151,7 +159,7 @@ public class GoalController {
     }
 
     private GoalService.Goal find(long id) {
-        return goals.list(null, null).stream().filter(g -> g.id() == id).findFirst()
+        return goals.find(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie ma celu " + id));
     }
 

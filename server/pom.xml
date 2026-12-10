@@ -13,7 +13,7 @@
 
     <groupId>pl.nauka</groupId>
     <artifactId>nauka-server</artifactId>
-    <version>1.18.2</version>
+    <version>1.19.0</version>
     <name>nauka-server</name>
     <description>Serwer aplikacji do nauki (R-24, R-25, R-34)</description>
 
@@ -34,6 +34,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        <!-- R-71: opis API (OpenAPI) i Swagger UI pod /api/docs -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.7.0</version>
         </dependency>
         <dependency>
             <groupId>org.xerial</groupId>

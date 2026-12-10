@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "1.19.0",
+      "date": "2026-12-10",
+      "title": "REST API do wszystkiego",
+      "changes": [
+        "Nauka i test przez REST API, liczone na serwerze z tymi samymi zasadami co „Ćwicz” — rundę zaczętą w API można dokończyć w aplikacji",
+        "API: zmiana i usunięcie celu, usunięcie zestawu",
+        "Opis API (Swagger) pod /api/docs; skrypty logują się jako rodzic przez HTTP Basic"
+      ]
+    },
+    {
       "version": "1.18.2",
       "date": "2026-12-10",
       "title": "Brakujące obrazki w pytaniach",

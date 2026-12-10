@@ -1,6 +1,7 @@
 package pl.nauka.material;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -10,12 +11,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Materiał. Odczyt publiczny w sieci domowej; zapis tylko administrator (SecurityConfig).
  * GET  /api/areas       — drzewo obszar → temat → zestaw
  * GET  /api/sets/{id}   — zestaw z pytaniami i tekstem źródłowym
  * PUT  /api/sets/{id}   — dodanie lub zmiana zestawu z tekstu w formacie importu
+ * DELETE /api/sets/{id} — usunięcie zestawu (R-71)
  */
 @RestController
 @RequestMapping("/api")
@@ -55,6 +58,20 @@ public class MaterialController {
         int sort = existing == null ? 1000 : 0;
         material.saveTextSet(id, in.topicId(), in.name().trim(), Boolean.TRUE.equals(in.reverse()), in.text(), sort);
         return new SaveResult(material.setInfo(id), parsed.errors());
+    }
+
+    /**
+     * R-71: usunięcie zestawu (tylko rodzic). Nie da się usunąć zestawu generowanego ani ćwiczonego w aktywnym celu.
+     * Zestaw z materiału startowego wraca przy następnym starcie serwera (R-40).
+     */
+    @DeleteMapping("/sets/{id}")
+    public Map<String, Boolean> delete(@PathVariable String id) {
+        MaterialService.SetInfo existing = material.setInfo(id);
+        if (existing == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie ma zestawu " + id);
+        if (existing.generated()) throw bad("Ten zestaw jest generowany przez aplikację i nie da się go usunąć");
+        List<String> cele = material.activeGoalsUsing(id);
+        if (!cele.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Zestaw jest w aktywnym celu: " + String.join(", ", cele));
+        return Map.of("deleted", material.deleteSet(id));
     }
 
     private static ResponseStatusException bad(String why) {

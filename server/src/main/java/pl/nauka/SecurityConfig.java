@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -12,9 +13,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 /**
  * R-34: logowanie administratora (rodzica).
@@ -39,6 +42,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/api/settings").hasRole("ADMIN")
                 // materiał i cele: odczyt publiczny, zmiany tylko rodzic
                 .requestMatchers(HttpMethod.PUT, "/api/sets/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/sets/**").hasRole("ADMIN")   // R-71
                 .requestMatchers(HttpMethod.GET, "/api/goals/*/items").permitAll()
                 .requestMatchers("/api/goals", "/api/goals/**").hasRole("ADMIN")
                 .requestMatchers("/api/obrazy", "/api/obrazy/**").hasRole("ADMIN")
@@ -49,6 +53,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/samouczki", "/api/samouczki/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/students/**").hasRole("ADMIN")
                 .anyRequest().permitAll())
+            // R-71: skrypty i inne klienty logują się jako rodzic przez HTTP Basic; bez logowania nadal przekierowanie na /login
+            .httpBasic(Customizer.withDefaults())
+            .exceptionHandling(e -> e.authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")))
             .formLogin(form -> form
                 .defaultSuccessUrl("/admin/index.html", true)
                 .permitAll())
@@ -57,7 +64,9 @@ public class SecurityConfig {
                 .permitAll())
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                .csrfTokenRequestHandler(csrfHandler))
+                .csrfTokenRequestHandler(csrfHandler)
+                // CSRF chroni sesję z ciasteczka; żądanie z własnym nagłówkiem Authorization (HTTP Basic) go nie potrzebuje
+                .ignoringRequestMatchers((RequestMatcher) request -> request.getHeader("Authorization") != null))
             .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class);
         return http.build();
     }
