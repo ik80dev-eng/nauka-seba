@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.20.0",
+      "date": "2026-12-10",
+      "title": "Klocki i bloki",
+      "changes": [
+        "Nowy wygląd aplikacji: niebo z kanciastymi chmurami, ziemia z pikselowych bloków na dole ekranu, karty i przyciski jak klocki",
+        "W nocy (ciemny motyw telefonu) granatowe niebo z gwiazdami"
+      ]
+    },
+    {
       "version": "1.19.0",
       "date": "2026-12-10",
       "title": "REST API do wszystkiego",

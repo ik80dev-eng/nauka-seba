@@ -28,3 +28,23 @@ test("[R-58] typy wspólnych modułów (tsc) i nazwy w skryptach stron są popra
   const out = execFileSync(process.execPath, [path.join(e2e, "nazwy.js")], { encoding: "utf8" });
   expect(out).toContain("Nazwy w skryptach stron: OK");
 });
+
+test("[R-72] motyw „klocki i bloki” w aplikacjach ucznia: niebo z chmurami, ziemia z bloków, karty z wypustkami", async ({ page }) => {
+  for (const url of ["/", "/apps/cwicz/", "/apps/tabliczka/", "/apps/podzielnosc/", "/apps/angielski/", "/apps/he-she-it/", "/apps/info/", "/apps/scratch/"]) {
+    await page.goto(url);
+    const s = await page.evaluate(() => {
+      const arkusz = [...document.styleSheets].find(x => x.href && x.href.endsWith("/apps/wspolne/motyw.css"));
+      const b = getComputedStyle(document.body), g = getComputedStyle(document.body, "::after");
+      const card = document.querySelector(".card");
+      return { wczytany: !!arkusz && arkusz.cssRules.length > 0, niebo: b.backgroundImage, ziemia: g.backgroundImage, pozycja: g.position, rog: card ? getComputedStyle(card).borderTopLeftRadius : "10px" };
+    });
+    expect(s.wczytany, url).toBe(true);
+    expect(s.niebo, url).toContain("data:image/svg+xml");   // kanciaste chmury
+    expect(s.ziemia, url).toContain("data:image/svg+xml");  // pas trawy i ziemi
+    expect(s.pozycja, url).toBe("fixed");
+    expect(s.rog, url).toBe("10px");                         // karta jak klocek
+  }
+  // panel rodzica zostaje bez motywu
+  const fs = require("fs");
+  expect(fs.readFileSync(path.join(__dirname, "..", "..", "server", "src", "main", "resources", "static", "admin", "index.html"), "utf8")).not.toContain("motyw.css");
+});
