@@ -23,6 +23,7 @@ test("[R-70] rodzic układa cel wg trudności: przedział, tematy, podgląd i na
   await h.suwak(rodzic, "#gDiffMin", 5);
   await h.suwak(rodzic, "#gDiffMax", 30);
   await expect(rodzic.locator("#gName")).toHaveValue("Angielski: bardzo łatwe – średnie (5–30)");
+  await expect(rodzic.locator("#gDiff .now")).toContainText("o trudności 5–30");
 
   // tylko „Słówka”
   for (const t of ["czasowniki", "obrazki", "sluchanie"]) await rodzic.locator(`#gTopics input[value=${t}]`).uncheck();
@@ -37,6 +38,7 @@ test("[R-70] rodzic układa cel wg trudności: przedział, tematy, podgląd i na
   await h.suwak(rodzic, "#gDiffMin", 1);
   await h.suwak(rodzic, "#gDiffMax", 20);
   await expect(rodzic.locator("#gName")).toHaveValue("Angielski: bardzo łatwe – łatwe (1–20)");
+  await expect(rodzic.locator("#gDiff .now")).toContainText("o trudności 1–20");   // podgląd przeliczony dla nowego przedziału
   const ile = +(await rodzic.locator("#gDiff .now").innerText()).match(/Pasuje (\d+)/)[1];
   expect(ile).toBeGreaterThan(20);
   await rodzic.fill("#gName", "E2E wg trudności");
