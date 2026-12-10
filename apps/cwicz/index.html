@@ -726,7 +726,9 @@ function renderStatus() {
   saveRound();
   const done = G.round.reduce((a, it) => a + Math.min(G.need, G.streak.get(it)), 0);
   const all = G.round.length * G.need;
-  $("status").textContent = `Runda: ${G.round.filter(it => G.streak.get(it) >= G.need).length} z ${G.round.length} pytań zaliczone (każde ${G.need}× pod rząd)`;
+  // „każde 1× pod rząd” było niejasne — mówimy wprost, kiedy pytanie jest zaliczone
+  $("status").textContent = `Runda: zaliczone ${G.round.filter(it => G.streak.get(it) >= G.need).length} z ${G.round.length} pytań. `
+    + (G.need === 1 ? "Pytanie jest zaliczone po pierwszej dobrej odpowiedzi." : `Pytanie jest zaliczone, gdy odpowiesz dobrze ${G.need} razy z rzędu.`);
   $("roundBar").style.width = (done / all * 100) + "%";
   const n = learnedCount();
   $("learnStatus").textContent = n >= items.length
@@ -872,7 +874,7 @@ function answer(v, btn) {
     $("fb").className = "fb ok";
     $("fb").innerHTML = G.streak.get(cur) >= G.need
       ? "Dobrze! To pytanie zaliczone ✓" + (nowLearned ? "<small>Poznane w trybie nauki.</small>" : "")
-      : `Dobrze! (${G.streak.get(cur)} z ${G.need} pod rząd)`;
+      : `Dobrze! (${G.streak.get(cur)} z ${G.need} razy z rzędu)`;
     $("fb").innerHTML += spellNote(v);
     lockInputs(); renderStatus(); $("nextBtn").classList.remove("hide"); $("nextBtn").focus(); afterAnswer(G.streak.get(cur) >= G.need);
   } else {

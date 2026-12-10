@@ -91,7 +91,7 @@ test("[R-55] po kolei: nowe pytania i runda w kolejności materiału, długość
   await expect(u.locator("#introCount")).toHaveText("nowe pytanie 1 z 2");
   await u.locator("#introNext").click();
   await u.locator("#introNext").click();
-  await expect(u.locator("#status")).toHaveText("Runda: 0 z 2 pytań zaliczone (każde 1× pod rząd)");
+  await expect(u.locator("#status")).toHaveText("Runda: zaliczone 0 z 2 pytań. Pytanie jest zaliczone po pierwszej dobrej odpowiedzi.");
   const widziane = [];
   for (let i = 0; i < 2; i++) {
     const key = await u.locator("#quiz").getAttribute("data-item");
