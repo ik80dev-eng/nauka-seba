@@ -107,7 +107,7 @@ async function nowyZestaw(page, id, tekst, topicId = "slowka") {
 }
 
 /** Mowa w przeglądarce na niby: lektor kończy od razu, rozpoznawanie „słyszy” według planu
- *  window.__plan (kolejne próby: "dobrze" | "zle" | "cisza"; domyślnie "dobrze"). */
+ *  window.__plan (kolejne próby: "dobrze" | "zle" | "cisza" | "err:<kod błędu>"; domyślnie "dobrze"). */
 const mowaNaNiby = () => {
   window.__plan = JSON.parse(sessionStorage.getItem("__plan") || "[]"); window.__proby = []; window.__lektor = [];
   window.SpeechSynthesisUtterance = function (t) { this.text = t; };
@@ -121,6 +121,7 @@ const mowaNaNiby = () => {
       sessionStorage.setItem("__plan", JSON.stringify(window.__plan));
       window.__proby.push(co);
       this.t = setTimeout(() => {
+        if (co.startsWith("err:")) { this.onerror({ error: co.slice(4) }); this.onend(); return; }   // np. err:not-allowed
         if (co !== "cisza") this.onresult({ results: [[{ transcript: co === "dobrze" ? (cel || "").slice(22) : "banana split" }]] });
         this.onend();
       }, 60);
