@@ -6,7 +6,8 @@
       "title": "Widać „Dalej” po ustawieniu zegara, jaśniejszy opis rundy",
       "changes": [
         "„Ćwicz”: po odpowiedzi strona sama przewija do wyniku i przycisku „Dalej →” — na telefonie były schowane pod dużym zegarem",
-        "„Ćwicz”: jaśniejszy opis rundy — „Runda: zaliczone 0 z 20 pytań. Pytanie jest zaliczone, gdy odpowiesz dobrze 3 razy z rzędu.”"
+        "„Ćwicz”: jaśniejszy opis rundy — „Runda: zaliczone 0 z 20 pytań. Pytanie jest zaliczone, gdy odpowiesz dobrze 3 razy z rzędu.”",
+        "„Ćwicz”: gdy cel ma więcej nowych pytań niż mieści runda, opis rundy mówi, ile przyjdzie w następnej"
       ]
     },
     {
