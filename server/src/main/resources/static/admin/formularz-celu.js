@@ -4,7 +4,7 @@
  * a opisy „co to znaczy” liczą się z niego przy każdym renderze — nic nie jest przepisywane do DOM-u ręcznie.
  * Identyfikatory pól (gArea, gPool, mCase…) zostają te same, bo korzystają z nich testy end-to-end (R-57).
  */
-import { html, render, useState } from "/apps/wspolne/vendor/preact-htm.js";
+import { html, render, useState, useEffect } from "/apps/wspolne/vendor/preact-htm.js";
 import { stars, odmiana, ile, SLOWA, czesc } from "/apps/wspolne/ui.js";
 import { DOMYSLNE_OPCJE } from "/apps/wspolne/api.js";
 
@@ -57,9 +57,32 @@ export function nazwaZZaznaczenia(tematy, zazn, termin) {
   return d ? `${nazwa} (do ${d[2]}.${d[1]})` : nazwa;
 }
 
+/** Trudność pytań 1–100 (R-70) słownie. @param {number} v */
+export const slowoTrudnosci = v => v <= 10 ? "bardzo łatwe" : v <= 25 ? "łatwe" : v <= 45 ? "średnie" : v <= 65 ? "trudniejsze" : v <= 85 ? "trudne" : "bardzo trudne";
+/** Przedział słownie: „bardzo łatwe” albo „łatwe – średnie”. @param {number} od @param {number} doo */
+const zakresSlownie = (od, doo) => slowoTrudnosci(od) === slowoTrudnosci(doo) ? slowoTrudnosci(od) : `${slowoTrudnosci(od)} – ${slowoTrudnosci(doo)}`;
+/** Tematy, z których można wybierać pytania wg trudności (bez generowanych, np. podzielność). */
+const tematyZPytaniami = area => area ? area.topics.filter(t => t.app !== "podzielnosc" && t.sets.some(z => !z.generated)) : [];
+/** Treść pytania do podglądu: bez znaczników rysunków. @param {string} q */
+const bezZnacznikow = q => q.replace(/\[[^\]]*\]\s*/g, "").trim() || "(pytanie z rysunkiem)";
+
+/**
+ * Nazwa celu wg trudności (R-70): „Angielski: bardzo łatwe (1–10)”, z tematami, gdy nie wszystkie, i terminem.
+ * @param {any} area @param {{ id: string, name: string }[]} tematy @param {string[]|null} wybrane @param {number} od @param {number} doo @param {string} termin
+ */
+export function nazwaWgTrudnosci(area, tematy, wybrane, od, doo, termin) {
+  if (!area || (wybrane && !wybrane.length)) return "";
+  let nazwa = `${area.name}: ${zakresSlownie(od, doo)} (${od}–${doo})`;
+  if (wybrane) nazwa += ": " + tematy.filter(t => wybrane.includes(t.id)).map(t => t.name).join(", ");
+  if (nazwa.length > MAX_NAZWA) nazwa = `${area.name}: ${zakresSlownie(od, doo)} (${od}–${doo}), ${ile(wybrane ? wybrane.length : tematy.length, ["temat", "tematy", "tematów"])}`;
+  const d = /^\d{4}-(\d{2})-(\d{2})$/.exec(termin || "");
+  return d ? `${nazwa} (do ${d[2]}.${d[1]})` : nazwa;
+}
+
 /** Stan nowego formularza: wartości domyślne jak w dotychczasowym panelu. */
 const nowyStan = area => ({
-  area, name: "", nameAuto: true, sets: /** @type {string[]} */ ([]), pool: null, need: 3, level: 3, learnFirst: true,
+  area, name: "", nameAuto: true, sets: /** @type {string[]} */ ([]), pool: null,
+  wybor: "zestawy", tematy: /** @type {string[]|null} */ (null), dMin: 1, dMax: 10, need: 3, level: 3, learnFirst: true,
   learnOrder: DOMYSLNE_OPCJE.learnOrder, roundSize: DOMYSLNE_OPCJE.roundSize,
   testLen: DOMYSLNE_OPCJE.testLen, testOrder: DOMYSLNE_OPCJE.testOrder,
   answerLearn: DOMYSLNE_OPCJE.answerLearn, typeFrom: DOMYSLNE_OPCJE.typeFromLevel, answerTest: DOMYSLNE_OPCJE.answerTest,
@@ -110,27 +133,40 @@ function FormularzCelu({ tree, studentId, api, poZapisie }) {
   const area = tree.find(a => a.id === s.area) || tree[0];
   if (area && area.id !== s.area) setTimeout(() => zmien({ area: area.id }), 0);
   const zestawy = area ? area.topics.flatMap(t => t.sets) : [];
-  const n = zestawy.filter(z => s.sets.includes(z.id)).reduce((a, z) => a + z.items, 0);
+  // R-70: pytania wg trudności — podgląd z serwera (ile pasuje, w których tematach, przykłady)
+  const wgTrudnosci = s.wybor === "trudnosc", tematy = tematyZPytaniami(area);
+  const [podglad, setPodglad] = useState(/** @type {any} */ (null));
+  useEffect(() => {
+    if (!wgTrudnosci || !area) return;
+    let aktualny = true;
+    const q = `/api/trudnosc?area=${encodeURIComponent(area.id)}&min=${s.dMin}&max=${s.dMax}` + (s.tematy ? "&topics=" + s.tematy.map(encodeURIComponent).join(",") : "");
+    api("GET", q).then(p => aktualny && setPodglad(p), () => aktualny && setPodglad(null));
+    return () => { aktualny = false; };
+  }, [wgTrudnosci, area && area.id, s.dMin, s.dMax, (s.tematy || []).join(",")]);
+  const n = wgTrudnosci ? (podglad && !(s.tematy && !s.tematy.length) ? podglad.count : 0)
+    : zestawy.filter(z => s.sets.includes(z.id)).reduce((a, z) => a + z.items, 0);
   const poolV = s.pool == null ? n : Math.min(s.pool, n), all = s.pool == null || s.pool >= n;
   const cnt = n ? (all ? n : poolV) : 0;
   const tMax = Math.max(1, cnt || 1), tl = Math.min(s.testLen, tMax), tAll = cnt && tl >= tMax;
   const angielski = s.area === "angielski";
   const lvl = s.level, need = s.need, rnd = s.roundSize, tf = s.typeFrom;
   // R-68: dopóki rodzic nie wpisze własnej, nazwa układa się z zaznaczonych zestawów i terminu
-  const auto = nazwaZZaznaczenia(area ? area.topics : [], s.sets, s.due);
+  const auto = wgTrudnosci ? nazwaWgTrudnosci(area, tematy, s.tematy, s.dMin, s.dMax, s.due) : nazwaZZaznaczenia(area ? area.topics : [], s.sets, s.due);
   const nazwa = s.nameAuto ? auto : s.name;
 
   async function zapisz() {
     const targets = Object.fromEntries(WSKAZNIKI.map(t => [t.id, s.targets[t.id].on ? s.targets[t.id].v : null]));
-    const body = { studentId: +studentId(), areaId: s.area, name: nazwa.trim() || auto, setIds: s.sets,
+    const body = { studentId: +studentId(), areaId: s.area, name: nazwa.trim() || auto, setIds: wgTrudnosci ? [] : s.sets,
+      ...(wgTrudnosci ? { topicIds: s.tematy || [], minDifficulty: s.dMin, maxDifficulty: s.dMax } : {}),
       poolSize: all ? null : poolV, need, masteredLevel: lvl, learnFirst: s.learnFirst,
       options: { learnOrder: s.learnOrder, roundSize: rnd, testOrder: s.testOrder, testLen: tAll ? NIESKONCZENIE : tl,
         answerLearn: s.answerLearn, typeFromLevel: tf, answerTest: s.answerTest,
         ignoreCase: s.ignoreCase, ignorePunct: s.ignorePunct, acceptNoPolish: s.acceptNoPolish, allowTypo: s.allowTypo,
         sounds: s.sounds },
       sayTries: s.sayOn && angielski ? s.sayTries : 0, targets, dueDate: s.due || null };
+    if (wgTrudnosci && !n) return setMsg({ t: "Żadne pytanie nie pasuje — zmień trudność albo tematy", ok: false });
     if (!body.name) return setMsg({ t: "Wpisz nazwę celu", ok: false });
-    if (!body.setIds.length) return setMsg({ t: "Zaznacz co najmniej jeden zestaw", ok: false });
+    if (!wgTrudnosci && !body.setIds.length) return setMsg({ t: "Zaznacz co najmniej jeden zestaw", ok: false });
     try { await api("POST", "/api/goals", body); setMsg({ t: "Cel ustawiony", ok: true }); zmien({ name: "", nameAuto: true }); poZapisie(); }
     catch (e) { setMsg({ t: e.message, ok: false }); }
   }
@@ -145,7 +181,7 @@ function FormularzCelu({ tree, studentId, api, poZapisie }) {
   return html`
     <div class="grid">
       <div><label for="gArea">Obszar</label>
-        <select id="gArea" value=${s.area} onChange=${e => zmien({ area: e.currentTarget.value, sets: [], pool: null })}>
+        <select id="gArea" value=${s.area} onChange=${e => zmien({ area: e.currentTarget.value, sets: [], pool: null, tematy: null })}>
           ${tree.map(a => html`<option value=${a.id}>${a.name}</option>`)}
         </select></div>
       <div><label for="gName">Nazwa celu</label>
@@ -156,12 +192,39 @@ function FormularzCelu({ tree, studentId, api, poZapisie }) {
           : html`${nazwa.trim() ? "Twoja nazwa." : "Puste pole = nazwa z zaznaczenia."} <a href="#" onClick=${e => { e.preventDefault(); zmien({ name: "", nameAuto: true }); }}>Ułóż z zaznaczenia</a>`}</p></div>
     </div>
     <label>Zakres materiału</label>
-    <div id="gSets">
+    ${tematy.length > 0 && html`<${Wybor} name="gWybor" value=${s.wybor} onChange=${v => zmien({ wybor: v, pool: null })} opcje=${[
+      ["zestawy", "Zaznaczam zestawy"], ["trudnosc", "Pytania wg trudności (1–100) z wybranych tematów"]]} />`}
+    ${wgTrudnosci ? html`<${Ramka} id="gDiff" tytul="🎚️ Trudność pytań"
+      teraz=${!podglad ? "Liczę…" : !n ? "Żadne pytanie nie pasuje — zmień trudność albo tematy."
+        : `Pasuje ${ile(n, SLOWA.pytanie)} o trudności ${s.dMin}–${s.dMax} (${zakresSlownie(s.dMin, s.dMax)}), od najłatwiejszych.`
+          + (podglad.unrated ? ` Bez oceny: ${podglad.unrated} (liczone jako 50).` : "")}
+      jak="każde pytanie ma trudność od 1 (bardzo łatwe) do 100 (bardzo trudne). Na start to ocena Claude, potem koryguje ją to, jak uczniowie odpowiadają: pytanie, w którym często są błędy, robi się trudniejsze. Lista pytań celu jest ustalana przy zapisie i potem się nie zmienia. 1–10 bardzo łatwe, 11–25 łatwe, 26–45 średnie, 46–65 trudniejsze, 66–85 trudne, 86–100 bardzo trudne.">
+      <h5>Od</h5>
+      <${Suwak} id="gDiffMin" min="1" max="100" value=${s.dMin} label="Trudność od" out=${s.dMin + " · " + slowoTrudnosci(s.dMin)}
+        onInput=${v => zmien({ dMin: v, dMax: Math.max(v, s.dMax), pool: null })} />
+      <h5>Do</h5>
+      <${Suwak} id="gDiffMax" min="1" max="100" value=${s.dMax} label="Trudność do" out=${s.dMax + " · " + slowoTrudnosci(s.dMax)}
+        onInput=${v => zmien({ dMax: v, dMin: Math.min(v, s.dMin), pool: null })} />
+      <h5>Tematy</h5>
+      <div id="gTopics">${tematy.map(t => {
+        const ile1 = podglad && podglad.topics ? (podglad.topics.find(x => x.id === t.id) || { count: 0 }).count : null;
+        const zazn = !s.tematy || s.tematy.includes(t.id);
+        const przelacz = on => {
+          const teraz = s.tematy || tematy.map(x => x.id);
+          const nowe = on ? [...teraz, t.id] : teraz.filter(x => x !== t.id);
+          zmien({ tematy: nowe.length === tematy.length ? null : nowe, pool: null });
+        };
+        return html`<label class="chk"><input type="checkbox" value=${t.id} checked=${zazn} onChange=${e => przelacz(e.currentTarget.checked)} />${t.name}
+          ${ile1 != null && zazn && html`<span class="soft"> (${ile(ile1, SLOWA.pytanie)})</span>`}</label>`;
+      })}</div>
+      ${podglad && podglad.examples && podglad.examples.length > 0 && !(s.tematy && !s.tematy.length) && html`<h5>Przykłady</h5>
+        <ul id="gDiffEx" class="soft" style="margin:4px 0">${podglad.examples.map(x => html`<li>${bezZnacznikow(x.question)} <b>· ${x.difficulty}</b></li>`)}</ul>`}
+    <//>` : html`<div id="gSets">
       ${area && area.topics.map(t => html`<div><b>${t.name}</b>${t.sets.map(z => html`
         <label class="chk"><input type="checkbox" value=${z.id} checked=${s.sets.includes(z.id)}
           onChange=${e => zmien({ sets: e.currentTarget.checked ? [...s.sets, z.id] : s.sets.filter(x => x !== z.id) })} />${z.name}
           <span class="soft"> (${ile(z.items, SLOWA.pytanie)})</span></label>`)}</div>`)}
-    </div>
+    </div>`}
 
     <h3 class="sect">Jak uczeń ćwiczy</h3>
     <${Ramka} tytul="📚 Ile pytań ćwiczy"

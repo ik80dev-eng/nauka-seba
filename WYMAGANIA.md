@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.19** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.20** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -83,6 +83,7 @@ Wersja: **0.19** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-67](#r-67) | Matematyka | Data i czas: uczeń ustawia wskazówki zegara (godzina, za ile, ile temu) | POWINNA | E2 | zrobione |
 | [R-68](#r-68) | Rodzic | Nazwa celu układa się z zaznaczonych zestawów i terminu | MOŻE | E2 | zrobione |
 | [R-69](#r-69) | Rodzic | Efekty dźwiękowe przy dobrej i złej odpowiedzi, włączane w celu | MOŻE | E2 | zrobione |
+| [R-70](#r-70) | Rodzic | Cel z pytań wg trudności 1–100 z wybranych tematów obszaru | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1341,6 +1342,26 @@ W ustawieniach celu rodzic włącza lub wyłącza krótkie efekty dźwiękowe po
 Historia:
 - 2026-12-10: utworzone i zrobione na prośbę rodzica: „admin w konfiguracji testu może włączyć efekty dźwiękowe dla dobrej i złej odpowiedzi. Domyślnie włączone”
 
+### R-70
+
+**Cel z pytań wg trudności 1–100 z wybranych tematów obszaru**
+
+- Obszar: Rodzic (panel `/admin`, formularz celu, R-54) i materiał w bazie (A-02)
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Każde pytanie w bazie ma trudność od 1 (bardzo łatwe) do 100 (bardzo trudne). Słownie: 1–10 bardzo łatwe, 11–25 łatwe, 26–45 średnie, 46–65 trudniejsze, 66–85 trudne, 86–100 bardzo trudne.
+
+1. **Skąd trudność.** Na start to ocena Claude dla każdej linijki materiału startowego (`seed/trudnosc.json`; tabliczka mnożenia wg reguły: trudniejsze czynniki 6–9, kwadraty łatwiejsze). Pytanie odwrotne (np. „cat → kot”) jest o 10 łatwiejsze, najmniej 1. Ocena leży w osobnej tabeli `item_difficulty`, więc zostaje po edycji zestawu; nowe pytania rodzica bez oceny liczą się jako 50. Ocenę można zmienić przez `PUT /api/sets/{id}/trudnosc` (tylko rodzic).
+2. **Korekta wynikami.** Trudność = średnia ważona oceny (waga jak 10 odpowiedzi) i odsetka błędów wszystkich uczniów (0% błędów = 1, 100% = 100, waga = liczba odpowiedzi). Przykład: ocena 8 i 10 złych odpowiedzi → (8·10 + 100·10) / 20 = 54.
+3. **Formularz celu.** Przy obszarze z pytaniami rodzic wybiera „Zaznaczam zestawy” albo „Pytania wg trudności”. W drugim trybie: dwa suwaki „od” i „do” (domyślnie 1–10, „do” nie mniejsze niż „od”), tematy obszaru — **domyślnie wszystkie**, można odznaczyć — z liczbą pasujących pytań przy każdym, podgląd „Pasuje N pytań…” i do 6 przykładowych pytań z przedziału. Nazwa celu układa się sama, np. „Angielski: bardzo łatwe (1–10)” (R-68). Podzielność (reguły zamiast pytań) nie bierze udziału.
+4. **Cel.** Lista pytań jest ustalana przy zapisie i potem się nie zmienia (zmiana trudności nie przesuwa pytań między celami); kolejność od najłatwiejszych. Suwak „Ile pytań” losuje z tej listy podzbiór i zachowuje kolejność. Pozostałe ustawienia celu bez zmian. Lista celów pokazuje „trudność X–Y (od najłatwiejszych)”.
+5. **Błędy.** Przedział spoza 1–100 albo „od” > „do”, temat spoza obszaru i brak pasujących pytań → komunikat, cel nie powstaje.
+
+Historia:
+- 2026-12-10: utworzone i zrobione na prośbę rodzica: „czy mogę automatycznie poprosić o ułożenie celu z pytań na poziomie trudności 1 (bardzo łatwe) w skali od 1 do 100 z kategorii domyślnie wszystkich lub wrzucam kategorie do zbioru tych, które będą wzięte pod uwagę”; rodzic wybrał: ocena Claude + korekta wynikami, tematy w jednym obszarze, przedział od–do
+
 ## Analizy
 
 ### A-01
@@ -1410,3 +1431,4 @@ Historia:
 - 2026-12-06: kolumna `goal.say_tries` — wymóg wymowy, najwyższa liczba prób (R-27); w istniejącej bazie dodawana przy starcie serwera
 - 2026-12-07: kolumny `goal.mastered_level` (próg opanowania 1–5) i `goal.learn_first` (wymóg nauki przed testem) (R-54)
 - 2026-12-07: kolumna `goal.options` (JSON) — kolejność, runda, długość testu, sposób odpowiadania i porównanie odpowiedzi (R-55, R-56)
+- 2026-12-10: tabela `item_difficulty` (trudność 1–100 pytania) i kolumny `goal.selection`, `goal.pool_keys` — cel wg trudności z ustaloną listą pytań (R-70)

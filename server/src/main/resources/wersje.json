@@ -1,7 +1,7 @@
 {
   "versions": [
     {
-      "version": "1.17.1",
+      "version": "1.18.1",
       "date": "2026-12-10",
       "title": "Widać „Dalej” po ustawieniu zegara, jaśniejszy opis rundy",
       "changes": [
@@ -9,6 +9,15 @@
         "„Ćwicz”: jaśniejszy opis rundy — „Runda: zaliczone 0 z 20 pytań. Pytanie jest zaliczone, gdy odpowiesz dobrze 3 razy z rzędu.”",
         "„Ćwicz”: gdy cel ma więcej nowych pytań niż mieści runda, opis rundy mówi, ile przyjdzie w następnej",
         "Panel rodzica: „Ile pytań w jednej rundzie” do 30 (było do 20)"
+      ]
+    },
+    {
+      "version": "1.18.0",
+      "date": "2026-12-10",
+      "title": "Cel wg trudności pytań",
+      "changes": [
+        "Każde pytanie ma trudność od 1 (bardzo łatwe) do 100 (bardzo trudne): na start ocena Claude, potem korygują ją odpowiedzi uczniów",
+        "Panel rodzica: cel można ułożyć z pytań o wybranej trudności (od–do) z wybranych tematów obszaru — domyślnie wszystkich; pytania od najłatwiejszych"
       ]
     },
     {

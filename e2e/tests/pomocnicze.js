@@ -143,4 +143,4 @@ const mowaNaNiby = () => {
   window.SpeechRecognition = SR; window.webkitSpeechRecognition = SR;
 };
 
-module.exports = { dzwiekiNaNiby, nowyZestaw, nowyFormularz, apiRodzica, mowaNaNiby, zalogujRodzica, ustawCel, startUcznia, odpowiedzi, goalIdZ, odpowiadajDoKonca };
+module.exports = { suwak, dzwiekiNaNiby, nowyZestaw, nowyFormularz, apiRodzica, mowaNaNiby, zalogujRodzica, ustawCel, startUcznia, odpowiedzi, goalIdZ, odpowiadajDoKonca };
