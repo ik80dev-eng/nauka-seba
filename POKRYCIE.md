@@ -1,16 +1,16 @@
 # Pokrycie testami
 
-Stan z 2026-12-10 21:37 UTC, commit `fea88c3` na main.
+Stan z 2026-12-10 21:50 UTC, commit `cda54e9` na main.
 
-![wymagania z testami: 66/66 (100%)](https://img.shields.io/badge/wymagania%20z%20testami-66%2F66%20(100%25)-brightgreen) ![kod Java: 95,1%](https://img.shields.io/badge/kod%20Java-95%2C1%25-brightgreen) ![kod JavaScript: 97,2%](https://img.shields.io/badge/kod%20JavaScript-97%2C2%25-brightgreen) ![kod razem: 96,3%](https://img.shields.io/badge/kod%20razem-96%2C3%25-brightgreen)
+![wymagania z testami: 67/67 (100%)](https://img.shields.io/badge/wymagania%20z%20testami-67%2F67%20(100%25)-brightgreen) ![kod Java: 95,1%](https://img.shields.io/badge/kod%20Java-95%2C1%25-brightgreen) ![kod JavaScript: 97,3%](https://img.shields.io/badge/kod%20JavaScript-97%2C3%25-brightgreen) ![kod razem: 96,3%](https://img.shields.io/badge/kod%20razem-96%2C3%25-brightgreen)
 
 Cel: **100%** wymagań z testami i 100% kodu wykonanego w testach. Liczone automatycznie po każdej zmianie (GitHub Actions); wymaganie jest pokryte, gdy ma test, który przeszedł, z jego numerem w nazwie — `@DisplayName("[R-66] …")` w Javie, `test("[R-66] …")` w testach end-to-end. Liczą się wymagania wdrożone (status „zrobione” albo „w toku”, także gdy w historii jest „w toku”).
 
 | Co | Pokrycie | |
 |---|---|---|
-| Wymagania z testami | **66 z 66** (100%) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| Wymagania z testami | **67 z 67** (100%) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | Kod Java (serwer, testy JUnit) — linie | 95,1% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| Kod JavaScript (aplikacje i panel, testy end-to-end) — linie | 97,2% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| Kod JavaScript (aplikacje i panel, testy end-to-end) — linie | 97,3% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 
 <details open><summary><b>Wymagania wg obszaru</b></summary>
 
@@ -20,7 +20,7 @@ Cel: **100%** wymagań z testami i 100% kodu wykonanego w testach. Liczone autom
 | Dźwięk | 1 z 1 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | Logika | 1 z 1 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | Matematyka | 8 z 8 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| Materiał | 4 z 4 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| Materiał | 5 z 5 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | Motywacja | 4 z 4 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | Nauka | 10 z 10 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | Platforma | 7 z 7 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
@@ -112,6 +112,7 @@ Cel: **100%** wymagań z testami i 100% kodu wykonanego w testach. Liczone autom
 | [R-71](WYMAGANIA.md#r-71) | Cała funkcjonalność przez REST API: nauka i test liczone na serwerze, OpenAPI | w toku | 6 |  | ✅ |
 | [R-72](WYMAGANIA.md#r-72) | Wygląd „klocki i bloki”: niebo z kanciastymi chmurami, ziemia z bloków, karty i przyciski jak klocki | zrobione |  | 1 | ✅ |
 | [R-73](WYMAGANIA.md#r-73) | Tokeny JWT (JWS ES256) dla skryptów, JWKS z rotacją i laboratorium tokenów w panelu | zrobione | 4 | 1 | ✅ |
+| [R-74](WYMAGANIA.md#r-74) | Moduły „IT dla taty”: Docker, Spring, JWT/JWS/JWE i SD-JWT, OAuth i OpenID, AI — po 3 poziomy | zrobione | 2 |  | ✅ |
 
 </details>
 
@@ -137,13 +138,13 @@ Cel: **100%** wymagań z testami i 100% kodu wykonanego w testach. Liczone autom
 | JS `apps/scratch/index.html` | 94,3% (33/35) | 56,3% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
 | JS `server/src/main/resources/static/admin/tokeny.html` | 94,5% (52/55) | 67,6% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
 | JS `index.html` | 97% (97/100) | 76% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| JS `apps/podzielnosc/index.html` | 97,2% (282/290) | 85,1% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| JS `apps/podzielnosc/index.html` | 97,9% (284/290) | 86,6% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | JS `apps/wspolne/sync.js` | 97,9% (93/95) | 72,9% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| JS `apps/cwicz/index.html` | 98,1% (571/582) | 78,4% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| JS `apps/cwicz/index.html` | 98,1% (571/582) | 78,3% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | JS `server/src/main/resources/static/admin/formularz-celu.js` | 98,8% (84/85) | 88,2% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | JS `apps/angielski/index.html` | 99,7% (317/318) | 84,2% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| JS `apps/he-she-it/index.html` | 100% (222/222) | 83,5% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| JS `apps/tabliczka/index.html` | 100% (168/168) | 81,9% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| JS `apps/he-she-it/index.html` | 100% (222/222) | 84% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| JS `apps/tabliczka/index.html` | 100% (168/168) | 82,6% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | JS `apps/wspolne/api.js` | 100% (11/11) | 60% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | JS `apps/wspolne/ui.js` | 100% (22/22) | 88,9% | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 
@@ -156,7 +157,7 @@ Cel: **100%** wymagań z testami i 100% kodu wykonanego w testach. Liczone autom
 | `apps/angielski/index.html` | 340 |
 | `apps/cwicz/index.html` | 161–162, 184, 186, 188–190, 274, 276, 433, 459 |
 | `apps/info/index.html` | 19, 26 |
-| `apps/podzielnosc/index.html` | 221, 253, 258–259, 318–320, 374 |
+| `apps/podzielnosc/index.html` | 221, 253, 318–320, 374 |
 | `apps/scratch/index.html` | 62, 68 |
 | `apps/wspolne/sync.js` | 75–76 |
 | `index.html` | 82, 143, 148 |
