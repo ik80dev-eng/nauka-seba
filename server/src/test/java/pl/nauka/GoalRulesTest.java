@@ -101,6 +101,25 @@ class GoalRulesTest {
             .andExpect(jsonPath("$[?(@.goal.id==" + id + ")].goal.options.roundSize").value(runda));
         mvc.perform(admin(put("/api/goals/" + id + "/odpowiadanie"), "{\"answerLearn\":\"zgadywanie\"}")).andExpect(status().isBadRequest());
         mvc.perform(admin(put("/api/goals/9999/odpowiadanie"), "{\"answerLearn\":\"wybor\"}")).andExpect(status().isNotFound());
+        // R-83: pozostałe ustawienia celu — tylko podane pola, materiał zostaje
+        mvc.perform(admin(put("/api/goals/" + id + "/ustawienia"),
+                "{\"name\":\"Nowa nazwa\",\"need\":2,\"dueDate\":\"2027-01-31\",\"options\":{\"roundSize\":25,\"allowTypo\":true},"
+                + "\"targets\":{\"masteredPct\":90,\"testScore\":70}}"))
+            .andExpect(jsonPath("$.goal.name").value("Nowa nazwa"))
+            .andExpect(jsonPath("$.goal.need").value(2))
+            .andExpect(jsonPath("$.goal.dueDate").value("2027-01-31"))
+            .andExpect(jsonPath("$.goal.options.roundSize").value(25))
+            .andExpect(jsonPath("$.goal.options.allowTypo").value(true))
+            .andExpect(jsonPath("$.goal.options.answerTest").value("wybor"))      // z R-82 — nie zmienione
+            .andExpect(jsonPath("$.goal.targets.masteredPct").value(90))
+            .andExpect(jsonPath("$.goal.setIds[0]").value("be"));
+        mvc.perform(admin(put("/api/goals/" + id + "/ustawienia"), "{\"dueDate\":\"\"}"))
+            .andExpect(jsonPath("$.goal.dueDate").value(org.hamcrest.Matchers.nullValue()))
+            .andExpect(jsonPath("$.goal.name").value("Nowa nazwa"));
+        mvc.perform(admin(put("/api/goals/" + id + "/ustawienia"), "{\"need\":21}")).andExpect(status().isBadRequest());
+        mvc.perform(admin(put("/api/goals/" + id + "/ustawienia"), "{\"options\":{\"roundSize\":31}}")).andExpect(status().isBadRequest());
+        mvc.perform(admin(put("/api/goals/" + id + "/ustawienia"), "{\"name\":\" \"}")).andExpect(status().isBadRequest());
+        mvc.perform(admin(put("/api/goals/9999/ustawienia"), "{\"need\":2}")).andExpect(status().isNotFound());
         mvc.perform(get("/api/goals/9999/items")).andExpect(status().isNotFound());
         mvc.perform(put("/api/goals/" + id + "/status").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"zakończony\"}"))
             .andExpect(status().is3xxRedirection());

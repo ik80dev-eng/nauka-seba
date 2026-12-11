@@ -185,3 +185,27 @@ test("[R-73] laboratorium tokenów: token w kolorach, rozbiór z opisami, kroki 
   await expect(page.locator("#rotMsg")).toHaveText(/^Nowy kid: /);
   await expect(page.locator("#jwks")).toContainText("Poprzedni klucz (tylko sprawdza)");
 });
+
+test("[R-83] rodzic zmienia ustawienia istniejącego celu: powtórki, runda, test, sprawdzanie, termin", async ({ page }) => {
+  await h.zalogujRodzica(page);
+  await h.ustawCel(page, { nazwa: "E2E ustawienia", obszar: "angielski", zestawy: ["be"], powtorek: 3 });
+  const cel = () => page.locator("#goalList .goal", { hasText: "E2E ustawienia" });
+  await cel().locator("summary", { hasText: "Zmień ustawienia celu" }).click();
+  const f = cel().locator("form[data-ust-form]");
+  await expect(f.locator('input[name="need"]')).toHaveValue("3");
+  await f.locator('input[name="need"]').fill("2");
+  await f.locator('input[name="roundSize"]').fill("25");
+  await f.locator('input[name="allowTypo"]').check();
+  await f.locator('input[name="dueDate"]').fill("2027-01-31");
+  await f.locator('input[name="name"]').fill("E2E ustawienia zmienione");
+  await f.getByRole("button", { name: "Zapisz ustawienia" }).click();
+  await expect(f.locator(".ust-msg")).toHaveText("Zapisano ✓");
+  const nowy = page.locator("#goalList .goal", { hasText: "E2E ustawienia zmienione" });
+  await expect(nowy).toContainText("runda 25");
+  await expect(nowy).toContainText("literówka dozwolona");
+  // błędna wartość: komunikat, nic się nie zmienia
+  await nowy.locator("summary").click();
+  await nowy.locator('input[name="roundSize"]').fill("40");
+  await nowy.getByRole("button", { name: "Zapisz ustawienia" }).click();
+  await expect(nowy.locator(".ust-msg")).toContainText("Pytań w rundzie: 2–30");
+});

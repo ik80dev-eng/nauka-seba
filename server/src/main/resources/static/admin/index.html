@@ -150,6 +150,12 @@ table.mtab{min-width:640px}
 .ok{color:var(--grn)}.err{color:var(--red)}
 .hide{display:none!important}
 .navlink{font-weight:700;text-decoration:none;padding:8px 10px}
+details.ust{margin-top:8px}
+details.ust summary{cursor:pointer;font-weight:600}
+.ust-f h5{margin:12px 0 4px}
+.ust-f .ust-l{display:block;margin:6px 0}
+.ust-f input[type=number]{width:5.5em}
+.ust-f input[name=name]{width:100%;max-width:28em}
 </style>
 </head>
 <body>
@@ -360,6 +366,7 @@ function renderGoals() {
           ${g.areaId === "angielski" ? `<span class="inline" style="margin:0"><label class="chk" style="margin:0"><input type="checkbox" data-sayon="${g.id}" ${g.sayTries ? "checked" : ""}>Wymagaj wymowy</label>${g.sayTries ? `<span class="slider"><input type="range" min="1" max="10" step="1" value="${g.sayTries}" data-say="${g.id}" aria-label="Najwięcej prób wymowy" oninput="this.nextElementSibling.textContent='maks. '+this.value+' prób'"><output>maks. ${g.sayTries} prób</output></span>` : ""}</span>` : ""}
           ${g.status === "aktywny" ? `<button data-st="osiągnięty" data-id="${g.id}">Oznacz jako osiągnięty</button><button class="warn" data-st="zakończony" data-id="${g.id}">Zakończ</button>` : ""}</div>
         <div class="row odp">✍️ Odpowiadanie (zmiana bez utraty postępu): ${odpSelect(g, "answerLearn", "nauka")} ${odpSelect(g, "answerTest", "test")}</div>
+        ${ustawieniaHtml(g)}
       </div>`;
     }).join("");
   } catch (e) { $("goalList").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
@@ -385,6 +392,60 @@ $("goalList").onchange = async e => {
   try { await api("PUT", `/api/goals/${id}/say`, { sayTries: on ? n : 0 }); loadGoals(); }
   catch (err) { alertMsg(err); }
 };
+/** R-83: zmiana pozostałych ustawień istniejącego celu — bez zmiany materiału i bez utraty postępu. */
+function ustawieniaHtml(g) {
+  const o = g.options || {}, t = g.targets || {}, id = g.id;
+  const sel = (pole, v, opcje) => `<select name="${pole}">${opcje.map(([k, n]) => `<option value="${k}" ${k === v ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+  const num = (pole, v, min, max, opis) => `<label class="ust-l">${opis} <input type="number" name="${pole}" min="${min}" max="${max}" value="${v == null ? "" : v}"></label>`;
+  const chk = (pole, v, opis) => `<label class="chk"><input type="checkbox" name="${pole}" ${v ? "checked" : ""}>${opis}</label>`;
+  return `<details class="ust" data-ust="${id}"><summary>⚙️ Zmień ustawienia celu</summary>
+    <form data-ust-form="${id}" class="ust-f" novalidate>
+      <label class="ust-l">Nazwa <input name="name" value="${esc(g.name)}" maxlength="120"></label>
+      <h5>Nauka</h5>
+      ${num("need", g.need, 1, 20, "Ile razy dobrze z rzędu, żeby pytanie było zaliczone")}
+      ${num("roundSize", o.roundSize, 2, 30, "Pytań w rundzie")}
+      <label class="ust-l">Kolejność ${sel("learnOrder", o.learnOrder, [["kolejno", "po kolei"], ["mieszane", "nowe po kolei, w rundzie losowo"], ["losowo", "losowo"]])}</label>
+      <h5>Test</h5>
+      ${num("testLen", o.testLen, 1, 500, "Pytań w teście (500 = wszystkie)")}
+      <label class="ust-l">Kolejność ${sel("testOrder", o.testOrder, [["losowo", "losowo"], ["kolejno", "po kolei"]])}</label>
+      ${chk("learnFirst", g.learnFirst !== false, "Test dopiero po poznaniu całego materiału w nauce")}
+      <h5>Sprawdzanie wpisanej odpowiedzi</h5>
+      ${chk("ignoreCase", o.ignoreCase !== false, "Wielkie i małe litery bez znaczenia")}
+      ${chk("ignorePunct", o.ignorePunct !== false, "Kropka i znak na końcu bez znaczenia")}
+      ${chk("acceptNoPolish", o.acceptNoPolish !== false, "Można bez polskich liter (a zamiast ą)")}
+      ${chk("allowTypo", !!o.allowTypo, "Jedna literówka dozwolona")}
+      ${chk("sounds", o.sounds !== false, "Dźwięki przy dobrej i złej odpowiedzi")}
+      <h5>Kiedy cel jest osiągnięty (puste = bez wymogu)</h5>
+      ${num("masteredPct", t.masteredPct, 0, 100, "% opanowanych pytań")}
+      ${num("practicedPct", t.practicedPct, 0, 100, "% przećwiczonych pytań")}
+      ${num("testScore", t.testScore, 0, 100, "Wynik testu co najmniej (%)")}
+      ${num("practiceDays", t.practiceDays, 1, 60, "Dni ćwiczeń")}
+      ${num("maxErrorPct7d", t.maxErrorPct7d, 0, 100, "Błędów w ostatnim tygodniu najwyżej (%)")}
+      <label class="ust-l">Termin <input type="date" name="dueDate" value="${esc(g.dueDate || "")}"></label>
+      <p class="soft">Materiał (zestawy, pula pytań) się tu nie zmienia — do tego utwórz nowy cel. Postęp ucznia zostaje.</p>
+      <button type="submit" class="go">Zapisz ustawienia</button> <span class="ust-msg"></span>
+    </form></details>`;
+}
+$("goalList").addEventListener("submit", async e => {
+  const f = e.target.closest("form[data-ust-form]"); if (!f) return;
+  e.preventDefault();
+  const v = n => f.elements[n].value, liczba = n => v(n) === "" ? null : +v(n), zazn = n => f.elements[n].checked;
+  const body = {
+    name: v("name"), need: liczba("need"), dueDate: v("dueDate"), learnFirst: zazn("learnFirst"),
+    targets: { masteredPct: liczba("masteredPct"), practicedPct: liczba("practicedPct"), testScore: liczba("testScore"),
+      practiceDays: liczba("practiceDays"), maxErrorPct7d: liczba("maxErrorPct7d") },
+    options: { roundSize: liczba("roundSize"), learnOrder: v("learnOrder"), testLen: liczba("testLen"), testOrder: v("testOrder"),
+      ignoreCase: zazn("ignoreCase"), ignorePunct: zazn("ignorePunct"), acceptNoPolish: zazn("acceptNoPolish"),
+      allowTypo: zazn("allowTypo"), sounds: zazn("sounds") },
+  };
+  const m = f.querySelector(".ust-msg");
+  try {
+    await api("PUT", `/api/goals/${f.dataset.ustForm}/ustawienia`, body);
+    m.className = "ust-msg ok"; m.textContent = "Zapisano ✓";
+    setTimeout(loadGoals, 1500);
+  } catch (err) { m.className = "ust-msg err"; m.textContent = err.message; }
+});
+
 /** R-82: wybór sposobu odpowiadania w istniejącym celu (np. bez wpisywania pełnych zdań). */
 function odpSelect(g, pole, etykieta) {
   const v = (g.options && g.options[pole]) || "mieszane";
