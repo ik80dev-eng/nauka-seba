@@ -312,6 +312,7 @@ test("[R-82] rodzic zmienia w bieżącym celu sposób odpowiadania — bez wpisy
   const u = await uczen(browser);
   const karta = await h.startUcznia(u, "Sebastian", "E2E odpowiadanie");
   await karta.locator("a.go").click();
+  await expect(u.locator("#introNext:visible, #choices button.choice:visible, #typeForm:visible").first()).toBeVisible();
   if (await u.locator("#introNext").isVisible()) await u.locator("#introNext").click();
   await expect(u.locator("#choices button.choice")).toHaveCount(4);   // wybór z listy zamiast wpisywania zdania
   await expect(u.locator("#typeForm")).toBeHidden();
