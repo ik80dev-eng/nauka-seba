@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.26.0",
+      "date": "2026-12-11",
+      "title": "REST API",
+      "changes": [
+        "IT dla taty: nowy temat REST API — zasoby, kody, stronicowanie, Problem Details, idempotentność, wersjonowanie, HATEOAS, bezpieczeństwo API",
+        "12 przykładów w kodzie i w HTTP na obrazkach, 6 nowych diagramów"
+      ]
+    },
+    {
       "version": "1.25.1",
       "date": "2026-12-11",
       "title": "Motyw klocki tylko u Sebastiana",

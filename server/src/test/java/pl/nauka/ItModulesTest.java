@@ -52,7 +52,7 @@ class ItModulesTest {
     }
 
     @Test
-    @DisplayName("[R-74][R-76][R-77][R-78] obszar „IT dla taty”: 8 tematów (z sieciami, HTTP i kryptografią) po 3–4 zestawy, każde pytanie z 3 błędnymi odpowiedziami i wyjaśnieniem, każde z oceną trudności")
+    @DisplayName("[R-74][R-76][R-77][R-78][R-80] obszar „IT dla taty”: 9 tematów (z sieciami, HTTP, REST i kryptografią) po 3–4 zestawy, każde pytanie z 3 błędnymi odpowiedziami i wyjaśnieniem, każde z oceną trudności")
     void modulesAreComplete() throws Exception {
         JsonNode it = null;
         for (JsonNode a : read(get("/api/areas"))) if ("it".equals(a.path("id").asText())) it = a;
@@ -60,12 +60,12 @@ class ItModulesTest {
         assertThat(it.path("name").asText()).isEqualTo("IT dla taty");
         List<String> tematy = new ArrayList<>();
         it.path("topics").forEach(t -> tematy.add(t.path("id").asText()));
-        assertThat(tematy).containsExactly("it-docker", "it-spring", "it-jose", "it-oauth", "it-sieci", "it-http", "it-krypto", "it-ai");
+        assertThat(tematy).containsExactly("it-docker", "it-spring", "it-jose", "it-oauth", "it-sieci", "it-http", "it-rest", "it-krypto", "it-ai");
         int pytan = 0;
         for (JsonNode t : it.path("topics")) {
             assertThat(t.path("app").asText()).isEqualTo("cwicz");
-            // Docker, Spring i sieci mają czwarty zestaw: przykłady konfiguracji z kodem na obrazku (R-75, R-76)
-            int zestawow = Set.of("it-docker", "it-spring", "it-sieci", "it-http", "it-krypto").contains(t.path("id").asText()) ? 4 : 3;
+            // Docker, Spring, sieci, HTTP, REST i krypto mają czwarty zestaw: przykłady konfiguracji z kodem na obrazku (R-75, R-76)
+            int zestawow = Set.of("it-docker", "it-spring", "it-sieci", "it-http", "it-rest", "it-krypto").contains(t.path("id").asText()) ? 4 : 3;
             assertThat(t.path("sets").size()).as(t.path("id").asText()).isEqualTo(zestawow);
             for (JsonNode z : t.path("sets")) {
                 JsonNode d = read(get("/api/sets/" + z.path("id").asText()));
@@ -80,7 +80,7 @@ class ItModulesTest {
                 tr.forEach(x -> assertThat(x.path("rating").isNull()).as("ocena: " + x.path("key").asText()).isFalse());
             }
         }
-        assertThat(pytan).isEqualTo(348);
+        assertThat(pytan).isEqualTo(396);
     }
 
     @Test
