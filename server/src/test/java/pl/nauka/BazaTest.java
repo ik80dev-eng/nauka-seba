@@ -21,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
+    "nauka.admin.password=test-haslo-123",
     "spring.datasource.url=jdbc:sqlite:target/test-baza.db",
     "server.servlet.session.cookie.secure=false"
 })
