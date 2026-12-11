@@ -9,6 +9,14 @@
       ]
     },
     {
+      "version": "1.28.1",
+      "date": "2026-12-11",
+      "title": "Odświeżenie po końcu rundy",
+      "changes": [
+        "Po końcu rundy lub testu odświeżenie strony zostawia ekran końca — nowa runda dopiero po kliknięciu"
+      ]
+    },
+    {
       "version": "1.28.0",
       "date": "2026-12-11",
       "title": "Zmiana ustawień celu",
