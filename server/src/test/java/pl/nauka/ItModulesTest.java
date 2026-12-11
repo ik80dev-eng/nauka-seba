@@ -139,4 +139,18 @@ class ItModulesTest {
         assertThat(read(get("/api/sets/seed-b")).path("items").get(0).path("hint").asText()).isEqualTo("mój opis");
         assertThat(read(get("/api/sets/seed-a")).path("items").get(0).path("key").asText()).isEqualTo("kot→cat");   // klucz bez zmian = postęp zostaje
     }
+
+    @Test
+    @DisplayName("[R-77] materiał startowy: identyfikatory obszarów, tematów i zestawów są unikalne, oceny trudności bez zdublowanych kluczy")
+    void seedIdsAreUnique() throws Exception {
+        JsonNode root = json.readTree(Files.readString(Path.of("src/main/resources/seed/materials.json")));
+        for (String kind : new String[]{"areas", "topics", "sets"}) {
+            List<String> ids = new ArrayList<>();
+            root.path(kind).forEach(x -> ids.add(x.path("id").asText()));
+            assertThat(ids).as(kind).doesNotHaveDuplicates();
+        }
+        // ten sam klucz dwa razy w JSON-ie = ciche nadpisanie ocen innego zestawu
+        ObjectMapper strict = new ObjectMapper().enable(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
+        strict.readTree(Files.readString(Path.of("src/main/resources/seed/trudnosc.json")));
+    }
 }
