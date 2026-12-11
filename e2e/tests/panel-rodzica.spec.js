@@ -209,3 +209,14 @@ test("[R-83] rodzic zmienia ustawienia istniejącego celu: powtórki, runda, tes
   await nowy.getByRole("button", { name: "Zapisz ustawienia" }).click();
   await expect(nowy.locator(".ust-msg")).toContainText("Pytań w rundzie: 2–30");
 });
+
+test("[R-84] panel: pobranie bazy do apki na Androida", async ({ page }) => {
+  await h.zalogujRodzica(page);
+  const link = page.locator("#bazaPobierz");
+  await expect(link).toHaveText("⬇️ Pobierz bazę do telefonu");
+  const [plik] = await Promise.all([page.waitForEvent("download"), link.click()]);
+  expect(plik.suggestedFilename()).toMatch(/^nauka-\d{4}-\d{2}-\d{2}\.db$/);
+  const fs = require("fs");
+  const bajty = fs.readFileSync(await plik.path());
+  expect(bajty.subarray(0, 15).toString("ascii")).toBe("SQLite format 3");
+});

@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "1.29.0",
+      "date": "2026-12-11",
+      "title": "Baza do apki na telefon",
+      "changes": [
+        "Panel rodzica: „⬇️ Pobierz bazę do telefonu” — plik do apki na Androida, która działa bez internetu"
+      ]
+    },
+    {
       "version": "1.28.1",
       "date": "2026-12-11",
       "title": "Odświeżenie po końcu rundy",
