@@ -194,6 +194,26 @@ const mode = S && S.param("tryb") === "test" ? "test" : "nauka";
 let studentName = "";   // R-49: imię ucznia do pochwały na końcu rundy
 let goal = null, card = null, items = [], lv = {}, learned = new Set(), G = null, cur = null, english = false, skroty = false;
 const k = it => it.setId + "\u0000" + it.key;
+/**
+ * Błędne odpowiedzi do wyboru: z materiału, a gdy ich nie ma (słówka, pytania odwrotne) — odpowiedzi innych pytań
+ * z tego samego zestawu w tę samą stronę, bez tych, które też byłyby dobre; gdy w zestawie nic — z całego celu.
+ * Ta sama zasada na serwerze (LearnService.bledne) i w apce na Androida.
+ */
+function bledne(it) {
+  if (it.wrong.length) return it.wrong;
+  const dobre = new Set(it.answers.map(a => a.trim().toLowerCase()));
+  const z = zrodlo => {
+    const byly = new Set(), out = [];
+    for (const x of zrodlo) {
+      if (k(x) === k(it) || !!x.reversed !== !!it.reversed || !x.answers.length) continue;
+      const a = x.answers[0], n = a.trim().toLowerCase();
+      if (!dobre.has(n) && !byly.has(n)) { byly.add(n); out.push(a); }
+    }
+    return out;
+  };
+  const zZestawu = z(items.filter(x => x.setId === it.setId));
+  return zZestawu.length ? zZestawu : z(items);
+}
 const goalLink = test => "./?goal=" + encodeURIComponent(goalId) + (test ? "&tryb=test" : "");
 
 function fail(msg, actHtml) { $("loadMsg").textContent = msg; $("loadAct").innerHTML = actHtml || ""; }
@@ -823,9 +843,10 @@ function next() {
   const level = (lv[k(cur)] || { l: 0 }).l;
   // słuchanie i odpowiedzi-obrazki: zawsze wybór
   const listen = !!listenText(cur), pics = isPicOpt(cur.answers[0]);
-  // R-56: sposób odpowiadania z celu; bez błędnych odpowiedzi w materiale zawsze wpisywanie
+  // R-56: sposób odpowiadania z celu; pytanie bez błędnych odpowiedzi dostaje je z innych pytań zestawu (bledne)
   const how = G.mode === "test" ? O.answerTest : O.answerLearn;
-  const useChoice = cur.wrong.length > 0 && (listen || pics || how === "wybor"
+  const zle = bledne(cur);
+  const useChoice = zle.length > 0 && (listen || pics || how === "wybor"
     || (how === "mieszane" && (G.mode === "test" ? Math.random() < 0.5 : level < O.typeFromLevel)));
   if (listen) setTimeout(() => playListen(cur, 0.9, $("q").querySelector(".lis")), 250);
   $("clockForm").classList.toggle("hide", !isSetQ(cur));
@@ -837,7 +858,7 @@ function next() {
     $("clockOk").focus();
   } else if (useChoice) {
     $("typeForm").classList.add("hide");
-    const opts = shuffle([cur.answers[0], ...shuffle(cur.wrong).slice(0, 3)]);
+    const opts = shuffle([cur.answers[0], ...shuffle(zle).slice(0, 3)]);
     $("choices").classList.toggle("pics", pics);
     $("choices").innerHTML = opts.map(o => `<button class="choice" data-v="${esc(o)}">${optHtml(o)}</button>`).join("");
     $("choices").classList.remove("hide");

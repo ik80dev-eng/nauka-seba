@@ -1105,7 +1105,7 @@ Rodzic ustawia w celu, jak uczeń odpowiada (rozszerza R-10):
 - **w nauce:** „najpierw wybór z listy, potem wpisywanie” (domyślnie; wpisywanie od N gwiazdek, suwak 1–5, domyślnie 2), „zawsze wybór”, „zawsze wpisywanie”;
 - **w teście:** „na zmianę, losowo” (domyślnie), „zawsze wybór”, „zawsze wpisywanie”.
 
-Pytania ze słuchaniem i z obrazkami jako odpowiedziami zawsze mają wybór. Pytania bez błędnych odpowiedzi w materiale zawsze mają wpisywanie.
+Pytania ze słuchaniem i z obrazkami jako odpowiedziami zawsze mają wybór. Pytania bez błędnych odpowiedzi w materiale dostają do wyboru odpowiedzi innych pytań z tego samego zestawu (wpisywanie tylko, gdy nie ma z czego wybrać).
 
 Zasady sprawdzania wpisanej odpowiedzi, każda do włączenia lub wyłączenia:
 - wielkie i małe litery bez znaczenia (domyślnie tak);
@@ -1117,6 +1117,7 @@ Zawsze bez znaczenia: dodatkowe odstępy, rodzaj apostrofu, zapis liczb (2 500 =
 
 Historia:
 - 2026-12-07: utworzone i zrobione na prośbę rodzica: „wpisywanie odpowiedzi powinno być konfigurowalną opcją (+kryteria porównawcze, duża litera itp.)”
+- 2026-12-11: poprawka po zgłoszeniu rodzica „zaznaczam wybór, a nadal jest wpisywanie”: pytanie bez błędnych odpowiedzi w materiale (słówka, pytania odwrotne) dostaje do wyboru odpowiedzi innych pytań z tego samego zestawu w tę samą stronę (bez tych, które też byłyby dobre; gdy zestaw ma jedno pytanie — z całego celu). Tak samo serwer, „Ćwicz” i apka na Androida
 
 ### R-57
 

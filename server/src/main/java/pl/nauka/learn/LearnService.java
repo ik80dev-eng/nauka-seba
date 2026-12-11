@@ -484,7 +484,8 @@ public class LearnService {
 
     /**
      * Sposób odpowiadania jak w przeglądarce (R-56, R-67): zegar dla [ustaw]; wybór dla słuchania, odpowiedzi-obrazków
-     * i „wybór”; „mieszane” — w nauce wybór poniżej typeFromLevel gwiazdek, w teście losowo; bez błędnych odpowiedzi — wpisywanie.
+     * i „wybór”; „mieszane” — w nauce wybór poniżej typeFromLevel gwiazdek, w teście losowo. Pytanie bez błędnych odpowiedzi
+     * (słówka, pytania odwrotne) dostaje je z innych pytań zestawu — bledne().
      */
     private void chooseWay(Ctx c, ObjectNode s, GoalService.PoolItem it, boolean test) {
         String how = test ? c.o.answerTest() : c.o.answerLearn();
@@ -493,20 +494,42 @@ public class LearnService {
         else {
             boolean listen = it.question().contains("[słuchaj"), pics = PIC_OPTION.matcher(it.answers().get(0).trim()).matches();
             int level = c.level.getOrDefault(k(it), 0);
-            boolean choice = !it.wrong().isEmpty() && (listen || pics || "wybor".equals(how)
+            List<String> bledne = bledne(it, c.items);
+            boolean choice = !bledne.isEmpty() && (listen || pics || "wybor".equals(how)
                 || ("mieszane".equals(how) && (test ? ThreadLocalRandom.current().nextBoolean() : level < (c.o.typeFromLevel() == null ? 2 : c.o.typeFromLevel()))));
             way = choice ? "wybor" : "wpisz";
         }
         s.put("way", way);
         ArrayNode opts = s.putArray("opts");
         if ("wybor".equals(way)) {
-            List<String> wrong = new ArrayList<>(it.wrong());
+            List<String> wrong = new ArrayList<>(bledne(it, c.items));
             Collections.shuffle(wrong);
             List<String> o = new ArrayList<>(new LinkedHashSet<>(wrong.subList(0, Math.min(3, wrong.size()))));
             o.add(it.answers().get(0));
             Collections.shuffle(o);
             o.forEach(opts::add);
         }
+    }
+
+    /**
+     * Błędne odpowiedzi do wyboru: zapisane w materiale, a gdy ich nie ma — odpowiedzi innych pytań z tego samego zestawu
+     * i w tę samą stronę (dla „cow” → „kot”, „ryba”, „koń”), bez tych, które też byłyby dobre; gdy w zestawie nic — z całej puli.
+     * Ta sama zasada w „Ćwicz” (apps/cwicz) i w apce na Androida.
+     */
+    public static List<String> bledne(GoalService.PoolItem it, List<GoalService.PoolItem> pula) {
+        if (!it.wrong().isEmpty()) return it.wrong();
+        Set<String> dobre = new HashSet<>();
+        it.answers().forEach(a -> dobre.add(a.trim().toLowerCase(java.util.Locale.ROOT)));
+        java.util.function.Function<java.util.stream.Stream<GoalService.PoolItem>, List<String>> z = st -> {
+            Set<String> byly = new HashSet<>();
+            List<String> out = new ArrayList<>();
+            st.filter(x -> !(x.setId().equals(it.setId()) && x.key().equals(it.key())) && x.reversed() == it.reversed() && !x.answers().isEmpty())
+                .map(x -> x.answers().get(0))
+                .forEach(a -> { String n = a.trim().toLowerCase(java.util.Locale.ROOT); if (!dobre.contains(n) && byly.add(n)) out.add(a); });
+            return out;
+        };
+        List<String> zZestawu = z.apply(pula.stream().filter(x -> x.setId().equals(it.setId())));
+        return zZestawu.isEmpty() ? z.apply(pula.stream()) : zZestawu;
     }
 
     private static Pytanie question(GoalService.PoolItem it, ObjectNode s, boolean fixing) {
