@@ -23,7 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
     "nauka.admin.password=test-haslo-123",
     "spring.datasource.url=jdbc:sqlite:target/test-baza.db",
-    "server.servlet.session.cookie.secure=false"
+    "server.servlet.session.cookie.secure=false",
+    "nauka.images.dir=target/test-obrazy-baza"
 })
 @AutoConfigureMockMvc
 class BazaTest {
@@ -47,6 +48,26 @@ class BazaTest {
             assertThat(items.getInt(1)).isGreaterThan(100);
             assertThat(students.getInt(1)).isGreaterThan(0);
         } finally {
+            Files.deleteIfExists(f);
+        }
+    }
+
+    @Test
+    @DisplayName("[R-84] obrazki wgrane przez rodzica jadą w kopii bazy (tabela obraz_plik), bo telefon nie ma sieci")
+    void uploadedImages() throws Exception {
+        Path dir = Files.createDirectories(Path.of("target/test-obrazy-baza"));
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 1, 2, 3};
+        Files.write(dir.resolve("kot.png"), png);
+        byte[] body = mvc.perform(get("/api/baza").with(user("rodzic").roles("ADMIN")))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        Path f = Files.createTempFile("kopia", ".db");
+        Files.write(f, body);
+        try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + f);
+             ResultSet r = c.createStatement().executeQuery("SELECT dane FROM obraz_plik WHERE sciezka = 'kot.png'")) {
+            assertThat(r.next()).isTrue();
+            assertThat(r.getBytes(1)).isEqualTo(png);
+        } finally {
+            Files.deleteIfExists(dir.resolve("kot.png"));
             Files.deleteIfExists(f);
         }
     }

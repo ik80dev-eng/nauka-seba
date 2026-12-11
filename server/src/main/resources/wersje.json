@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "1.30.0",
+      "date": "2026-12-11",
+      "title": "Obrazki wszędzie tam, gdzie są potrzebne",
+      "changes": [
+        "Pytania IT: diagram, który trafił do ostatniej błędnej odpowiedzi, jest teraz w wyjaśnieniu (11 zestawów)",
+        "Baza do telefonu zawiera obrazki wgrane przez rodzica",
+        "Test pilnuje, że każdy obrazek z materiału istnieje"
+      ]
+    },
+    {
       "version": "1.29.0",
       "date": "2026-12-11",
       "title": "Baza do apki na telefon",

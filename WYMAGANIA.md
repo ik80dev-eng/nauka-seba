@@ -1471,6 +1471,7 @@ Historia:
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „do tych testów dla taty dodaj obrazki, diagramy, grafiki tam, gdzie się da” oraz „przykłady konfiguracji Dockerfile, compose.yaml czy Spring”
+- 2026-12-11: przegląd obrazków na prośbę rodzica: w 21 pytaniach IT (zestawy sn-podstawy, sn-sredni, sn-konfig, ht-podstawy, ht-zaawans, ht-konfig, rs-konfig, kt-podstawy, kt-pki, kt-zaawans, kt-konfig) diagram był dopisany bez „;” i trafiał do ostatniej błędnej odpowiedzi — przeniesiony do wyjaśnienia. Test `SeedImagesTest` pilnuje, że każdy obrazek z materiału istnieje (pliki, kraje na mapie Europy, kody figur, miejsca na planie) i że diagram nie trafia do odpowiedzi
 
 ### R-76
 
@@ -1629,6 +1630,7 @@ Apka „Nauka” na Androida (repo `android-training-app`) ćwiczy bez internetu
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „apka działa na Androidzie nawet bez netu; import bazy, eksport bazy”
+- 2026-12-11: na prośbę rodzica „zweryfikuj, czy wszędzie, gdzie jest używany obraz, jest dostępny; jeśli nie — uzupełnij”: kopia bazy zawiera obrazki wgrane przez rodzica (tabela `obraz_plik(sciezka, dane)`, pliki do 3 MB), apka pokazuje je zamiast „brak rysunku w telefonie”
 
 ## Analizy
 
