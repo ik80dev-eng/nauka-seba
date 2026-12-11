@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.32** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.33** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -97,6 +97,7 @@ Wersja: **0.32** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-81](#r-81) | Aplikacja | Rozwinięcia skrótów (VIP, WAF, JWT…) pod pytaniem w modułach IT | POWINNA | E2 | zrobione |
 | [R-82](#r-82) | Panel rodzica | Zmiana sposobu odpowiadania (wybór / wpisywanie) w istniejącym celu, bez utraty postępu | POWINNA | E2 | zrobione |
 | [R-83](#r-83) | Panel rodzica | Zmiana pozostałych ustawień istniejącego celu (powtórki, runda, test, sprawdzanie, wskaźniki, termin) bez utraty postępu | POWINNA | E2 | zrobione |
+| [R-84](#r-84) | Panel rodzica | Pobranie bazy do apki na Androida (nauka bez internetu) | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1599,6 +1600,20 @@ Sposób odpowiadania zostaje w osobnym wierszu (R-82). Materiał (zestawy, pula 
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „chcę mieć możliwość zmiany także innych parametrów celu: ile pytań w rundzie, ile razy dobrze, żeby zaliczyć itp.”
+
+### R-84
+
+**Pobranie bazy do apki na Androida**
+
+- Obszar: Panel rodzica
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Apka „Nauka” na Androida (repo `android-training-app`) ćwiczy bez internetu na kopii bazy z serwera. W panelu rodzica jest karta „📱 Apka na telefon” z przyciskiem „⬇️ Pobierz bazę do telefonu”. Plik to `nauka-RRRR-MM-DD.db`: cała baza (uczniowie, cele, materiał, postęp) w jednym pliku SQLite. Kopię robi `VACUUM INTO`, więc jest spójna, także gdy serwer w tym czasie zapisuje. API: `GET /api/baza` (tylko rodzic).
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „apka działa na Androidzie nawet bez netu; import bazy, eksport bazy”
 
 ## Analizy
 

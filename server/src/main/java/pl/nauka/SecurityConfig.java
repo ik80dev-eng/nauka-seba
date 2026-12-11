@@ -38,6 +38,7 @@ public class SecurityConfig {
     private static void rules(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry auth) {
         auth
             .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
+            .requestMatchers("/api/baza").hasRole("ADMIN")   // R-84: kopia bazy do apki na Androida
             .requestMatchers(HttpMethod.PUT, "/api/settings").hasRole("ADMIN")
             // materiał i cele: odczyt publiczny, zmiany tylko rodzic
             .requestMatchers(HttpMethod.PUT, "/api/sets/**").hasRole("ADMIN")
