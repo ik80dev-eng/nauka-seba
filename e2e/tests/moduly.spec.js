@@ -45,7 +45,7 @@ const APKI = ["/apps/cwicz/", "/apps/tabliczka/", "/apps/podzielnosc/", "/apps/a
 test("[R-72][R-79] motyw „klocki i bloki” tylko u ucznia, który go ma: niebo z chmurami, ziemia z bloków, karty z wypustkami", async ({ browser }) => {
   const rodzic = await (await browser.newContext()).newPage();
   await h.zalogujRodzica(rodzic);
-  const imie = "Klocek" + Date.now().toString(36);
+  const imie = "Klocek" + Array.from({ length: 5 }, () => "abcdefghijklmnoprstuwyz"[Math.floor(Math.random() * 23)]).join("");   // imię: same litery
   await rodzic.fill("#stNew", imie);
   await rodzic.click("#stAdd");
   await expect(rodzic.locator("#stMsg")).toHaveText("Dodano: " + imie);
