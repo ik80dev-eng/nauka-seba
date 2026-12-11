@@ -1439,7 +1439,7 @@ Materiał do nauki dla rodzica, ćwiczony tak samo jak materiał Sebastiana (cel
 4. **OAuth 2.0 i OpenID Connect** — role, tokeny, scope, przepływy; PKCE, state, nonce, introspekcja, ID token; DPoP, PAR, rotacja refresh tokenów, OpenID4VCI i OpenID4VP, mTLS, FAPI 2.0, private_key_jwt, Token Exchange, acr.
 5. **Technologie AI** — LLM, tokeny, kontekst, halucynacje, temperatura; embeddingi, RAG, bazy wektorowe, fine-tuning, kwantyzacja, tool calling, MCP; attention, Transformer, KV cache, MoE, RLHF, BPE, prompt injection, dekodowanie spekulatywne, LoRA, ewaluacja, agenci.
 
-Każde pytanie ma 3 błędne odpowiedzi (do trybu „wybór”) i krótkie wyjaśnienie, często z przykładem z tej aplikacji; każde ma ocenę trudności (R-70: podstawy ok. 15–40, średni ok. 45–70, zaawansowany ok. 70–95), więc cel można ułożyć wg trudności. Obszar widzi tylko uczeń z celem w tym obszarze (R-38) — rodzic dodaje siebie jako ucznia (R-51).
+Każde pytanie ma 3 błędne odpowiedzi (do trybu „wybór”) i krótkie wyjaśnienie, często z przykładem z tej aplikacji; każde ma ocenę trudności (R-70: podstawy ok. 15–40, średni i przykłady konfiguracji ok. 42–70, zaawansowany ok. 70–95), więc cel można ułożyć wg trudności. Obszar widzi tylko uczeń z celem w tym obszarze (R-38) — rodzic dodaje siebie jako ucznia (R-51).
 
 Historia:
 - 2026-12-10: utworzone i zrobione na prośbę rodzica: „do nauki dla mnie dorzuć moduły o: 1. Docker, 2. Spring, 3. JWT, JWE, JWS itp., 4. OAuth i OpenID, 5. technologie AI”
