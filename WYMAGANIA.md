@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.25** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.26** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -90,6 +90,7 @@ Wersja: **0.25** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-74](#r-74) | Materiał | Moduły „IT dla taty”: Docker, Spring, JWT/JWS/JWE i SD-JWT, OAuth i OpenID, AI — po 3 poziomy | MOŻE | E2 | zrobione |
 | [R-75](#r-75) | Materiał | Diagramy w wyjaśnieniach pytań IT i przykłady konfiguracji (Dockerfile, compose, Spring) z kodem na obrazku | MOŻE | E2 | zrobione |
 | [R-76](#r-76) | Materiał | Moduł IT „Sieci”: DNS, proxy i reverse proxy, VIP, terminacja HTTPS, mTLS, WAF — 4 zestawy z diagramami i konfiguracją | MOŻE | E2 | zrobione |
+| [R-77](#r-77) | Materiał | Moduł IT „Kryptografia, PKI i postkwantowa”: podstawy, PKI i PKCS, ML-KEM/ML-DSA i podpis elektroniczny, przykłady OpenSSL i Java | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1475,6 +1476,20 @@ Cztery zestawy po 12 pytań (48): podstawy (DNS i rekordy A, AAAA, CNAME, TTL; f
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „dodaj moduł obszar sieci, w tym WAF, DNS, proxy, VIP, odwrócone proxy, terminacja HTTPS, mTLS”
+
+### R-77
+
+**Moduł IT „Kryptografia, PKI i postkwantowa”**
+
+- Obszar: Materiał (R-74), temat `it-krypto`
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Cztery zestawy po 12 pytań (48, identyfikatory `kt-…`): podstawy (symetryczne i asymetryczne, skrót, podpis, certyfikat, CA, HMAC, hasła, kryptografia postkwantowa, algorytm Shora), PKI i PKCS (łańcuch, CSR — PKCS #10, CRL, OCSP, PKCS #12, #11, #7/CMS, #8, #1, HSM i QSCD, znacznik czasu RFC 3161, Basic Constraints), postkwantowa i podpis elektroniczny (ML-KEM — FIPS 203, ML-DSA — FIPS 204, SLH-DSA — FIPS 205, kraty, „harvest now, decrypt later”, hybryda X25519MLKEM768, crypto-agility, rozmiary podpisów, Grover, AES-GCM, PAdES/CAdES/XAdES/JAdES, poziomy B-B…B-LTA) oraz przykłady z kodem na obrazku (OpenSSL: klucz EC i CSR, x509, verify, pkcs12, ML-KEM, ML-DSA, hybrydowe TLS; keytool; Java: Signature i AES-GCM; SHA-256). Siedem diagramów: symetryczne a asymetryczne, podpis, łańcuch certyfikatów, mapa PKCS, „harvest now, decrypt later”, hybrydowa wymiana klucza, poziomy podpisu.
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „dodaj moduł z krypto, PKI, PKCS, kryptografii postkwantowej, z przykładami i…” (wiadomość urwana — dołożono diagramy i przykłady kodu jak w R-75)
 
 ## Analizy
 
