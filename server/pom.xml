@@ -13,7 +13,7 @@
 
     <groupId>pl.nauka</groupId>
     <artifactId>nauka-server</artifactId>
-    <version>1.26.0</version>
+    <version>1.26.1</version>
     <name>nauka-server</name>
     <description>Serwer aplikacji do nauki (R-24, R-25, R-34)</description>
 

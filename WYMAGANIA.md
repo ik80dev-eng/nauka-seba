@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.29** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.30** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -94,6 +94,7 @@ Wersja: **0.29** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-78](#r-78) | Materiał | Moduł IT „HTTP: protokół i nagłówki”: metody, kody, nagłówki, ciasteczka, cache, CORS, nagłówki bezpieczeństwa, HTTP/2 i HTTP/3 | MOŻE | E2 | zrobione |
 | [R-79](#r-79) | Aplikacja | Motyw „klocki i bloki” osobno dla każdego ucznia (domyślnie tylko Sebastian); przełącznik w panelu rodzica | POWINNA | E2 | zrobione |
 | [R-80](#r-80) | Materiał | Moduł IT „REST API”: zasoby i metody, kody, stronicowanie, Problem Details, idempotentność, blokada optymistyczna, wersjonowanie, HATEOAS, bezpieczeństwo API | MOŻE | E2 | zrobione |
+| [R-81](#r-81) | Aplikacja | Rozwinięcia skrótów (VIP, WAF, JWT…) pod pytaniem w modułach IT | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1542,6 +1543,25 @@ Sześć diagramów: zasoby i metody, Problem Details, stronicowanie, Idempotency
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „dodaj temat REST”
+
+### R-81
+
+**Rozwinięcia skrótów w modułach IT**
+
+- Obszar: Aplikacja (R-74)
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+W „Ćwicz”, w celach z obszaru IT, pod pytaniem jest lista skrótów z rozwinięciem i krótkim wyjaśnieniem po polsku, np. „VIP — Virtual IP (wirtualny adres IP — przechodzi między serwerami)”. Słownik jest w `apps/wspolne/skroty.js`. Zasady:
+- przed odpowiedzią lista obejmuje skróty z pytania i z odpowiedzi do wyboru, po odpowiedzi także z dobrej odpowiedzi i wyjaśnienia; w „Poznaj” od razu wszystkie;
+- skrót, o który pytanie pyta wprost („Co oznacza skrót JWS?”), pokazuje się dopiero po odpowiedzi;
+- odmiany i warianty są rozpoznawane: „AES-256” → AES, „PIN-u” → PIN;
+- skróty na obrazkach (diagramy, kod) nie są rozwijane;
+- w innych obszarach nic się nie zmienia (np. „Henryk IV” w historii).
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „jak używasz skrótu typu VIP, WAF, to ja muszę wiedzieć, jakie jest rozwinięcie”
 
 ## Analizy
 

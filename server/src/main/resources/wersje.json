@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.26.1",
+      "date": "2026-12-11",
+      "title": "Rozwinięcia skrótów",
+      "changes": [
+        "IT dla taty: pod pytaniem lista skrótów z rozwinięciem (VIP, WAF, JWT, TLS…)",
+        "Skrót, o który pytanie pyta wprost, pokazuje się dopiero po odpowiedzi"
+      ]
+    },
+    {
       "version": "1.26.0",
       "date": "2026-12-11",
       "title": "REST API",
