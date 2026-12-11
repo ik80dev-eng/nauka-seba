@@ -74,4 +74,19 @@ class StudentsTest {
         mvc.perform(delete("/api/students/1").with(csrf()).with(user("rodzic").roles("ADMIN"))).andExpect(status().isBadRequest());
         mvc.perform(json(put("/api/students/1"), "{\"name\":\"Sebastian\"}")).andExpect(jsonPath("$.name").value("Sebastian"));
     }
+
+    @Test
+    @DisplayName("[R-79] motyw klocki i bloki osobno dla każdego ucznia — zmienia tylko rodzic")
+    void themePerStudent() throws Exception {
+        String id = mvc.perform(json(post("/api/students"), "{\"name\":\"Kuba\"}")).andExpect(jsonPath("$.theme").value("zwykly"))
+            .andReturn().getResponse().getContentAsString().replaceAll("(?s).*\"id\":(\\d+).*", "$1");
+        mvc.perform(json(put("/api/students/" + id + "/motyw"), "{\"theme\":\"klocki\"}")).andExpect(status().is3xxRedirection());   // tylko rodzic
+        mvc.perform(json(put("/api/students/" + id + "/motyw"), "{\"theme\":\"klocki\"}").with(user("rodzic").roles("ADMIN")))
+            .andExpect(jsonPath("$.theme").value("klocki"));
+        mvc.perform(get("/api/student").header("X-Student", id)).andExpect(jsonPath("$.theme").value("klocki"));
+        mvc.perform(json(put("/api/students/" + id + "/motyw"), "{\"theme\":\"kosmos\"}").with(user("rodzic").roles("ADMIN")))
+            .andExpect(status().isBadRequest());
+        mvc.perform(json(put("/api/students/999/motyw"), "{\"theme\":\"klocki\"}").with(user("rodzic").roles("ADMIN")))
+            .andExpect(status().isNotFound());
+    }
 }

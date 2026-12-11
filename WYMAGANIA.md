@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.27** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.28** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -92,6 +92,7 @@ Wersja: **0.27** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-76](#r-76) | Materiał | Moduł IT „Sieci”: DNS, proxy i reverse proxy, VIP, terminacja HTTPS, mTLS, WAF — 4 zestawy z diagramami i konfiguracją | MOŻE | E2 | zrobione |
 | [R-77](#r-77) | Materiał | Moduł IT „Kryptografia, PKI i postkwantowa”: podstawy, PKI i PKCS, ML-KEM/ML-DSA i podpis elektroniczny, przykłady OpenSSL i Java | MOŻE | E2 | zrobione |
 | [R-78](#r-78) | Materiał | Moduł IT „HTTP: protokół i nagłówki”: metody, kody, nagłówki, ciasteczka, cache, CORS, nagłówki bezpieczeństwa, HTTP/2 i HTTP/3 | MOŻE | E2 | zrobione |
+| [R-79](#r-79) | Aplikacja | Motyw „klocki i bloki” osobno dla każdego ucznia (domyślnie tylko Sebastian); przełącznik w panelu rodzica | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1405,6 +1406,7 @@ Tło i wygląd w klimacie gier z klockami i budowania z bloków, które lubi Seb
 
 Historia:
 - 2026-12-10: utworzone i zrobione na prośbę rodzica: „tło, warstwa wizualna u Sebka powinna mieć tematykę LEGO i Minecraft”
+- 2026-12-11: motyw tylko u ucznia, który go ma — zob. R-79
 
 ### R-73
 
@@ -1505,6 +1507,20 @@ Cztery zestawy po 12 pytań (48): podstawy (budowa żądania i odpowiedzi, metod
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „dorzuć test całościowo obejmujący protokół HTTP, nagłówki i to, co wokół tego tematu jest ważne”
+
+### R-79
+
+**Motyw „klocki i bloki” tylko u wybranego ucznia**
+
+- Obszar: Aplikacja (R-72, R-51)
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Każdy uczeń ma ustawienie wyglądu: `klocki` (motyw z R-72) albo `zwykly`. Nowy uczeń dostaje zwykły wygląd. Przy aktualizacji bazy motyw dostaje uczeń o imieniu zaczynającym się od „Seb” (Seba, Sebek, Sebastian), pozostali — zwykły. Rodzic przełącza motyw w panelu, na liście uczniów („🧱 motyw klocki”); API: `PUT /api/students/{id}/motyw` z `{"theme": "klocki" | "zwykly"}` (tylko rodzic), motyw widać w `GET /api/students` i `GET /api/student`. Aplikacje ucznia zapamiętują motyw razem z wybranym uczniem; mały skrypt `apps/wspolne/motyw.js` w nagłówku strony ustawia klasę `klocki` na `<html>` przed narysowaniem (bez mignięcia), a `motyw.css` działa tylko z tą klasą. Ekran startowy pobiera ucznia z serwera, więc zmiana z panelu działa po wejściu na stronę startową. Panel rodzica zostaje bez motywu.
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „tło Minecraft tylko u Seby”
 
 ## Analizy
 

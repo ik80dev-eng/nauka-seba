@@ -2,6 +2,7 @@
 const path = require("path");
 const { execFileSync } = require("child_process");
 const { test, expect } = require("./fixtury");
+const h = require("./pomocnicze");
 
 test("[R-58] wspólne moduły działają w przeglądarce bez budowania: odmiana, gwiazdki, escape", async ({ page }) => {
   await page.goto("/apps/info/");
@@ -29,20 +30,62 @@ test("[R-58] typy wspólnych modułów (tsc) i nazwy w skryptach stron są popra
   expect(out).toContain("Nazwy w skryptach stron: OK");
 });
 
-test("[R-72] motyw „klocki i bloki” w aplikacjach ucznia: niebo z chmurami, ziemia z bloków, karty z wypustkami", async ({ page }) => {
-  for (const url of ["/", "/apps/cwicz/", "/apps/tabliczka/", "/apps/podzielnosc/", "/apps/angielski/", "/apps/he-she-it/", "/apps/info/", "/apps/scratch/"]) {
-    await page.goto(url);
-    const s = await page.evaluate(() => {
-      const arkusz = [...document.styleSheets].find(x => x.href && x.href.endsWith("/apps/wspolne/motyw.css"));
-      const b = getComputedStyle(document.body), g = getComputedStyle(document.body, "::after");
-      const card = document.querySelector(".card");
-      return { wczytany: !!arkusz && arkusz.cssRules.length > 0, niebo: b.backgroundImage, ziemia: g.backgroundImage, pozycja: g.position, rog: card ? getComputedStyle(card).borderTopLeftRadius : "10px" };
-    });
-    expect(s.wczytany, url).toBe(true);
-    expect(s.niebo, url).toContain("data:image/svg+xml");   // kanciaste chmury
-    expect(s.ziemia, url).toContain("data:image/svg+xml");  // pas trawy i ziemi
-    expect(s.pozycja, url).toBe("fixed");
-    expect(s.rog, url).toBe("10px");                         // karta jak klocek
+/** Wygląd strony: motyw klocki i bloki (R-72) albo zwykły. */
+async function wyglad(page) {
+  return page.evaluate(() => {
+    const arkusz = [...document.styleSheets].find(x => x.href && x.href.endsWith("/apps/wspolne/motyw.css"));
+    const b = getComputedStyle(document.body), g = getComputedStyle(document.body, "::after");
+    const card = document.querySelector(".card");
+    return { klasa: document.documentElement.classList.contains("klocki"), wczytany: !!arkusz && arkusz.cssRules.length > 0,
+      niebo: b.backgroundImage, ziemia: g.backgroundImage, pozycja: g.position, rog: card ? getComputedStyle(card).borderTopLeftRadius : "10px" };
+  });
+}
+const APKI = ["/apps/cwicz/", "/apps/tabliczka/", "/apps/podzielnosc/", "/apps/angielski/", "/apps/he-she-it/", "/apps/info/", "/apps/scratch/"];
+
+test("[R-72][R-79] motyw „klocki i bloki” tylko u ucznia, który go ma: niebo z chmurami, ziemia z bloków, karty z wypustkami", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  const imie = "Klocek" + Date.now().toString(36);
+  await rodzic.fill("#stNew", imie);
+  await rodzic.click("#stAdd");
+  await expect(rodzic.locator("#stMsg")).toHaveText("Dodano: " + imie);
+  const ja = (await (await rodzic.request.get("/api/students")).json()).find(x => x.name === imie);
+  expect(ja.theme).toBe("zwykly");                                   // nowy uczeń: zwykły wygląd
+  try {
+    // uczeń bez motywu: aplikacje wyglądają zwyczajnie
+    const zwykly = await (await browser.newContext()).newPage();
+    await zwykly.addInitScript(w => localStorage.setItem("nauka-uczen", JSON.stringify(w)), { id: ja.id, name: imie });
+    for (const url of ["/", ...APKI]) {
+      await zwykly.goto(url);
+      const s = await wyglad(zwykly);
+      expect(s.wczytany, url).toBe(true);
+      expect(s.klasa, url).toBe(false);
+      expect(s.niebo, url).not.toContain("data:image/svg+xml");
+    }
+    // rodzic włącza motyw w panelu
+    await rodzic.locator(`#stList input[data-motyw="${ja.id}"]`).check();
+    await expect(rodzic.locator("#stMsg")).toHaveText(`${imie}: motyw klocki i bloki`);
+    // strona startowa pobiera ucznia z serwera i zapamiętuje motyw — potem wszystkie aplikacje go mają
+    await zwykly.goto("/");
+    await expect(zwykly.locator("html.klocki")).toHaveCount(1);
+    for (const url of APKI) {
+      await zwykly.goto(url);
+      const s = await wyglad(zwykly);
+      expect(s.klasa, url).toBe(true);
+      expect(s.niebo, url).toContain("data:image/svg+xml");   // kanciaste chmury
+      expect(s.ziemia, url).toContain("data:image/svg+xml");  // pas trawy i ziemi
+      expect(s.pozycja, url).toBe("fixed");
+      expect(s.rog, url).toBe("10px");                         // karta jak klocek
+    }
+    // i wyłącza
+    await rodzic.locator(`#stList input[data-motyw="${ja.id}"]`).uncheck();
+    await expect(rodzic.locator("#stMsg")).toHaveText(`${imie}: zwykły wygląd`);
+    await zwykly.goto("/");
+    await expect(zwykly.locator("html.klocki")).toHaveCount(0);
+    // zła wartość
+    expect((await h.apiRodzica(rodzic, "PUT", `/api/students/${ja.id}/motyw`, { theme: "kosmos" })).status()).toBe(400);
+  } finally {
+    await h.apiRodzica(rodzic, "DELETE", "/api/students/" + ja.id);
   }
   // panel rodzica zostaje bez motywu
   const fs = require("fs");

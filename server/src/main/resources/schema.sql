@@ -58,7 +58,8 @@ CREATE TABLE IF NOT EXISTS item_difficulty (
 CREATE TABLE IF NOT EXISTS student (
     id       INTEGER PRIMARY KEY,
     name     TEXT NOT NULL,
-    pin_hash TEXT
+    pin_hash TEXT,
+    theme    TEXT NOT NULL DEFAULT 'zwykly'   -- R-79: klocki | zwykly
 );
 
 -- 4. Cele (R-37), aktywny cel decyduje o ekranie ucznia (R-38)

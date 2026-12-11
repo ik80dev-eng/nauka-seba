@@ -629,10 +629,20 @@ async function loadStudents() {
   $("stList").innerHTML = students.map(x => `<div class="stud ${String(x.id) === keep ? "cur" : ""}">
       <input value="${esc(x.named ? x.name : "")}" placeholder="jeszcze bez imienia" maxlength="30" data-name="${x.id}" aria-label="Imię ucznia">
       <button data-ren="${x.id}">Zapisz imię</button>
+      <label class="soft" title="Tło z klockami i blokami w aplikacjach ucznia (R-79)"><input type="checkbox" data-motyw="${x.id}" ${x.theme === "klocki" ? "checked" : ""}> 🧱 motyw klocki</label>
       <span class="soft">${String(x.id) === keep ? "← jego cele i statystyki widzisz teraz" : `<a href="#" data-show="${x.id}">pokaż cele i statystyki</a>`}</span>
       ${students.length > 1 ? `<button class="warn" data-del="${x.id}">Usuń</button>` : ""}</div>`).join("");
   document.querySelectorAll(".whoname").forEach(x => x.textContent = whoName());
 }
+// R-79: motyw klocki i bloki osobno dla każdego ucznia
+$("stList").addEventListener("change", async e => {
+  const c = /** @type {HTMLInputElement} */ (e.target);
+  if (!c.dataset || !c.dataset.motyw) return;
+  try {
+    const st = await api("PUT", `/api/students/${c.dataset.motyw}/motyw`, { theme: c.checked ? "klocki" : "zwykly" });
+    msg("stMsg", `${st.name}: ${st.theme === "klocki" ? "motyw klocki i bloki" : "zwykły wygląd"}`, true);
+  } catch (err) { c.checked = !c.checked; msg("stMsg", err.message, false); }
+});
 $("who").onchange = () => {
   localStorage.setItem(WHO_KEY, $("who").value);
   loadStudents(); loadGoals();
