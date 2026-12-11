@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.28.0",
+      "date": "2026-12-11",
+      "title": "Zmiana ustawień celu",
+      "changes": [
+        "Panel rodzica: „Zmień ustawienia celu” — powtórki, pytania w rundzie, test, sprawdzanie odpowiedzi, dźwięki, wskaźniki, termin",
+        "Postęp ucznia zostaje; materiał zmienia się nowym celem"
+      ]
+    },
+    {
       "version": "1.27.0",
       "date": "2026-12-11",
       "title": "Zmiana sposobu odpowiadania w celu",

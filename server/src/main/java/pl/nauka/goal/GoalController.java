@@ -117,17 +117,21 @@ public class GoalController {
             if (setIds == null || setIds.isEmpty()) throw bad("Wybierz co najmniej jeden zestaw");
             for (String s : setIds) if (!areaSets.contains(s)) throw bad("Zestaw " + s + " nie należy do obszaru " + area.name());
         }
-        if (in.need() != null && (in.need() < 1 || in.need() > 20)) throw bad("Liczba powtórek: 1–20");
         if (in.sayTries() != null && (in.sayTries() < 0 || in.sayTries() > MAX_SAY)) throw bad("Próby wymowy: 0–" + MAX_SAY);
         if (in.poolSize() != null && in.poolSize() < 1) throw bad("Liczba pytań musi być dodatnia");
         if (in.masteredLevel() != null && (in.masteredLevel() < 1 || in.masteredLevel() > 5)) throw bad("Poziom opanowania: 1–5");
-        GoalService.Targets t = in.targets();
+        check(in.need(), in.targets(), in.options());
+        return new Prepared(setIds, selection, poolKeys);
+    }
+
+    /** Wspólne sprawdzenie ustawień celu — przy tworzeniu, pełnej zmianie i zmianie samych ustawień (R-83). */
+    private void check(Integer need, GoalService.Targets t, GoalService.Options o) {
+        if (need != null && (need < 1 || need > 20)) throw bad("Liczba powtórek: 1–20");
         if (t != null) {
             for (Integer v : new Integer[]{t.masteredPct(), t.practicedPct(), t.testScore(), t.maxErrorPct7d()})
                 if (v != null && (v < 0 || v > 100)) throw bad("Wskaźniki procentowe: 0–100");
             if (t.practiceDays() != null && (t.practiceDays() < 1 || t.practiceDays() > 60)) throw bad("Dni ćwiczeń: 1–60");
         }
-        GoalService.Options o = in.options();
         if (o != null) {
             if (o.learnOrder() != null && !Set.of("kolejno", "mieszane", "losowo").contains(o.learnOrder())) throw bad("Kolejność nauki: kolejno, mieszane albo losowo");
             if (o.testOrder() != null && !Set.of("kolejno", "losowo").contains(o.testOrder())) throw bad("Kolejność testu: kolejno albo losowo");
@@ -137,7 +141,6 @@ public class GoalController {
             if (o.testLen() != null && (o.testLen() < 1 || o.testLen() > 500)) throw bad("Pytań w teście: 1–500");
             if (o.typeFromLevel() != null && (o.typeFromLevel() < 0 || o.typeFromLevel() > 5)) throw bad("Wpisywanie od gwiazdek: 0–5");
         }
-        return new Prepared(setIds, selection, poolKeys);
     }
 
     @PutMapping("/goals/{id}/status")
@@ -146,6 +149,20 @@ public class GoalController {
         if (!STATUSES.contains(status)) throw bad("Status: aktywny, osiągnięty albo zakończony");
         find(id);
         goals.setStatus(id, status);
+        return goals.view(find(id));
+    }
+
+    /**
+     * R-83: zmiana ustawień istniejącego celu bez zmiany materiału — nazwa, powtórki, runda, kolejność, test, odpowiadanie,
+     * sprawdzanie, dźwięki, wymóg nauki przed testem, termin, wskaźniki. Pola pominięte (null) zostają; w options
+     * zmieniają się tylko podane pola. Postęp ucznia zostaje; zaczęta runda zaczyna się od nowa, gdy zmienia się jej kształt.
+     */
+    @PutMapping("/goals/{id}/ustawienia")
+    public GoalService.GoalView settings(@PathVariable long id, @RequestBody GoalService.Settings in) {
+        GoalService.Goal g = find(id);
+        if (in.name() != null && in.name().isBlank()) throw bad("Brak nazwy celu");
+        check(in.need(), in.targets(), in.options());
+        goals.updateSettings(g, in);
         return goals.view(find(id));
     }
 

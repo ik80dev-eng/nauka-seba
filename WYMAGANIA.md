@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.31** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.32** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -96,6 +96,7 @@ Wersja: **0.31** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-80](#r-80) | Materiał | Moduł IT „REST API”: zasoby i metody, kody, stronicowanie, Problem Details, idempotentność, blokada optymistyczna, wersjonowanie, HATEOAS, bezpieczeństwo API | MOŻE | E2 | zrobione |
 | [R-81](#r-81) | Aplikacja | Rozwinięcia skrótów (VIP, WAF, JWT…) pod pytaniem w modułach IT | POWINNA | E2 | zrobione |
 | [R-82](#r-82) | Panel rodzica | Zmiana sposobu odpowiadania (wybór / wpisywanie) w istniejącym celu, bez utraty postępu | POWINNA | E2 | zrobione |
+| [R-83](#r-83) | Panel rodzica | Zmiana pozostałych ustawień istniejącego celu (powtórki, runda, test, sprawdzanie, wskaźniki, termin) bez utraty postępu | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1577,6 +1578,27 @@ Na liście celów każdy cel ma dwa pola „✍️ Odpowiadanie”: osobno dla n
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „czasami wpisywanie pełnych zdań nie ma sensu i tylko to chciałbym w celu zmienić”
+
+### R-83
+
+**Zmiana ustawień istniejącego celu**
+
+- Obszar: Panel rodzica (R-82, R-55, R-56, R-37)
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Każdy cel na liście w panelu ma rozwijaną sekcję „⚙️ Zmień ustawienia celu”. Można tam zmienić:
+- nazwę;
+- naukę: ile razy dobrze z rzędu, żeby pytanie było zaliczone (1–20), liczbę pytań w rundzie (2–30) i kolejność;
+- test: liczbę pytań, kolejność i to, czy test jest dostępny dopiero po poznaniu całego materiału;
+- sprawdzanie wpisanej odpowiedzi (wielkie litery, znak na końcu, polskie litery, literówka) i dźwięki;
+- wskaźniki osiągnięcia celu i termin.
+
+Sposób odpowiadania zostaje w osobnym wierszu (R-82). Materiał (zestawy, pula pytań) się nie zmienia — do tego jest nowy cel. Postęp ucznia zostaje. Gdy zmienia się liczba powtórek, rozmiar rundy, kolejność albo test, zaczęta runda zaczyna się od nowa. API: `PUT /api/goals/{id}/ustawienia` (tylko rodzic; pola pominięte zostają bez zmian, pusty termin go usuwa).
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „chcę mieć możliwość zmiany także innych parametrów celu: ile pytań w rundzie, ile razy dobrze, żeby zaliczyć itp.”
 
 ## Analizy
 

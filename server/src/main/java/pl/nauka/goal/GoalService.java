@@ -177,6 +177,33 @@ public class GoalService {
         return jdbc.update("UPDATE goal SET status = ? WHERE id = ?", status, id) > 0;
     }
 
+    /** R-83: ustawienia celu do zmiany (null = bez zmian); dueDate "" usuwa termin; targets zastępują wszystkie wskaźniki. */
+    public record Settings(String name, Integer need, String dueDate, Boolean learnFirst, Targets targets, Options options) {}
+
+    /** R-83: zmiana ustawień celu bez ruszania materiału i postępu. */
+    public void updateSettings(Goal g, Settings in) {
+        Options o = g.options() == null ? Options.DEFAULT : g.options(), p = in.options();
+        Options n = p == null ? o : new Options(or(p.learnOrder(), o.learnOrder()), or(p.roundSize(), o.roundSize()),
+            or(p.testOrder(), o.testOrder()), or(p.testLen(), o.testLen()), or(p.answerLearn(), o.answerLearn()),
+            or(p.typeFromLevel(), o.typeFromLevel()), or(p.answerTest(), o.answerTest()), or(p.ignoreCase(), o.ignoreCase()),
+            or(p.ignorePunct(), o.ignorePunct()), or(p.acceptNoPolish(), o.acceptNoPolish()), or(p.allowTypo(), o.allowTypo()),
+            or(p.sounds(), o.sounds()));
+        int need = or(in.need(), g.need());
+        String due = in.dueDate() == null ? g.dueDate() : in.dueDate().isBlank() ? null : in.dueDate();
+        jdbc.update("UPDATE goal SET name = ?, need = ?, due_date = ?, learn_first = ?, targets = ?, options = ? WHERE id = ?",
+            or(in.name(), g.name()).strip(), need, due, or(in.learnFirst(), g.learnFirst()) ? 1 : 0,
+            write(or(in.targets(), g.targets())), write(n), g.id());
+        // zaczęta runda ma stary kształt — przy zmianie powtórek, rundy, kolejności albo testu zaczyna się od nowa
+        if (need != g.need() || !n.roundSize().equals(o.roundSize()) || !n.learnOrder().equals(o.learnOrder())
+            || !n.testLen().equals(o.testLen()) || !n.testOrder().equals(o.testOrder())) {
+            jdbc.update("DELETE FROM resume_state WHERE goal_id = ?", g.id());
+        }
+    }
+
+    private static <T> T or(T v, T d) {
+        return v == null ? d : v;
+    }
+
     /** R-82: zmiana samego sposobu odpowiadania w istniejącym celu — bez ruszania puli i postępu. */
     public void setAnswering(Goal g, String answerLearn, String answerTest) {
         Options o = g.options() == null ? Options.DEFAULT : g.options();
