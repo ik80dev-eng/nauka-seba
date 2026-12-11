@@ -88,5 +88,7 @@ class StudentsTest {
             .andExpect(status().isBadRequest());
         mvc.perform(json(put("/api/students/999/motyw"), "{\"theme\":\"klocki\"}").with(user("rodzic").roles("ADMIN")))
             .andExpect(status().isNotFound());
+        // sprzątanie: drugi test liczy uczniów w tej samej bazie
+        mvc.perform(delete("/api/students/" + id).with(csrf()).with(user("rodzic").roles("ADMIN"))).andExpect(status().isOk());
     }
 }

@@ -54,7 +54,8 @@ test("[R-72][R-79] motyw „klocki i bloki” tylko u ucznia, który go ma: nieb
   try {
     // uczeń bez motywu: aplikacje wyglądają zwyczajnie
     const zwykly = await (await browser.newContext()).newPage();
-    await zwykly.addInitScript(w => localStorage.setItem("nauka-uczen", JSON.stringify(w)), { id: ja.id, name: imie });
+    // uczeń zapamiętany na urządzeniu (jak ze starszej wersji — bez motywu); skrypt działa przy każdym wejściu, więc tylko gdy pusto
+    await zwykly.addInitScript(w => { if (!localStorage.getItem("nauka-uczen")) localStorage.setItem("nauka-uczen", JSON.stringify(w)); }, { id: ja.id, name: imie });
     for (const url of ["/", ...APKI]) {
       await zwykly.goto(url);
       const s = await wyglad(zwykly);
