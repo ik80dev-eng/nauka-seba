@@ -177,6 +177,15 @@ public class GoalService {
         return jdbc.update("UPDATE goal SET status = ? WHERE id = ?", status, id) > 0;
     }
 
+    /** R-82: zmiana samego sposobu odpowiadania w istniejącym celu — bez ruszania puli i postępu. */
+    public void setAnswering(Goal g, String answerLearn, String answerTest) {
+        Options o = g.options() == null ? Options.DEFAULT : g.options();
+        Options n = new Options(o.learnOrder(), o.roundSize(), o.testOrder(), o.testLen(),
+            answerLearn == null ? o.answerLearn() : answerLearn, o.typeFromLevel(),
+            answerTest == null ? o.answerTest() : answerTest, o.ignoreCase(), o.ignorePunct(), o.acceptNoPolish(), o.allowTypo(), o.sounds());
+        jdbc.update("UPDATE goal SET options = ? WHERE id = ?", write(n), g.id());
+    }
+
     public boolean setSayTries(long id, int sayTries) {
         return jdbc.update("UPDATE goal SET say_tries = ? WHERE id = ?", sayTries, id) > 0;
     }

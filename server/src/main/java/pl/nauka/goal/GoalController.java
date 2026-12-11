@@ -149,6 +149,18 @@ public class GoalController {
         return goals.view(find(id));
     }
 
+    /** R-82: sposób odpowiadania w celu: {"answerLearn": "mieszane" | "wybor" | "wpisywanie", "answerTest": …} (każde pole opcjonalne). */
+    @PutMapping("/goals/{id}/odpowiadanie")
+    public GoalService.GoalView answering(@PathVariable long id, @RequestBody Map<String, String> body) {
+        var ok = java.util.Set.of("mieszane", "wybor", "wpisywanie");
+        String learn = body.get("answerLearn"), test = body.get("answerTest");
+        if ((learn != null && !ok.contains(learn)) || (test != null && !ok.contains(test))) {
+            throw bad("Sposób odpowiadania: mieszane, wybor albo wpisywanie");
+        }
+        goals.setAnswering(find(id), learn, test);
+        return goals.view(find(id));
+    }
+
     @PutMapping("/goals/{id}/say")
     public GoalService.GoalView say(@PathVariable long id, @RequestBody Map<String, Integer> body) {
         Integer n = body.get("sayTries");
