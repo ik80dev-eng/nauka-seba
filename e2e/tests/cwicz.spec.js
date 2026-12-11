@@ -261,3 +261,41 @@ test("[R-75] diagram w wyjaśnieniu („Poznaj” i po błędzie), kod na obrazk
   await u.locator('#choices button.choice[data-v="nikt"]').click();
   await expect(u.locator('#fb img.diag[src$="it/docker-porty.svg"]')).toBeVisible();   // po błędzie wyjaśnienie z diagramem
 });
+
+test("[R-81] rozwinięcia skrótów pod pytaniem w IT; skrót, o który pytanie pyta, dopiero po odpowiedzi", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.nowyZestaw(rodzic, "e2e-skroty",
+    "Co oznacza skrót WAF? = Web Application Firewall | Wide Area Filter, Web Access File, Wireless Area Firewall ; chroni aplikację przed atakami jak XSS\n"
+    + "Na czym stoi VIP w klastrze? = na aktywnym serwerze | na DNS, na każdym serwerze, na CDN ; przejmuje go zapasowy przez VRRP", "it-sieci");
+  await h.ustawCel(rodzic, { nazwa: "E2E skróty", obszar: "it", zestawy: ["e2e-skroty"], powtorek: 1, nauka: "wybor" });
+  const u = await uczen(browser);
+  const karta = await h.startUcznia(u, "Sebastian", "E2E skróty");
+  await karta.locator("a.go").click();
+  // „Poznaj” pokazuje odpowiedź — więc wszystkie skróty; potem pytania (kolejność dowolna)
+  const widziane = new Set();
+  for (let krok = 0; krok < 8 && widziane.size < 2; krok++) {
+    await expect(u.locator("#introNext:visible, #choices button.choice:visible").first()).toBeVisible();
+    if (await u.locator("#introNext").isVisible()) {
+      await expect(u.locator("#introSkroty")).toContainText(/WAF — Web Application Firewall|VIP — Virtual IP/);
+      await u.locator("#introNext").click();
+      continue;
+    }
+    const s = u.locator("#qSkroty");
+    if ((await u.locator("#q").innerText()).includes("WAF")) {
+      await expect(s).not.toContainText("WAF —");            // nie zdradza odpowiedzi
+      await u.locator('#choices button.choice[data-v="Web Application Firewall"]').click();
+      await expect(s).toContainText("WAF — Web Application Firewall");
+      await expect(s).toContainText("XSS — Cross-Site Scripting");   // z wyjaśnienia
+      widziane.add("WAF");
+    } else {
+      await expect(s).toContainText("VIP — Virtual IP");
+      await expect(s).toContainText("DNS — Domain Name System");     // z odpowiedzi do wyboru
+      await u.locator('#choices button.choice[data-v="na aktywnym serwerze"]').click();
+      await expect(s).toContainText("VRRP — Virtual Router Redundancy Protocol");
+      widziane.add("VIP");
+    }
+    await u.locator("#nextBtn").click();
+  }
+  expect(widziane.size).toBe(2);
+});
