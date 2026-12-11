@@ -236,3 +236,28 @@ test("[R-55] runda do 30 pytań: cel z 24 pytaniami w jednej rundzie, bez dopisk
   await expect(u.locator("#introCount")).toHaveText("nowe pytanie 1 z 24");
   await expect(u.locator("#status")).toHaveText("Runda: zaliczone 0 z 24 pytań. Pytanie jest zaliczone po pierwszej dobrej odpowiedzi.");
 });
+
+test("[R-75] diagram w wyjaśnieniu („Poznaj” i po błędzie), kod na obrazku w pytaniu", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.nowyZestaw(rodzic, "e2e-diagram",
+    "[obraz it/kod-docker-run.svg] Kto połączy się z portem 8080? = tylko host | cały internet, sieć domowa, nikt ; 127.0.0.1 = tylko lokalnie [obraz it/docker-porty.svg]",
+    "it-docker");
+  await h.ustawCel(rodzic, { nazwa: "E2E diagram", obszar: "it", zestawy: ["e2e-diagram"], powtorek: 1, nauka: "wybor" });
+  const u = await uczen(browser);
+  const karta = await h.startUcznia(u, "Sebastian", "E2E diagram");
+  await karta.locator("a.go").click();
+  // „Poznaj”: kod w pytaniu, diagram w wyjaśnieniu — oba wczytane
+  const kod = u.locator('#introQ img.pic[src$="it/kod-docker-run.svg"]');
+  const diagram = u.locator('#introHint img.diag[src$="it/docker-porty.svg"]');
+  await expect(kod).toBeVisible();
+  await expect(diagram).toBeVisible();
+  await expect(u.locator("#introHint")).toContainText("127.0.0.1 = tylko lokalnie");
+  expect(await diagram.evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
+  await u.locator("#introNext").click();
+  // pytanie: kod tak, diagramu (podpowiedzi) jeszcze nie
+  await expect(u.locator('#q img.pic[src$="it/kod-docker-run.svg"]')).toBeVisible();
+  await expect(u.locator("#fb img.diag")).toHaveCount(0);
+  await u.locator('#choices button.choice[data-v="nikt"]').click();
+  await expect(u.locator('#fb img.diag[src$="it/docker-porty.svg"]')).toBeVisible();   // po błędzie wyjaśnienie z diagramem
+});

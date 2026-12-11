@@ -71,6 +71,7 @@ input{font:inherit;font-weight:700;width:100%;border-radius:14px;border:3px soli
 .map b{color:var(--red)}
 .pic{display:block;max-width:min(320px,80vw);max-height:240px;margin:4px auto 12px;border-radius:10px}
 .pic[src*="flagi/"]{border:1px solid var(--line);box-shadow:0 2px 6px #0002}
+.pic.diag{max-width:min(440px,92vw);max-height:none;width:100%;margin:10px auto 4px;border:1px solid var(--line)}
 .pic.sm,.swatch.sm{display:inline-block;vertical-align:middle;max-width:56px;max-height:40px;width:auto;height:auto;margin:2px 6px}
 .swatch{display:block;width:min(200px,60vw);height:110px;margin:4px auto 12px;border-radius:16px;border:2px solid var(--line)}
 .swatch.sm{width:36px;height:24px;border-radius:6px}
@@ -232,6 +233,8 @@ function euroHtml(code, small) {
 // rodzic widzi listę brakujących w panelu (Obrazki)
 document.addEventListener("error", e => { const t = /** @type {HTMLElement} */ (e.target); if (t instanceof HTMLImageElement && t.classList.contains("pic")) t.remove(); }, true);
 const picHtml = (src, small) => `<img class="pic${small ? " sm" : ""}" src="../../obrazy/${src}" alt="obrazek">`;
+/** Wyjaśnienie pytania: tekst + diagramy [obraz …] (R-75) — w „Poznaj” i po błędzie, żeby nie zdradzać odpowiedzi w pytaniu. */
+const hintHtml = h => esc(h || "").replace(/\s*\[obraz ([a-z0-9][a-z0-9._\/-]*)\]\s*/g, (_, src) => src.includes("..") ? "" : `<img class="pic diag" src="../../obrazy/${src}" alt="diagram">`);
 const colorHtml = (hex, small) => `<span class="swatch${small ? " sm" : ""}" style="background:${hex}" role="img" aria-label="kolor"></span>`;
 const clocksHtml = (a, b, small) => {
   const c = t => { const [h, m] = t.split(":"); return clockSvg(+h, +m, true); };
@@ -727,7 +730,7 @@ function showIntro() {
   showTranscript = true;
   const q = qHtml(it.question), a = `<span class="gap ok">${optHtml(it.answers[0])}</span>`;
   $("introQ").innerHTML = (q.includes("___") ? q.replace(/___/g, a) : q + " → " + a) + (isSetQ(it) ? ansClock(it, false) : "");
-  $("introHint").textContent = it.hint || "";
+  $("introHint").innerHTML = hintHtml(it.hint);
   clearSay($("introSay"));
   $("introNext").focus();
   if (listenText(it)) { $("introFb").classList.add("hide"); setTimeout(() => playListen(it, 0.9, $("introQ").querySelector(".lis")), 250); }
@@ -930,7 +933,7 @@ function answer(v, btn) {
     const tr = $("q").querySelector(".transcript"); if (tr) tr.classList.remove("hide");
     $("fb").className = "fb no";
     const set = isSetQ(cur);
-    $("fb").innerHTML = `Poprawnie: <b>${optHtml(cur.answers[0])}</b>${set ? `<small>Twój zegar pokazuje ${esc(v)}.</small>` + ansClock(cur) : ""}${!btn && !set && whyWrong(v) ? `<small>${whyWrong(v)}</small>` : ""}${cur.hint ? `<small>${esc(cur.hint)}</small>` : ""}<small>Popraw: ${set ? "ustaw wskazówki jeszcze raz i kliknij „Sprawdź”" : $("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
+    $("fb").innerHTML = `Poprawnie: <b>${optHtml(cur.answers[0])}</b>${set ? `<small>Twój zegar pokazuje ${esc(v)}.</small>` + ansClock(cur) : ""}${!btn && !set && whyWrong(v) ? `<small>${whyWrong(v)}</small>` : ""}${cur.hint ? `<small>${hintHtml(cur.hint)}</small>` : ""}<small>Popraw: ${set ? "ustaw wskazówki jeszcze raz i kliknij „Sprawdź”" : $("typeForm").classList.contains("hide") ? "kliknij dobrą odpowiedź" : "wpisz dobrą odpowiedź"}.</small>`;
     if (!$("typeForm").classList.contains("hide")) { $("typeIn").value = ""; $("typeIn").focus(); }
     else $("choices").querySelectorAll("button").forEach(b => { if (!isRight(b.dataset.v)) b.disabled = true; });
   }

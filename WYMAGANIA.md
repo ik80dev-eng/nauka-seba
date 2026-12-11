@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.24** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.25** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -88,6 +88,8 @@ Wersja: **0.24** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-72](#r-72) | Uczeń | Wygląd „klocki i bloki”: niebo z kanciastymi chmurami, ziemia z bloków, karty i przyciski jak klocki | MOŻE | E2 | zrobione |
 | [R-73](#r-73) | System | Tokeny JWT (JWS ES256) dla skryptów, JWKS z rotacją i laboratorium tokenów w panelu | MOŻE | E2 | zrobione |
 | [R-74](#r-74) | Materiał | Moduły „IT dla taty”: Docker, Spring, JWT/JWS/JWE i SD-JWT, OAuth i OpenID, AI — po 3 poziomy | MOŻE | E2 | zrobione |
+| [R-75](#r-75) | Materiał | Diagramy w wyjaśnieniach pytań IT i przykłady konfiguracji (Dockerfile, compose, Spring) z kodem na obrazku | MOŻE | E2 | zrobione |
+| [R-76](#r-76) | Materiał | Moduł IT „Sieci”: DNS, proxy i reverse proxy, VIP, terminacja HTTPS, mTLS, WAF — 4 zestawy z diagramami i konfiguracją | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1438,10 +1440,41 @@ Materiał do nauki dla rodzica, ćwiczony tak samo jak materiał Sebastiana (cel
 4. **OAuth 2.0 i OpenID Connect** — role, tokeny, scope, przepływy; PKCE, state, nonce, introspekcja, ID token; DPoP, PAR, rotacja refresh tokenów, OpenID4VCI i OpenID4VP, mTLS, FAPI 2.0, private_key_jwt, Token Exchange, acr.
 5. **Technologie AI** — LLM, tokeny, kontekst, halucynacje, temperatura; embeddingi, RAG, bazy wektorowe, fine-tuning, kwantyzacja, tool calling, MCP; attention, Transformer, KV cache, MoE, RLHF, BPE, prompt injection, dekodowanie spekulatywne, LoRA, ewaluacja, agenci.
 
-Każde pytanie ma 3 błędne odpowiedzi (do trybu „wybór”) i krótkie wyjaśnienie, często z przykładem z tej aplikacji; każde ma ocenę trudności (R-70: podstawy ok. 15–40, średni ok. 45–70, zaawansowany ok. 70–95), więc cel można ułożyć wg trudności. Obszar widzi tylko uczeń z celem w tym obszarze (R-38) — rodzic dodaje siebie jako ucznia (R-51).
+Każde pytanie ma 3 błędne odpowiedzi (do trybu „wybór”) i krótkie wyjaśnienie, często z przykładem z tej aplikacji; każde ma ocenę trudności (R-70: podstawy ok. 15–40, średni i przykłady konfiguracji ok. 42–70, zaawansowany ok. 70–95), więc cel można ułożyć wg trudności. Obszar widzi tylko uczeń z celem w tym obszarze (R-38) — rodzic dodaje siebie jako ucznia (R-51).
 
 Historia:
 - 2026-12-10: utworzone i zrobione na prośbę rodzica: „do nauki dla mnie dorzuć moduły o: 1. Docker, 2. Spring, 3. JWT, JWE, JWS itp., 4. OAuth i OpenID, 5. technologie AI”
+
+### R-75
+
+**Diagramy i przykłady konfiguracji w modułach IT**
+
+- Obszar: Materiał (R-74), „Ćwicz”, aktualizacja materiału startowego
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+1. **Diagramy** (33 własne SVG w `apps/obrazy/it/`): obraz i kontenery, porty, wolumen, kontener a VM, warstwy i cache, multi-stage, sieć compose, namespaces i cgroups, OverlayFS; DI, droga żądania w Spring MVC, proxy i @Transactional, łańcuchy filtrów, CSRF; części JWS i JWE, czasy w tokenie, JWKS i kid, alg=none, rotacja kluczy, nested JWT, SD-JWT; role OAuth, Authorization Code z PKCE, ID a access token, wystawca–portfel–weryfikator; następny token, RAG, embeddingi, kwantyzacja, tool calling, attention, pętla agenta.
+2. Diagram jest w **wyjaśnieniu** pytania (znacznik `[obraz …]` po średniku), więc widać go w „Poznaj” i po błędzie, ale nie zdradza odpowiedzi w pytaniu ani w teście. „Ćwicz” pokazuje obrazki w wyjaśnieniach.
+3. **Przykłady konfiguracji**: nowe zestawy „Docker — przykłady konfiguracji” i „Spring — przykłady konfiguracji” (po 12 pytań) — w pytaniu obrazek z kodem (Dockerfile, compose.yaml, .dockerignore, docker run, application.properties, kod Javy), pytanie o to, co zrobi ta konfiguracja albo co jest w niej nie tak.
+4. **Aktualizacja materiału startowego**: zestaw startowy, którego rodzic nie zmieniał (kolumna `item_set.seed_text` = treść z materiału startowego), dostaje przy starcie nową treść z nowej wersji aplikacji; zestawy zmienione przez rodzica zostają. Klucze pytań się nie zmieniają, więc postęp zostaje.
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „do tych testów dla taty dodaj obrazki, diagramy, grafiki tam, gdzie się da” oraz „przykłady konfiguracji Dockerfile, compose.yaml czy Spring”
+
+### R-76
+
+**Moduł IT „Sieci: DNS, proxy, TLS, WAF”**
+
+- Obszar: Materiał (R-74), temat `it-sieci`
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Cztery zestawy po 12 pytań (48): podstawy (DNS i rekordy A, AAAA, CNAME, TTL; forward i reverse proxy; HTTPS i TLS; WAF; load balancer; terminacja HTTPS), średni (VIP i VRRP, X-Forwarded-For i X-Forwarded-Proto, SNI, mTLS, ACME i Let's Encrypt, wildcard, L4 a L7, WAF w trybie detekcji, MX), zaawansowany (re-encryption, TLS passthrough, mTLS za proxy, zaufanie do X-Forwarded-For, anycast, DNSSEC, DoH, HSTS, TTL przy migracji, OCSP stapling, OWASP CRS, health check) oraz przykłady konfiguracji z kodem na obrazku (nginx: reverse proxy, mTLS, HSTS; etykiety Traefika; strefa DNS; curl z certyfikatem klienta; keepalived; ModSecurity; Spring za proxy; openssl z SNI). Sześć diagramów w wyjaśnieniach: DNS, forward a reverse proxy, terminacja / re-encryption / passthrough, mTLS, VIP, WAF.
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „dodaj moduł obszar sieci, w tym WAF, DNS, proxy, VIP, odwrócone proxy, terminacja HTTPS, mTLS”
 
 ## Analizy
 

@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS item_set (
     source_text TEXT,                    -- tekst w formacie importu, NULL = materiał generowany
     version     INTEGER NOT NULL DEFAULT 1,
     sort        INTEGER NOT NULL DEFAULT 0,
-    updated_at  TEXT NOT NULL
+    updated_at  TEXT NOT NULL,
+    seed_text   TEXT                     -- R-75: treść z materiału startowego; = source_text, dopóki rodzic nie zmienił zestawu
 );
 CREATE TABLE IF NOT EXISTS item (
     set_id   TEXT    NOT NULL REFERENCES item_set(id),
