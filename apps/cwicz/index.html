@@ -608,6 +608,7 @@ async function init() {
       return;
     }
     await loadRemote();
+    if (pokazZapamietanyKoniec()) return;
     start();
   } catch (e) { fail("Nie mogę połączyć się z serwerem, a materiał nie był jeszcze pobrany. Spróbuj za chwilę."); }
 }
@@ -979,7 +980,36 @@ function lockInputs() {
 $("choices").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) answer(b.dataset.v, b); };
 $("typeForm").onsubmit = e => { e.preventDefault(); const v = $("typeIn").value; if (v.trim()) answer(v); };
 $("nextBtn").onclick = () => { stopListening(); sayToken++; clearSay($("quizSay")); next(); };
-$("againBtn").onclick = () => start();
+$("againBtn").onclick = () => { zapomnijKoniec(); start(); };
+
+/* R-85: po końcu rundy odświeżenie strony pokazuje ten sam ekran końca — nowa runda dopiero po kliknięciu.
+   Ekran końca leży w pamięci karty (sessionStorage), więc nowe wejście z ekranu startowego zaczyna od razu. */
+const KONIEC = () => `nauka-koniec:${goalId}:${mode}`;
+function zapamietajKoniec() {
+  try {
+    sessionStorage.setItem(KONIEC(), JSON.stringify({ title: $("endTitle").textContent, score: $("endScore").textContent,
+      info: $("endInfo").textContent, mistakes: $("endMistakes").innerHTML, again: $("againBtn").textContent,
+      test: $("testBtn").classList.contains("hide") ? null : $("testBtn").getAttribute("href") }));
+  } catch (e) { /* bez pamięci karty: odświeżenie zacznie nową rundę */ }
+}
+function zapomnijKoniec() { try { sessionStorage.removeItem(KONIEC()); } catch (e) {} }
+/** Odświeżenie strony po końcu rundy lub testu → ten sam ekran końca; true, gdy pokazany. */
+function pokazZapamietanyKoniec() {
+  let d = null, odswiezenie = false;
+  try {
+    const nav = performance.getEntriesByType("navigation")[0];
+    odswiezenie = !!nav && /** @type {any} */ (nav).type === "reload";
+    d = JSON.parse(sessionStorage.getItem(KONIEC()) || "null");
+  } catch (e) { d = null; }
+  if (!d) return false;
+  if (!odswiezenie) { zapomnijKoniec(); return false; }
+  $("endTitle").textContent = d.title; $("endScore").textContent = d.score; $("endInfo").textContent = d.info;
+  $("endMistakes").innerHTML = d.mistakes; $("againBtn").textContent = d.again;
+  if (d.test) { $("testBtn").setAttribute("href", d.test); $("testBtn").classList.remove("hide"); } else $("testBtn").classList.add("hide");
+  ["scrLoad", "scrPlay"].forEach(x => $(x).classList.add("hide"));
+  $("scrEnd").classList.remove("hide");
+  return true;
+}
 $("homeBtn").onclick = () => { S.flushSoon(3000).then(() => { location.href = "../../"; }); };
 
 function finish() {
@@ -1010,6 +1040,7 @@ function finish() {
   $("endMistakes").innerHTML = g.mistakes.length
     ? "Do powtórki:<br>" + g.mistakes.map(m => `${qHtml(m.question, true)} → <b>${optHtml(m.answers[0])}</b>`).join("<br>") : "";
   ($("testBtn").classList.contains("hide") ? $("againBtn") : $("testBtn")).focus();
+  zapamietajKoniec();
 }
 
 init();

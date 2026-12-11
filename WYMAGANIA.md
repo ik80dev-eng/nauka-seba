@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.32** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.33** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -97,6 +97,7 @@ Wersja: **0.32** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-81](#r-81) | Aplikacja | Rozwinięcia skrótów (VIP, WAF, JWT…) pod pytaniem w modułach IT | POWINNA | E2 | zrobione |
 | [R-82](#r-82) | Panel rodzica | Zmiana sposobu odpowiadania (wybór / wpisywanie) w istniejącym celu, bez utraty postępu | POWINNA | E2 | zrobione |
 | [R-83](#r-83) | Panel rodzica | Zmiana pozostałych ustawień istniejącego celu (powtórki, runda, test, sprawdzanie, wskaźniki, termin) bez utraty postępu | POWINNA | E2 | zrobione |
+| [R-85](#r-85) | Aplikacja | Odświeżenie strony po końcu rundy lub testu nie zaczyna nowej — zostaje ekran końca | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1599,6 +1600,20 @@ Sposób odpowiadania zostaje w osobnym wierszu (R-82). Materiał (zestawy, pula 
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „chcę mieć możliwość zmiany także innych parametrów celu: ile pytań w rundzie, ile razy dobrze, żeby zaliczyć itp.”
+
+### R-85
+
+**Odświeżenie po końcu rundy nie zaczyna nowej**
+
+- Obszar: Aplikacja „Ćwicz”
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Po skończonej rundzie albo teście „Ćwicz” pokazuje ekran końca z przyciskiem „Następna runda”. Odświeżenie strony pokazuje ten sam ekran końca: tytuł, wynik, pomyłki do powtórki i przycisk testu. Nowa runda zaczyna się dopiero po kliknięciu. Ekran końca leży w pamięci karty przeglądarki, więc nowe wejście z ekranu startowego dalej zaczyna rundę od razu.
+
+Historia:
+- 2026-12-11: utworzone i zrobione na zgłoszenie rodzica: „skończyłem rundę, pojawiło się okno z przyciskiem start nowej, nie wcisnąłem, a odświeżyłem stronę — runda sama wystartowała”
 
 ## Analizy
 
