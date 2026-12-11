@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.26** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.27** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -91,6 +91,7 @@ Wersja: **0.26** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-75](#r-75) | Materiał | Diagramy w wyjaśnieniach pytań IT i przykłady konfiguracji (Dockerfile, compose, Spring) z kodem na obrazku | MOŻE | E2 | zrobione |
 | [R-76](#r-76) | Materiał | Moduł IT „Sieci”: DNS, proxy i reverse proxy, VIP, terminacja HTTPS, mTLS, WAF — 4 zestawy z diagramami i konfiguracją | MOŻE | E2 | zrobione |
 | [R-77](#r-77) | Materiał | Moduł IT „Kryptografia, PKI i postkwantowa”: podstawy, PKI i PKCS, ML-KEM/ML-DSA i podpis elektroniczny, przykłady OpenSSL i Java | MOŻE | E2 | zrobione |
+| [R-78](#r-78) | Materiał | Moduł IT „HTTP: protokół i nagłówki”: metody, kody, nagłówki, ciasteczka, cache, CORS, nagłówki bezpieczeństwa, HTTP/2 i HTTP/3 | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1490,6 +1491,20 @@ Cztery zestawy po 12 pytań (48, identyfikatory `kt-…`): podstawy (symetryczne
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „dodaj moduł z krypto, PKI, PKCS, kryptografii postkwantowej, z przykładami i…” (wiadomość urwana — dołożono diagramy i przykłady kodu jak w R-75)
+
+### R-78
+
+**Moduł IT „HTTP: protokół i nagłówki”**
+
+- Obszar: Materiał (R-74), temat `it-http`
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Cztery zestawy po 12 pytań (48): podstawy (budowa żądania i odpowiedzi, metody, grupy kodów, Content-Type, Host, ciasteczka, HTTPS, bezstanowość), średni (PUT a PATCH, idempotentność, 401 a 403, 409, 429, 301 a 302, Authorization, Accept, Cache-Control, ETag i 304, HttpOnly, SameSite), zaawansowany (HTTP/2, HTTP/3 i QUIC, CORS i preflight, Access-Control-Allow-Origin, Content-Security-Policy, nosniff, frame-ancestors, WebSocket, chunked, 503 z Retry-After, Vary) oraz przykłady żądań i odpowiedzi na obrazkach (Bearer i 401, 201 z Location, Set-Cookie, 304, preflight CORS, CSP, curl -i, 301, 429, @CrossOrigin w Springu, 206). Sześć diagramów: budowa wiadomości, grupy kodów, ETag i 304, CORS, wersje HTTP, ciasteczka.
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „dorzuć test całościowo obejmujący protokół HTTP, nagłówki i to, co wokół tego tematu jest ważne”
 
 ## Analizy
 
