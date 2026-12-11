@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.28** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.29** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -93,6 +93,7 @@ Wersja: **0.28** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-77](#r-77) | Materiał | Moduł IT „Kryptografia, PKI i postkwantowa”: podstawy, PKI i PKCS, ML-KEM/ML-DSA i podpis elektroniczny, przykłady OpenSSL i Java | MOŻE | E2 | zrobione |
 | [R-78](#r-78) | Materiał | Moduł IT „HTTP: protokół i nagłówki”: metody, kody, nagłówki, ciasteczka, cache, CORS, nagłówki bezpieczeństwa, HTTP/2 i HTTP/3 | MOŻE | E2 | zrobione |
 | [R-79](#r-79) | Aplikacja | Motyw „klocki i bloki” osobno dla każdego ucznia (domyślnie tylko Sebastian); przełącznik w panelu rodzica | POWINNA | E2 | zrobione |
+| [R-80](#r-80) | Materiał | Moduł IT „REST API”: zasoby i metody, kody, stronicowanie, Problem Details, idempotentność, blokada optymistyczna, wersjonowanie, HATEOAS, bezpieczeństwo API | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1521,6 +1522,26 @@ Każdy uczeń ma ustawienie wyglądu: `klocki` (motyw z R-72) albo `zwykly`. Now
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „tło Minecraft tylko u Seby”
+
+### R-80
+
+**Moduł IT „REST API”**
+
+- Obszar: Materiał (R-74), temat `it-rest`
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Cztery zestawy po 12 pytań (48):
+- **podstawy:** zasoby, kolekcja i element, nazwy w adresach, metody dla CRUD, 201 z Location, 404, 400, 204, JSON, bezstanowość;
+- **średni:** stronicowanie numerem strony i kursorem, filtrowanie, Problem Details (RFC 9457), idempotentność, Idempotency-Key, If-Match i 412, czynności spoza CRUD, wersjonowanie, zmiany łamiące zgodność, OpenAPI;
+- **zaawansowany:** HATEOAS, model Richardsona, BOLA, mass assignment, 202 dla długich operacji, Deprecation i Sunset, JSON Merge Patch i JSON Patch, limity żądań, negocjacja treści, GraphQL i gRPC, pole type w błędach;
+- **przykłady na obrazkach:** kontroler Springa, odpowiedź Problem Details, walidacja @Valid, strona z kursorem, 412, Idempotency-Key, fragment OpenAPI, 202, HAL, źle zaprojektowane API, luka BOLA, nagłówki Deprecation.
+
+Sześć diagramów: zasoby i metody, Problem Details, stronicowanie, Idempotency-Key, blokada optymistyczna, wersjonowanie.
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „dodaj temat REST”
 
 ## Analizy
 
