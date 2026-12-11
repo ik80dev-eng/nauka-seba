@@ -299,3 +299,21 @@ test("[R-81] rozwinięcia skrótów pod pytaniem w IT; skrót, o który pytanie 
   }
   expect(widziane.size).toBe(2);
 });
+
+test("[R-82] rodzic zmienia w bieżącym celu sposób odpowiadania — bez wpisywania, postęp zostaje", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.nowyZestaw(rodzic, "e2e-odpowiadanie", "Pełne zdanie po angielsku: Lubię koty. = I like cats. | I likes cats., I am like cats., I liking cats.", "it-docker");
+  await h.ustawCel(rodzic, { nazwa: "E2E odpowiadanie", obszar: "it", zestawy: ["e2e-odpowiadanie"], powtorek: 1, nauka: "wpisywanie" });
+  const wiersz = rodzic.locator("#goalList .goal", { hasText: "E2E odpowiadanie" });
+  await expect(wiersz.locator('select[data-odp="answerLearn"]')).toHaveValue("wpisywanie");
+  await wiersz.locator('select[data-odp="answerLearn"]').selectOption("wybor");
+  await expect(rodzic.locator("#goalList .goal", { hasText: "E2E odpowiadanie" }).locator('select[data-odp="answerLearn"]')).toHaveValue("wybor");
+  const u = await uczen(browser);
+  const karta = await h.startUcznia(u, "Sebastian", "E2E odpowiadanie");
+  await karta.locator("a.go").click();
+  await expect(u.locator("#introNext:visible, #choices button.choice:visible, #typeForm:visible").first()).toBeVisible();
+  if (await u.locator("#introNext").isVisible()) await u.locator("#introNext").click();
+  await expect(u.locator("#choices button.choice")).toHaveCount(4);   // wybór z listy zamiast wpisywania zdania
+  await expect(u.locator("#typeForm")).toBeHidden();
+});

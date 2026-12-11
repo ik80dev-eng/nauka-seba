@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.30** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.31** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -95,6 +95,7 @@ Wersja: **0.30** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-79](#r-79) | Aplikacja | Motyw „klocki i bloki” osobno dla każdego ucznia (domyślnie tylko Sebastian); przełącznik w panelu rodzica | POWINNA | E2 | zrobione |
 | [R-80](#r-80) | Materiał | Moduł IT „REST API”: zasoby i metody, kody, stronicowanie, Problem Details, idempotentność, blokada optymistyczna, wersjonowanie, HATEOAS, bezpieczeństwo API | MOŻE | E2 | zrobione |
 | [R-81](#r-81) | Aplikacja | Rozwinięcia skrótów (VIP, WAF, JWT…) pod pytaniem w modułach IT | POWINNA | E2 | zrobione |
+| [R-82](#r-82) | Panel rodzica | Zmiana sposobu odpowiadania (wybór / wpisywanie) w istniejącym celu, bez utraty postępu | POWINNA | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1562,6 +1563,20 @@ W „Ćwicz”, w celach z obszaru IT, pod pytaniem jest lista skrótów z rozwi
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „jak używasz skrótu typu VIP, WAF, to ja muszę wiedzieć, jakie jest rozwinięcie”
+
+### R-82
+
+**Zmiana sposobu odpowiadania w istniejącym celu**
+
+- Obszar: Panel rodzica (R-56)
+- Priorytet: POWINNA
+- Etap: E2
+- Status: zrobione
+
+Na liście celów każdy cel ma dwa pola „✍️ Odpowiadanie”: osobno dla nauki i dla testu. Do wyboru: najpierw wybór, potem wpisywanie (w teście: losowo), zawsze wybór z listy albo zawsze wpisywanie. Zmiana dotyczy tylko sposobu odpowiadania. Pula pytań, postęp i pozostałe ustawienia celu zostają. Uczeń widzi zmianę przy następnym otwarciu ćwiczenia. API: `PUT /api/goals/{id}/odpowiadanie` z `{"answerLearn": …, "answerTest": …}` (każde pole opcjonalne, tylko rodzic).
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „czasami wpisywanie pełnych zdań nie ma sensu i tylko to chciałbym w celu zmienić”
 
 ## Analizy
 

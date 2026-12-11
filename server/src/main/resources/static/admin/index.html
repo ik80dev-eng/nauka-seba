@@ -359,6 +359,7 @@ function renderGoals() {
         <div class="row">${g.status !== "aktywny" ? `<button data-st="aktywny" data-id="${g.id}">Ustaw jako bieżący</button>` : ""}
           ${g.areaId === "angielski" ? `<span class="inline" style="margin:0"><label class="chk" style="margin:0"><input type="checkbox" data-sayon="${g.id}" ${g.sayTries ? "checked" : ""}>Wymagaj wymowy</label>${g.sayTries ? `<span class="slider"><input type="range" min="1" max="10" step="1" value="${g.sayTries}" data-say="${g.id}" aria-label="Najwięcej prób wymowy" oninput="this.nextElementSibling.textContent='maks. '+this.value+' prób'"><output>maks. ${g.sayTries} prób</output></span>` : ""}</span>` : ""}
           ${g.status === "aktywny" ? `<button data-st="osiągnięty" data-id="${g.id}">Oznacz jako osiągnięty</button><button class="warn" data-st="zakończony" data-id="${g.id}">Zakończ</button>` : ""}</div>
+        <div class="row odp">✍️ Odpowiadanie (zmiana bez utraty postępu): ${odpSelect(g, "answerLearn", "nauka")} ${odpSelect(g, "answerTest", "test")}</div>
       </div>`;
     }).join("");
   } catch (e) { $("goalList").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
@@ -370,6 +371,12 @@ $("goalList").onclick = async e => {
   catch (err) { alertMsg(err); }
 };
 $("goalList").onchange = async e => {
+  const sel = e.target.closest("select[data-odp]");
+  if (sel) {
+    try { await api("PUT", `/api/goals/${sel.dataset.id}/odpowiadanie`, { [sel.dataset.odp]: sel.value }); loadGoals(); }
+    catch (err) { alertMsg(err); }
+    return;
+  }
   const i = e.target.closest("input[data-say],input[data-sayon]"); if (!i) return;
   const id = i.dataset.say || i.dataset.sayon;
   const on = $("goalList").querySelector(`input[data-sayon="${id}"]`).checked;
@@ -378,6 +385,14 @@ $("goalList").onchange = async e => {
   try { await api("PUT", `/api/goals/${id}/say`, { sayTries: on ? n : 0 }); loadGoals(); }
   catch (err) { alertMsg(err); }
 };
+/** R-82: wybór sposobu odpowiadania w istniejącym celu (np. bez wpisywania pełnych zdań). */
+function odpSelect(g, pole, etykieta) {
+  const v = (g.options && g.options[pole]) || "mieszane";
+  const opcje = [["mieszane", "najpierw wybór, potem wpisywanie"], ["wybor", "zawsze wybór z listy"], ["wpisywanie", "zawsze wpisywanie"]];
+  if (pole === "answerTest") opcje[0][1] = "losowo wybór albo wpisywanie";
+  return `<label class="inline">${etykieta}: <select data-odp="${pole}" data-id="${g.id}">${opcje.map(([k, t]) =>
+    `<option value="${k}" ${k === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
+}
 /** R-55, R-56: krótki opis ustawień ćwiczenia na liście celów. */
 function optSummary(o) {
   if (!o) return "";

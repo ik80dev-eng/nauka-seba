@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.27.0",
+      "date": "2026-12-11",
+      "title": "Zmiana sposobu odpowiadania w celu",
+      "changes": [
+        "Panel rodzica: w istniejącym celu można przełączyć wybór z listy albo wpisywanie — osobno dla nauki i testu",
+        "Postęp i pula pytań zostają bez zmian"
+      ]
+    },
+    {
       "version": "1.26.1",
       "date": "2026-12-11",
       "title": "Rozwinięcia skrótów",

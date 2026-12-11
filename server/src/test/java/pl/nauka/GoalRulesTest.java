@@ -88,6 +88,19 @@ class GoalRulesTest {
         mvc.perform(admin(put("/api/goals/" + id + "/say"), "{}")).andExpect(status().isBadRequest());
         mvc.perform(admin(put("/api/goals/" + id + "/say"), "{\"sayTries\":11}")).andExpect(status().isBadRequest());
         mvc.perform(admin(put("/api/goals/9999/say"), "{\"sayTries\":3}")).andExpect(status().isNotFound());
+        // R-82: sposób odpowiadania w istniejącym celu — zmienia tylko podane pole, reszta opcji zostaje
+        String przed = mvc.perform(get("/api/goals?student=1").with(user("rodzic").roles("ADMIN"))).andReturn().getResponse().getContentAsString();
+        Object runda = JsonPath.read(przed, "$[?(@.goal.id==" + id + ")].goal.options.roundSize");
+        mvc.perform(admin(put("/api/goals/" + id + "/odpowiadanie"), "{\"answerLearn\":\"wybor\"}"))
+            .andExpect(jsonPath("$.goal.options.answerLearn").value("wybor"))
+            .andExpect(jsonPath("$.goal.options.answerTest").value("mieszane"));
+        mvc.perform(admin(put("/api/goals/" + id + "/odpowiadanie"), "{\"answerTest\":\"wybor\"}"))
+            .andExpect(jsonPath("$.goal.options.answerLearn").value("wybor"))
+            .andExpect(jsonPath("$.goal.options.answerTest").value("wybor"));
+        mvc.perform(get("/api/goals?student=1").with(user("rodzic").roles("ADMIN")))
+            .andExpect(jsonPath("$[?(@.goal.id==" + id + ")].goal.options.roundSize").value(runda));
+        mvc.perform(admin(put("/api/goals/" + id + "/odpowiadanie"), "{\"answerLearn\":\"zgadywanie\"}")).andExpect(status().isBadRequest());
+        mvc.perform(admin(put("/api/goals/9999/odpowiadanie"), "{\"answerLearn\":\"wybor\"}")).andExpect(status().isNotFound());
         mvc.perform(get("/api/goals/9999/items")).andExpect(status().isNotFound());
         mvc.perform(put("/api/goals/" + id + "/status").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"zakończony\"}"))
             .andExpect(status().is3xxRedirection());
