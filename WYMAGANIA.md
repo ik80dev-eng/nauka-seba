@@ -89,6 +89,7 @@ Wersja: **0.25** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-73](#r-73) | System | Tokeny JWT (JWS ES256) dla skryptów, JWKS z rotacją i laboratorium tokenów w panelu | MOŻE | E2 | zrobione |
 | [R-74](#r-74) | Materiał | Moduły „IT dla taty”: Docker, Spring, JWT/JWS/JWE i SD-JWT, OAuth i OpenID, AI — po 3 poziomy | MOŻE | E2 | zrobione |
 | [R-75](#r-75) | Materiał | Diagramy w wyjaśnieniach pytań IT i przykłady konfiguracji (Dockerfile, compose, Spring) z kodem na obrazku | MOŻE | E2 | zrobione |
+| [R-76](#r-76) | Materiał | Moduł IT „Sieci”: DNS, proxy i reverse proxy, VIP, terminacja HTTPS, mTLS, WAF — 4 zestawy z diagramami i konfiguracją | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1460,6 +1461,20 @@ Historia:
 
 Historia:
 - 2026-12-11: utworzone i zrobione na prośbę rodzica: „do tych testów dla taty dodaj obrazki, diagramy, grafiki tam, gdzie się da” oraz „przykłady konfiguracji Dockerfile, compose.yaml czy Spring”
+
+### R-76
+
+**Moduł IT „Sieci: DNS, proxy, TLS, WAF”**
+
+- Obszar: Materiał (R-74), temat `it-sieci`
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Cztery zestawy po 12 pytań (48): podstawy (DNS i rekordy A, AAAA, CNAME, TTL; forward i reverse proxy; HTTPS i TLS; WAF; load balancer; terminacja HTTPS), średni (VIP i VRRP, X-Forwarded-For i X-Forwarded-Proto, SNI, mTLS, ACME i Let's Encrypt, wildcard, L4 a L7, WAF w trybie detekcji, MX), zaawansowany (re-encryption, TLS passthrough, mTLS za proxy, zaufanie do X-Forwarded-For, anycast, DNSSEC, DoH, HSTS, TTL przy migracji, OCSP stapling, OWASP CRS, health check) oraz przykłady konfiguracji z kodem na obrazku (nginx: reverse proxy, mTLS, HSTS; etykiety Traefika; strefa DNS; curl z certyfikatem klienta; keepalived; ModSecurity; Spring za proxy; openssl z SNI). Sześć diagramów w wyjaśnieniach: DNS, forward a reverse proxy, terminacja / re-encryption / passthrough, mTLS, VIP, WAF.
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „dodaj moduł obszar sieci, w tym WAF, DNS, proxy, VIP, odwrócone proxy, terminacja HTTPS, mTLS”
 
 ## Analizy
 
