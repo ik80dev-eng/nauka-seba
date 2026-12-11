@@ -325,8 +325,9 @@ test("[R-85] po końcu rundy odświeżenie strony pokazuje ten sam ekran końca 
   await h.ustawCel(rodzic, { nazwa: "E2E koniec rundy", obszar: "it", zestawy: ["e2e-koniec"], powtorek: 1, nauka: "wpisywanie" });
   const u = await uczen(browser);
   const karta = await h.startUcznia(u, "Sebastian", "E2E koniec rundy");
+  const ans = await h.odpowiedzi(u, h.goalIdZ(await karta.locator("a.go").getAttribute("href")));
   await karta.locator("a.go").click();
-  await h.odpowiadajDoKonca(u, new Map([["pierwsze koniec→jeden", "jeden"], ["drugie koniec→dwa", "dwa"]]));
+  await h.odpowiadajDoKonca(u, ans);
   const tytul = await u.locator("#endTitle").innerText();
   const url = u.url();
   await u.reload();
@@ -340,7 +341,7 @@ test("[R-85] po końcu rundy odświeżenie strony pokazuje ten sam ekran końca 
   await expect(u.locator("#scrPlay")).toBeVisible();
   await expect(u.locator("#scrEnd")).toBeHidden();
   // nowe wejście (nie odświeżenie) po końcu → od razu runda
-  await h.odpowiadajDoKonca(u, new Map([["pierwsze koniec→jeden", "jeden"], ["drugie koniec→dwa", "dwa"]]));
+  await h.odpowiadajDoKonca(u, ans);
   await u.goto(url);
   await expect(u.locator("#scrPlay")).toBeVisible();
 });
