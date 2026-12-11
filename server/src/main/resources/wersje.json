@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "1.31.0",
+      "date": "2026-12-11",
+      "title": "Wybór także przy słówkach",
+      "changes": [
+        "Pytania bez błędnych odpowiedzi (słówka, pytania odwrotne) przy „wybór” dostają do wyboru odpowiedzi innych pytań z zestawu — wcześniej zawsze było wpisywanie"
+      ]
+    },
+    {
       "version": "1.30.0",
       "date": "2026-12-11",
       "title": "Obrazki wszędzie tam, gdzie są potrzebne",
