@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.24.0",
+      "date": "2026-12-11",
+      "title": "Kryptografia, PKI i postkwantowa",
+      "changes": [
+        "IT dla taty: nowy temat — kryptografia, PKI i PKCS, ML-KEM i ML-DSA, podpis elektroniczny (PAdES, CAdES, poziomy B-LTA)",
+        "Przykłady OpenSSL, keytool i Java na obrazkach, 7 nowych diagramów"
+      ]
+    },
+    {
       "version": "1.23.0",
       "date": "2026-12-11",
       "title": "Diagramy i przykłady konfiguracji",
