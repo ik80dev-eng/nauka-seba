@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.25.0",
+      "date": "2026-12-11",
+      "title": "HTTP: protokół i nagłówki",
+      "changes": [
+        "IT dla taty: nowy temat HTTP — metody, kody, nagłówki, ciasteczka, cache, CORS, nagłówki bezpieczeństwa, HTTP/2 i HTTP/3",
+        "Przykłady żądań i odpowiedzi na obrazkach, 6 nowych diagramów"
+      ]
+    },
+    {
       "version": "1.24.0",
       "date": "2026-12-11",
       "title": "Kryptografia, PKI i postkwantowa",
