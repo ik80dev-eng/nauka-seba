@@ -317,3 +317,30 @@ test("[R-82] rodzic zmienia w bieżącym celu sposób odpowiadania — bez wpisy
   await expect(u.locator("#choices button.choice")).toHaveCount(4);   // wybór z listy zamiast wpisywania zdania
   await expect(u.locator("#typeForm")).toBeHidden();
 });
+
+test("[R-85] po końcu rundy odświeżenie strony pokazuje ten sam ekran końca — nowa runda dopiero po kliknięciu", async ({ browser }) => {
+  const rodzic = await (await browser.newContext()).newPage();
+  await h.zalogujRodzica(rodzic);
+  await h.nowyZestaw(rodzic, "e2e-koniec", "pierwsze koniec = jeden\ndrugie koniec = dwa", "it-docker");
+  await h.ustawCel(rodzic, { nazwa: "E2E koniec rundy", obszar: "it", zestawy: ["e2e-koniec"], powtorek: 1, nauka: "wpisywanie" });
+  const u = await uczen(browser);
+  const karta = await h.startUcznia(u, "Sebastian", "E2E koniec rundy");
+  await karta.locator("a.go").click();
+  await h.odpowiadajDoKonca(u, new Map([["pierwsze koniec→jeden", "jeden"], ["drugie koniec→dwa", "dwa"]]));
+  const tytul = await u.locator("#endTitle").innerText();
+  const url = u.url();
+  await u.reload();
+  await expect(u.locator("#scrEnd")).toBeVisible();
+  await expect(u.locator("#endTitle")).toHaveText(tytul);
+  await expect(u.locator("#scrPlay")).toBeHidden();
+  await expect(u.locator("#testBtn")).toBeVisible();                 // cały materiał poznany → przycisk testu zostaje
+  await u.reload();                                                    // drugie odświeżenie — dalej koniec
+  await expect(u.locator("#scrEnd")).toBeVisible();
+  await u.locator("#againBtn").click();                                // dopiero kliknięcie zaczyna nową rundę
+  await expect(u.locator("#scrPlay")).toBeVisible();
+  await expect(u.locator("#scrEnd")).toBeHidden();
+  // nowe wejście (nie odświeżenie) po końcu → od razu runda
+  await h.odpowiadajDoKonca(u, new Map([["pierwsze koniec→jeden", "jeden"], ["drugie koniec→dwa", "dwa"]]));
+  await u.goto(url);
+  await expect(u.locator("#scrPlay")).toBeVisible();
+});
