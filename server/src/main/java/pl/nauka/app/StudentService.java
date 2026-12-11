@@ -20,7 +20,10 @@ public class StudentService {
     public static final String DEFAULT_NAME = "Uczeń";
     public static final int MAX_STUDENTS = 20;
 
-    public record Student(long id, String name, boolean named) {}
+    /** theme: wygląd aplikacji ucznia (R-79) — „klocki” (motyw klocki i bloki, R-72) albo „zwykly”. */
+    public record Student(long id, String name, boolean named, String theme) {}
+
+    public static final String THEME_KLOCKI = "klocki", THEME_ZWYKLY = "zwykly";
 
     private final JdbcTemplate jdbc;
 
@@ -29,8 +32,8 @@ public class StudentService {
     }
 
     public List<Student> list() {
-        return jdbc.query("SELECT id, name FROM student ORDER BY name COLLATE NOCASE, id",
-            (rs, n) -> new Student(rs.getLong(1), rs.getString(2), !DEFAULT_NAME.equals(rs.getString(2))));
+        return jdbc.query("SELECT id, name, theme FROM student ORDER BY name COLLATE NOCASE, id",
+            (rs, n) -> new Student(rs.getLong(1), rs.getString(2), !DEFAULT_NAME.equals(rs.getString(2)), rs.getString(3)));
     }
 
     public boolean exists(long id) {
@@ -79,6 +82,16 @@ public class StudentService {
         String name = cleanName(rawName);
         unique(name, id);
         jdbc.update("UPDATE student SET name = ? WHERE id = ?", name, id);
+        return get(id);
+    }
+
+    /** R-79: wygląd aplikacji dla ucznia — motyw klocki i bloki tylko u tego, kto go lubi. */
+    public Student setTheme(long id, String theme) {
+        get(id);
+        if (!THEME_KLOCKI.equals(theme) && !THEME_ZWYKLY.equals(theme)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Motyw: klocki albo zwykly");
+        }
+        jdbc.update("UPDATE student SET theme = ? WHERE id = ?", theme, id);
         return get(id);
     }
 

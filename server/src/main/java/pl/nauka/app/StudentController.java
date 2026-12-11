@@ -47,6 +47,12 @@ public class StudentController {
         return students.rename(id, body.get("name"));
     }
 
+    /** R-79: motyw ucznia (tylko rodzic): {"theme": "klocki" | "zwykly"}. */
+    @PutMapping("/students/{id}/motyw")
+    public StudentService.Student theme(@PathVariable long id, @RequestBody Map<String, String> body) {
+        return students.setTheme(id, body == null ? null : body.get("theme"));
+    }
+
     @DeleteMapping("/students/{id}")
     public Map<String, Boolean> delete(@PathVariable long id) {
         students.delete(id);

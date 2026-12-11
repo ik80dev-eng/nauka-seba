@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.25.1",
+      "date": "2026-12-11",
+      "title": "Motyw klocki tylko u Sebastiana",
+      "changes": [
+        "Tło z klockami i blokami tylko u ucznia, który je ma — domyślnie u Sebastiana",
+        "Panel rodzica: przełącznik „🧱 motyw klocki” przy każdym uczniu"
+      ]
+    },
+    {
       "version": "1.25.0",
       "date": "2026-12-11",
       "title": "HTTP: protokół i nagłówki",

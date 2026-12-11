@@ -28,11 +28,15 @@
     : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
   // R-51: uczeń wybrany na tym urządzeniu — wysyłany w nagłówku X-Student, osobna pamięć offline
   const WHO = "nauka-uczen";
-  /** @returns {{ id: number|string, name: string } | null} */
-  const who = () => load(WHO, /** @type {{ id: number|string, name: string } | null} */ (null));                       // {id, name} albo null
+  /** @returns {{ id: number|string, name: string, theme?: string } | null} */
+  const who = () => load(WHO, /** @type {{ id: number|string, name: string, theme?: string } | null} */ (null));                       // {id, name} albo null
   const sid = () => { const w = who(); return w && w.id != null ? String(w.id) : ""; };
-  /** @param {{ id: number|string, name: string } | null | undefined} st */
-  const setStudent = st => { if (st) store(WHO, { id: st.id, name: st.name }); else { try { localStorage.removeItem(WHO); } catch (e) {} } };
+  // R-79: motyw ucznia zapamiętany razem z nim — wspolne/motyw.js ustawia go przed narysowaniem strony
+  /** @param {{ id: number|string, name: string, theme?: string } | null | undefined} st */
+  const setStudent = st => {
+    if (st) store(WHO, { id: st.id, name: st.name, theme: st.theme || "zwykly" }); else { try { localStorage.removeItem(WHO); } catch (e) {} }
+    document.documentElement.classList.toggle("klocki", !!st && st.theme === "klocki");
+  };
   /** @param {Record<string, string>} extra @param {string} [id] @returns {Record<string, string>} */
   const headers = (extra, id) => { /** @type {Record<string, string>} */ const h = Object.assign({}, extra); const s = id === undefined ? sid() : id; if (s) h["X-Student"] = s; return h; };
   /** @param {string} path */

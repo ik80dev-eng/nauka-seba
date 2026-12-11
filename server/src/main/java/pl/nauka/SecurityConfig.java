@@ -51,6 +51,7 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.GET, "/api/samouczki", "/api/samouczki/pliki/*").permitAll()
             .requestMatchers("/api/samouczki", "/api/samouczki/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.DELETE, "/api/students/**").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.PUT, "/api/students/*/motyw").hasRole("ADMIN")   // R-79
             .requestMatchers("/api/token", "/api/token/**").hasRole("ADMIN")   // R-73
             .anyRequest().permitAll();
     }

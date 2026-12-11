@@ -123,6 +123,13 @@ public class SeedLoader implements ApplicationRunner {
 
     /** Kolumny dodane po pierwszym wydaniu: schema.sql tworzy tylko nowe tabele, więc istniejącą bazę uzupełniamy tutaj. */
     private void migrate() {
+        List<String> studentCols = jdbc.query("PRAGMA table_info(student)", (rs, n) -> rs.getString("name"));
+        if (!studentCols.contains("theme")) {
+            jdbc.execute("ALTER TABLE student ADD COLUMN theme TEXT NOT NULL DEFAULT 'zwykly'");
+            // R-79: motyw klocki i bloki był dla Sebastiana — zostaje tylko u niego
+            jdbc.update("UPDATE student SET theme = 'klocki' WHERE lower(name) LIKE 'seb%'");
+            log.info("Baza: dodano kolumnę student.theme");
+        }
         List<String> setCols = jdbc.query("PRAGMA table_info(item_set)", (rs, n) -> rs.getString("name"));
         if (!setCols.contains("seed_text")) {
             jdbc.execute("ALTER TABLE item_set ADD COLUMN seed_text TEXT");
