@@ -48,8 +48,9 @@ public class SeedLoader implements ApplicationRunner {
         try (InputStream in = new ClassPathResource("seed/materials.json").getInputStream()) {
             root = mapper.readTree(in);
         }
-        // Tylko brakujące obszary, tematy i zestawy: pusta baza dostaje cały materiał, istniejąca — nowe tematy
-        // z kolejnych wersji aplikacji; zmian rodzica w istniejących zestawach nie nadpisujemy.
+        // Brakujące obszary, tematy i zestawy: pusta baza dostaje cały materiał, istniejąca — nowe tematy z kolejnych wersji.
+        // Zestaw startowy, którego rodzic nie zmieniał, dostaje nową treść z nowej wersji aplikacji (R-75, np. diagramy
+        // w wyjaśnieniach); zmian rodzica nie nadpisujemy.
         int sort = 0;
         for (JsonNode a : root.path("areas")) {
             if (!exists("area", a.path("id").asText())) material.upsertArea(a.path("id").asText(), a.path("name").asText(), sort);
@@ -63,14 +64,17 @@ public class SeedLoader implements ApplicationRunner {
             sort++;
         }
         sort = 0;
-        int sets = 0;
+        int sets = 0, updated = 0;
         for (JsonNode s : root.path("sets")) {
             String id = s.path("id").asText();
             if (!exists("item_set", id)) {
                 SetParser.Result r = material.saveTextSet(id, s.path("topic").asText(), s.path("name").asText(),
                     s.path("reverse").asBoolean(false), s.path("text").asText(), sort);
+                jdbc.update("UPDATE item_set SET seed_text = source_text WHERE id = ?", id);
                 if (!r.errors().isEmpty()) log.warn("Zestaw {}: {} błędnych linii", id, r.errors().size());
                 sets++;
+            } else if (refresh(id, s.path("topic").asText(), s.path("name").asText(), s.path("reverse").asBoolean(false), s.path("text").asText(), sort)) {
+                updated++;
             }
             sort++;
         }
@@ -88,11 +92,28 @@ public class SeedLoader implements ApplicationRunner {
             sort++;
         }
         if (sets > 0) log.info("Wczytano materiał startowy: {} zestawów", sets);
+        if (updated > 0) log.info("Materiał startowy: zaktualizowano {} zestawów (niezmienianych przez rodzica)", updated);
         // R-70: oceny trudności pytań (tylko brakujące, także w istniejącej bazie)
         try (InputStream in = new ClassPathResource("seed/trudnosc.json").getInputStream()) {
             int n = difficulty.applySeed(root.path("sets"), mapper.readTree(in));
             if (n > 0) log.info("Trudność pytań: dodano {} ocen", n);
         }
+    }
+
+    /**
+     * R-75: aktualizacja zestawu startowego, gdy nowa wersja aplikacji zmieniła jego treść, a rodzic go nie zmieniał
+     * (source_text == seed_text, czyli wciąż tekst wczytany z materiału startowego). Klucze pytań bez zmian → postęp zostaje.
+     * @return czy zaktualizowano
+     */
+    public boolean refresh(String id, String topicId, String name, boolean reverse, String text, int sort) {
+        List<String[]> row = jdbc.query("SELECT source_text, seed_text FROM item_set WHERE id = ?",
+            (rs, n) -> new String[]{rs.getString(1), rs.getString(2)}, id);
+        if (row.isEmpty()) return false;
+        String source = row.get(0)[0], seed = row.get(0)[1];
+        if (seed == null || source == null || !seed.equals(source) || text.equals(source)) return false;
+        material.saveTextSet(id, topicId, name, reverse, text, sort);
+        jdbc.update("UPDATE item_set SET seed_text = source_text WHERE id = ?", id);
+        return true;
     }
 
     private boolean exists(String table, String id) {
@@ -102,6 +123,13 @@ public class SeedLoader implements ApplicationRunner {
 
     /** Kolumny dodane po pierwszym wydaniu: schema.sql tworzy tylko nowe tabele, więc istniejącą bazę uzupełniamy tutaj. */
     private void migrate() {
+        List<String> setCols = jdbc.query("PRAGMA table_info(item_set)", (rs, n) -> rs.getString("name"));
+        if (!setCols.contains("seed_text")) {
+            jdbc.execute("ALTER TABLE item_set ADD COLUMN seed_text TEXT");
+            // zestaw nigdy nie zmieniany (wersja 1) = wciąż treść z materiału startowego
+            jdbc.update("UPDATE item_set SET seed_text = source_text WHERE version = 1 AND source_text IS NOT NULL");
+            log.info("Baza: dodano kolumnę item_set.seed_text");
+        }
         List<String> cols = jdbc.query("PRAGMA table_info(goal)", (rs, n) -> rs.getString("name"));
         if (!cols.contains("say_tries")) {
             jdbc.execute("ALTER TABLE goal ADD COLUMN say_tries INTEGER NOT NULL DEFAULT 0");

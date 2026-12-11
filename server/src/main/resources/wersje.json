@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "1.23.0",
+      "date": "2026-12-11",
+      "title": "Diagramy i przykłady konfiguracji",
+      "changes": [
+        "IT dla taty: 33 diagramy w wyjaśnieniach pytań (w „Poznaj” i po błędzie)",
+        "Nowe zestawy z kodem na obrazku: przykłady konfiguracji Dockera (Dockerfile, compose) i Springa",
+        "Zestawy startowe, których rodzic nie zmieniał, dostają poprawki z nowych wersji aplikacji"
+      ]
+    },
+    {
       "version": "1.22.0",
       "date": "2026-12-10",
       "title": "IT dla taty",

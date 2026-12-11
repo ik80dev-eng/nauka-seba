@@ -1,6 +1,6 @@
 # Wymagania: Aplikacje do nauki dla Sebastiana
 
-Wersja: **0.24** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
+Wersja: **0.25** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podzielnosc/` · Statusy: `propozycja` / `zatwierdzone` / `w toku` / `zrobione` / `wyłączone` · Priorytety: MUSI / POWINNA / MOŻE · Etapy: E1 (pierwsza wersja), E2, E3
 
 ## Zasady prowadzenia rejestru
 
@@ -88,6 +88,7 @@ Wersja: **0.24** (2026-12-10) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-72](#r-72) | Uczeń | Wygląd „klocki i bloki”: niebo z kanciastymi chmurami, ziemia z bloków, karty i przyciski jak klocki | MOŻE | E2 | zrobione |
 | [R-73](#r-73) | System | Tokeny JWT (JWS ES256) dla skryptów, JWKS z rotacją i laboratorium tokenów w panelu | MOŻE | E2 | zrobione |
 | [R-74](#r-74) | Materiał | Moduły „IT dla taty”: Docker, Spring, JWT/JWS/JWE i SD-JWT, OAuth i OpenID, AI — po 3 poziomy | MOŻE | E2 | zrobione |
+| [R-75](#r-75) | Materiał | Diagramy w wyjaśnieniach pytań IT i przykłady konfiguracji (Dockerfile, compose, Spring) z kodem na obrazku | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1442,6 +1443,23 @@ Każde pytanie ma 3 błędne odpowiedzi (do trybu „wybór”) i krótkie wyja�
 
 Historia:
 - 2026-12-10: utworzone i zrobione na prośbę rodzica: „do nauki dla mnie dorzuć moduły o: 1. Docker, 2. Spring, 3. JWT, JWE, JWS itp., 4. OAuth i OpenID, 5. technologie AI”
+
+### R-75
+
+**Diagramy i przykłady konfiguracji w modułach IT**
+
+- Obszar: Materiał (R-74), „Ćwicz”, aktualizacja materiału startowego
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+1. **Diagramy** (33 własne SVG w `apps/obrazy/it/`): obraz i kontenery, porty, wolumen, kontener a VM, warstwy i cache, multi-stage, sieć compose, namespaces i cgroups, OverlayFS; DI, droga żądania w Spring MVC, proxy i @Transactional, łańcuchy filtrów, CSRF; części JWS i JWE, czasy w tokenie, JWKS i kid, alg=none, rotacja kluczy, nested JWT, SD-JWT; role OAuth, Authorization Code z PKCE, ID a access token, wystawca–portfel–weryfikator; następny token, RAG, embeddingi, kwantyzacja, tool calling, attention, pętla agenta.
+2. Diagram jest w **wyjaśnieniu** pytania (znacznik `[obraz …]` po średniku), więc widać go w „Poznaj” i po błędzie, ale nie zdradza odpowiedzi w pytaniu ani w teście. „Ćwicz” pokazuje obrazki w wyjaśnieniach.
+3. **Przykłady konfiguracji**: nowe zestawy „Docker — przykłady konfiguracji” i „Spring — przykłady konfiguracji” (po 12 pytań) — w pytaniu obrazek z kodem (Dockerfile, compose.yaml, .dockerignore, docker run, application.properties, kod Javy), pytanie o to, co zrobi ta konfiguracja albo co jest w niej nie tak.
+4. **Aktualizacja materiału startowego**: zestaw startowy, którego rodzic nie zmieniał (kolumna `item_set.seed_text` = treść z materiału startowego), dostaje przy starcie nową treść z nowej wersji aplikacji; zestawy zmienione przez rodzica zostają. Klucze pytań się nie zmieniają, więc postęp zostaje.
+
+Historia:
+- 2026-12-11: utworzone i zrobione na prośbę rodzica: „do tych testów dla taty dodaj obrazki, diagramy, grafiki tam, gdzie się da” oraz „przykłady konfiguracji Dockerfile, compose.yaml czy Spring”
 
 ## Analizy
 
