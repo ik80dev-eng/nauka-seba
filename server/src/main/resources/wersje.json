@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "1.34.0",
+      "date": "2026-12-12",
+      "title": "Kryptografia dla praktyka (senior)",
+      "changes": [
+        "Nowy moduł: 120 pytań w 10 zestawach — szyfry blokowe i strumieniowe, tryby, OTP, skróty, MAC, DH, RSA, krzywe, postkwantowe, HOTP i TOTP, hasła",
+        "Prawdziwe wektory testowe, logi OpenSSL i wyjątki Javy, pomiary wydajności, kod w Javie i Pythonie, historia algorytmów",
+        "Pierwsze animacje: runda AES, obrazek w ECB i CBC, CBC krok po kroku, Diffie-Hellman, TOTP"
+      ]
+    },
+    {
       "version": "1.33.0",
       "date": "2026-12-12",
       "title": "TLS na poziomie seniora: logi i diagramy komunikacji",
