@@ -101,6 +101,7 @@ Wersja: **0.34** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-84](#r-84) | Panel rodzica | Pobranie bazy do apki na Androida (nauka bez internetu) | POWINNA | E2 | zrobione |
 | [R-86](#r-86) | Materiał | Moduł IT „TLS”: od podstaw po seniora (logi OpenSSL, tshark, Java, nginx, mTLS, incydenty) — uzgadnianie 1.3, ECDHE i PFS, klucze, wznowienie i 0-RTT, SNI i ECH, OCSP i CT, ataki, postkwantowe uzgadnianie, konfiguracje | MOŻE | E2 | zrobione |
 | [R-87](#r-87) | Materiał | Moduł IT „Spring: 5 najważniejszych modułów”: Core, Boot, Web MVC, Data JPA, Security — od podstaw po eksperta | MOŻE | E2 | zrobione |
+| [R-88](#r-88) | Materiał | Moduł IT „Kryptografia dla praktyka (senior)”: szyfry blokowe i strumieniowe, tryby, OTP, skróty, MAC/HMAC/Poly1305, DH, RSA, krzywe, postkwantowe, HOTP/TOTP, hasła, wydajność, kod Java i Python, logi błędów — z wektorami testowymi, historią i animacjami | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1688,6 +1689,34 @@ Diagramy: pięć modułów, cykl życia beana, zakresy, autokonfiguracja, droga 
 
 Historia:
 - 2026-12-12: utworzone i zrobione na prośbę rodzica: „dodaj szczegółowy materiał z zakresu top 5 modułów Springa, od podstaw po wiedzę eksperta”
+
+### R-88
+
+**Moduł IT „Kryptografia dla praktyka (senior)”**
+
+- Obszar: Materiał (R-74), temat `it-krypto-praktyk` (pogłębia `it-krypto`)
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Dziesięć zestawów po 12 pytań (120) dla programisty, który używa kryptografii w implementacjach, bez matematyki:
+- **mapa, pojęcia i historia:** symetryczna a asymetryczna, hybrydowe, Kerckhoffs, poziomy bezpieczeństwa, kodowanie a szyfrowanie, SecureRandom, nonce, AEAD;
+- **szyfry blokowe:** DES (IBM, Feistel, Deep Crack 1998), 3DES i Sweet32, Rijndael i AES (Daemen, Rijmen), runda AES, liczba rund, wektor FIPS-197, AES-NI;
+- **tryby:** ECB (obrazek), domyślny „AES” w Javie, CBC i IV, padding oracle, CTR, GCM, powtórzony nonce, limity nonce, XTS, Tag mismatch;
+- **strumieniowe i OTP:** Vernam i Shannon, warunki OTP, ponowne użycie klucza (Venona), brak integralności, RC4, ChaCha20, XChaCha20, bit-flipping;
+- **skróty:** właściwości, lawina, MD5, SHA-1 (SHAttered), SHA-2 a SHA-3 (Keccak), przedłużenie, SHA-NI, drzewa Merkle’a;
+- **MAC:** HMAC i wektor RFC 4231, porównanie w stałym czasie, HMAC-SHA1, encrypt-then-MAC, Poly1305 (RFC 8439), GMAC, AAD, długość tagu, HS256;
+- **asymetryczne:** Diffie-Hellman (małe liczby), człowiek pośrodku, Logjam, RSA (małe liczby), OAEP i PSS, limit 190 B, podpis, PS3 i nonce ECDSA, krzywe, ML-KEM i ML-DSA;
+- **hasła jednorazowe i hasła:** HOTP i TOTP z wektorami RFC, dynamiczne przycięcie, okno czasu, SMS, S/KEY, FIDO2, Argon2id, bcrypt, scrypt, PBKDF2, sól i pieprz;
+- **wydajność i kod:** zmierzone openssl speed (szyfry, skróty, RSA, ECDSA, Ed25519, X25519), AES-GCM, HMAC, HOTP, X25519, PBKDF2 i ML-KEM w Javie, AES-GCM i Argon2 w Pythonie, Raspberry Pi;
+- **logi i incydenty:** bad decrypt, „Salted__”, wyjątki JCA (Tag mismatch, BadPadding, długość klucza i IV, NoPadding, reuse IV), stara polityka JCE, audyt, TOTP i zegar, powtórzony IV.
+
+Wektory testowe i logi są liczone prawdziwym kodem przy generowaniu (OpenSSL 3.0, Java 21, Python cryptography), pomiary pochodzą z jednego rdzenia Xeon 2,3 GHz.
+
+Obrazki: 29 diagramów (m.in. oś czasu historii, Feistel, runda AES, CBC, CTR, GCM, padding oracle, HMAC, DH, podpis, HOTP, TOTP, wydajność), 15 kart z logami, 11 kart z kodem i 5 animacji GIF: runda AES na wektorze FIPS-197, prawdziwy obrazek w ECB i CBC, CBC krok po kroku, Diffie-Hellman jako mieszanie farb, TOTP w czasie.
+
+Historia:
+- 2026-12-12: utworzone i zrobione na prośbę rodzica: „na poziomie senior przygotuj materiał dotyczący kryptografii z przykładami, logami, wektorami testowymi, diagramami, opisami bloków, przykładami zastosowań, przykładami w kodzie Java lub Python, wydajnością, historią … nie jestem matematykiem, a używam krypto w swoich implementacjach … przygotuj w postaci bazy do pobrania, baza musi mieć komplet łącznie z obrazkami i diagramami, mogą być też animacje”
 ### A-01
 
 **Co jest potrzebne do spełnienia R-34 (logowanie administratora)**
