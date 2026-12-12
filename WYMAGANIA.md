@@ -99,6 +99,9 @@ Wersja: **0.34** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-83](#r-83) | Panel rodzica | Zmiana pozostałych ustawień istniejącego celu (powtórki, runda, test, sprawdzanie, wskaźniki, termin) bez utraty postępu | POWINNA | E2 | zrobione |
 | [R-85](#r-85) | Aplikacja | Odświeżenie strony po końcu rundy lub testu nie zaczyna nowej — zostaje ekran końca | POWINNA | E2 | zrobione |
 | [R-84](#r-84) | Panel rodzica | Pobranie bazy do apki na Androida (nauka bez internetu) | POWINNA | E2 | zrobione |
+| [R-86](#r-86) | Materiał | Moduł IT „TLS”: od podstaw po seniora (logi OpenSSL, tshark, Java, nginx, mTLS, incydenty) — uzgadnianie 1.3, ECDHE i PFS, klucze, wznowienie i 0-RTT, SNI i ECH, OCSP i CT, ataki, postkwantowe uzgadnianie, konfiguracje | MOŻE | E2 | zrobione |
+| [R-87](#r-87) | Materiał | Moduł IT „Spring: 5 najważniejszych modułów”: Core, Boot, Web MVC, Data JPA, Security — od podstaw po eksperta | MOŻE | E2 | zrobione |
+| [R-88](#r-88) | Materiał | Moduł IT „Kryptografia dla praktyka (senior)”: szyfry blokowe i strumieniowe, tryby, OTP, skróty, MAC/HMAC/Poly1305, DH, RSA, krzywe, postkwantowe, HOTP/TOTP, hasła, wydajność, kod Java i Python, logi błędów — z wektorami testowymi, historią i animacjami | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1635,6 +1638,85 @@ Historia:
 
 ## Analizy
 
+
+### R-86
+
+**Moduł IT „TLS: szyfrowane połączenia”**
+
+- Obszar: Materiał (R-74), temat `it-tls`
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Pięć zestawów po 12 pytań (60), od podstaw po eksperta:
+- **podstawy:** po co TLS, kłódka, HTTPS i port 443, SSL a TLS, wersje, certyfikat, CA, uzgadnianie, szyfr symetryczny, wygasły certyfikat, czego TLS nie chroni;
+- **średni:** 1 RTT w TLS 1.3, key_share, ECDHE, forward secrecy, CertificateVerify, zestawy szyfrów, AEAD, SNI, SAN, certyfikat pośredni, mTLS, HSTS;
+- **zaawansowany:** PSK i bilety, 0-RTT i powtórzenie, 425 Too Early, HKDF i harmonogram kluczy, Finished, ochrona przed downgrade, stapling OCSP, Certificate Transparency, ECH, ALPN, terminacja na proxy, koniec wymiany RSA;
+- **ekspert:** X25519MLKEM768, „zbierz teraz, odszyfruj później”, HelloRetryRequest, pinning, klucze biletów, ataki czasowe, Heartbleed, kTLS, Extended Master Secret, Delegated Credentials, QUIC, JA3/JA4;
+- **przykłady na obrazkach:** openssl s_client, nginx, curl -v, błąd nazwy w SAN, Spring Boot SSL bundle, klient Java, TrustManager ufający wszystkim, SSLKEYLOGFILE, mTLS w nginx, przegląd szyfrów nmap.
+
+Sześć zestawów seniorskich (72 pytania) — każde pytanie na prawdziwym logu albo przypadku:
+- **przebieg w logach:** TCP 3-way handshake w tshark, TLS 1.3 a 1.2 w podsłuchu, wersja w nagłówku rekordu, CCS dla zgodności, RST a timeout, reset po SNI, alert od serwera, kolejność weryfikacji łańcucha;
+- **udane połączenie w OpenSSL:** `-state`, `-msg`, łańcuch, grupa X25519MLKEM768, ALPN, kod 0, wznowienie, stapling OCSP, brak SNI;
+- **nieudane połączenie w OpenSSL:** kody 20/21, 18, 10, 9, 62, alerty 70 i 40, wrong version number, EOF bez odpowiedzi, wolne DNS;
+- **tylko certyfikat serwera a mTLS:** CertificateRequest, lista CA, alert 116 dopiero przy odczycie, alert 40 w TLS 1.2, 48 unknown_ca, 45, nginx 400 i error.log, `ssl_verify_client optional`, nagłówki za proxy;
+- **Java i curl:** PKIX, `javax.net.debug`, SAN a IP, wyłączone protokoły, klient bez klucza, curl (60) i (56), idle timeout LB;
+- **incydenty:** od objawu do warstwy i przyczyny (pośredni, pinning, rotacja CA, zegar IoT, SNI za nowym LB, proxy, PFS, odszyfrowanie pcap).
+
+Diagramy: zadania TLS, warstwy, uzgadnianie 1.3, 1.2 a 1.3, ECDHE, PFS, harmonogram kluczy, wznowienie i 0-RTT, SNI i ECH, co sprawdza klient, ataki, hybryda postkwantowa.
+
+Historia:
+- 2026-12-12: utworzone i zrobione na prośbę rodzica: „dodaj szczegółowy materiał z zakresu TLS, od podstaw po wiedzę eksperta, diagramy mile widziane”
+- 2026-12-12: rozszerzone o 6 zestawów seniorskich (1.33.0) na prośbę rodzica: „TLS musi być bardziej na poziomie seniora, dużo realnych przykładów, analiza logów SSL, 3-way handshake, logi OpenSSL przy pozytywnym i negatywnym, mTLS, tylko certyfikat serwera … realne use case’y z logami i jasnymi diagramami komunikacji”. Nowe diagramy sekwencji (TCP+TLS 1.3, TLS 1.2, tylko serwer, mTLS, mTLS za proxy), mapa „gdzie pada”, alerty, kody weryfikacji i 40 kart z logami.
+
+### R-87
+
+**Moduł IT „Spring: 5 najważniejszych modułów”**
+
+- Obszar: Materiał (R-74), temat `it-spring-moduly` (uzupełnia `it-spring`)
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Pięć zestawów po 12 pytań (60) o modułach Core, Boot, Web MVC, Data JPA i Security:
+- **podstawy:** rola każdego modułu, bean, IoC, zakres singleton, startery, application.yml, @Repository, BCrypt;
+- **średni:** @Bean, @PostConstruct, warunki autokonfiguracji, @ConfigurationProperties, DispatcherServlet, @RestController, @RestControllerAdvice i ProblemDetail, zapytania z nazwy metody, LAZY, @Transactional, SecurityFilterChain, @WebMvcTest;
+- **zaawansowany:** wywołanie przez this, @Around, CGLIB a proxy JDK, rollback-only, REQUIRES_NEW, N+1, dirty checking, @Version, LazyInitializationException, SecurityContext, @PreAuthorize;
+- **ekspert:** BeanFactoryPostProcessor i BeanPostProcessor, cykle zależności, AOT i GraalVM, własna autokonfiguracja, wątki wirtualne, RestClient i WebClient, projekcje, open-in-view, flush a commit, session fixation, serwer zasobów OAuth2, Testcontainers z @ServiceConnection;
+- **przykłady w kodzie:** konfiguracja, autokonfiguracja, właściwości, aspekt, obsługa błędów, encja, repozytorium z @EntityGraph, N+1, self-invocation, SecurityFilterChain, @PreAuthorize, test MockMvc.
+
+Diagramy: pięć modułów, cykl życia beana, zakresy, autokonfiguracja, droga żądania w MVC, stany encji JPA, N+1, uwierzytelnianie w Security, propagacja transakcji, plasterki kontekstu w testach.
+
+Historia:
+- 2026-12-12: utworzone i zrobione na prośbę rodzica: „dodaj szczegółowy materiał z zakresu top 5 modułów Springa, od podstaw po wiedzę eksperta”
+
+### R-88
+
+**Moduł IT „Kryptografia dla praktyka (senior)”**
+
+- Obszar: Materiał (R-74), temat `it-krypto-praktyk` (pogłębia `it-krypto`)
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Dziesięć zestawów po 12 pytań (120) dla programisty, który używa kryptografii w implementacjach, bez matematyki:
+- **mapa, pojęcia i historia:** symetryczna a asymetryczna, hybrydowe, Kerckhoffs, poziomy bezpieczeństwa, kodowanie a szyfrowanie, SecureRandom, nonce, AEAD;
+- **szyfry blokowe:** DES (IBM, Feistel, Deep Crack 1998), 3DES i Sweet32, Rijndael i AES (Daemen, Rijmen), runda AES, liczba rund, wektor FIPS-197, AES-NI;
+- **tryby:** ECB (obrazek), domyślny „AES” w Javie, CBC i IV, padding oracle, CTR, GCM, powtórzony nonce, limity nonce, XTS, Tag mismatch;
+- **strumieniowe i OTP:** Vernam i Shannon, warunki OTP, ponowne użycie klucza (Venona), brak integralności, RC4, ChaCha20, XChaCha20, bit-flipping;
+- **skróty:** właściwości, lawina, MD5, SHA-1 (SHAttered), SHA-2 a SHA-3 (Keccak), przedłużenie, SHA-NI, drzewa Merkle’a;
+- **MAC:** HMAC i wektor RFC 4231, porównanie w stałym czasie, HMAC-SHA1, encrypt-then-MAC, Poly1305 (RFC 8439), GMAC, AAD, długość tagu, HS256;
+- **asymetryczne:** Diffie-Hellman (małe liczby), człowiek pośrodku, Logjam, RSA (małe liczby), OAEP i PSS, limit 190 B, podpis, PS3 i nonce ECDSA, krzywe, ML-KEM i ML-DSA;
+- **hasła jednorazowe i hasła:** HOTP i TOTP z wektorami RFC, dynamiczne przycięcie, okno czasu, SMS, S/KEY, FIDO2, Argon2id, bcrypt, scrypt, PBKDF2, sól i pieprz;
+- **wydajność i kod:** zmierzone openssl speed (szyfry, skróty, RSA, ECDSA, Ed25519, X25519), AES-GCM, HMAC, HOTP, X25519, PBKDF2 i ML-KEM w Javie, AES-GCM i Argon2 w Pythonie, Raspberry Pi;
+- **logi i incydenty:** bad decrypt, „Salted__”, wyjątki JCA (Tag mismatch, BadPadding, długość klucza i IV, NoPadding, reuse IV), stara polityka JCE, audyt, TOTP i zegar, powtórzony IV.
+
+Wektory testowe i logi są liczone prawdziwym kodem przy generowaniu (OpenSSL 3.0, Java 21, Python cryptography), pomiary pochodzą z jednego rdzenia Xeon 2,3 GHz.
+
+Obrazki: 29 diagramów (m.in. oś czasu historii, Feistel, runda AES, CBC, CTR, GCM, padding oracle, HMAC, DH, podpis, HOTP, TOTP, wydajność), 15 kart z logami, 11 kart z kodem i 5 animacji GIF: runda AES na wektorze FIPS-197, prawdziwy obrazek w ECB i CBC, CBC krok po kroku, Diffie-Hellman jako mieszanie farb, TOTP w czasie.
+
+Historia:
+- 2026-12-12: utworzone i zrobione na prośbę rodzica: „na poziomie senior przygotuj materiał dotyczący kryptografii z przykładami, logami, wektorami testowymi, diagramami, opisami bloków, przykładami zastosowań, przykładami w kodzie Java lub Python, wydajnością, historią … nie jestem matematykiem, a używam krypto w swoich implementacjach … przygotuj w postaci bazy do pobrania, baza musi mieć komplet łącznie z obrazkami i diagramami, mogą być też animacje”
 ### A-01
 
 **Co jest potrzebne do spełnienia R-34 (logowanie administratora)**

@@ -1,6 +1,36 @@
 {
   "versions": [
     {
+      "version": "1.34.0",
+      "date": "2026-12-12",
+      "title": "Kryptografia dla praktyka (senior)",
+      "changes": [
+        "Nowy moduł: 120 pytań w 10 zestawach — szyfry blokowe i strumieniowe, tryby, OTP, skróty, MAC, DH, RSA, krzywe, postkwantowe, HOTP i TOTP, hasła",
+        "Prawdziwe wektory testowe, logi OpenSSL i wyjątki Javy, pomiary wydajności, kod w Javie i Pythonie, historia algorytmów",
+        "Pierwsze animacje: runda AES, obrazek w ECB i CBC, CBC krok po kroku, Diffie-Hellman, TOTP"
+      ]
+    },
+    {
+      "version": "1.33.0",
+      "date": "2026-12-12",
+      "title": "TLS na poziomie seniora: logi i diagramy komunikacji",
+      "changes": [
+        "6 nowych zestawów TLS (72 pytania) opartych na prawdziwych logach: tshark, openssl s_client, Java, curl, nginx",
+        "Udane i nieudane połączenia, tylko certyfikat serwera a mTLS, incydenty od objawu do przyczyny",
+        "Diagramy sekwencji: TCP + TLS 1.3, TLS 1.2, mTLS, mTLS za proxy; mapa błędów, alerty i kody weryfikacji"
+      ]
+    },
+    {
+      "version": "1.32.0",
+      "date": "2026-12-12",
+      "title": "TLS i moduły Springa w „IT dla taty”",
+      "changes": [
+        "Nowy moduł TLS: 60 pytań od podstaw po eksperta, 23 diagramy i przykłady konfiguracji",
+        "Nowy moduł „Spring: 5 najważniejszych modułów” (Core, Boot, Web MVC, Data JPA, Security): 60 pytań, 22 diagramy i przykłady kodu",
+        "Rozwinięcia 31 nowych skrótów"
+      ]
+    },
+    {
       "version": "1.31.0",
       "date": "2026-12-11",
       "title": "Wybór także przy słówkach",
