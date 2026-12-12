@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "1.32.0",
+      "date": "2026-12-12",
+      "title": "TLS i moduły Springa w „IT dla taty”",
+      "changes": [
+        "Nowy moduł TLS: 60 pytań od podstaw po eksperta, 23 diagramy i przykłady konfiguracji",
+        "Nowy moduł „Spring: 5 najważniejszych modułów” (Core, Boot, Web MVC, Data JPA, Security): 60 pytań, 22 diagramy i przykłady kodu",
+        "Rozwinięcia 31 nowych skrótów"
+      ]
+    },
+    {
       "version": "1.31.0",
       "date": "2026-12-11",
       "title": "Wybór także przy słówkach",

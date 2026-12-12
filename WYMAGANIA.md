@@ -99,6 +99,8 @@ Wersja: **0.34** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-83](#r-83) | Panel rodzica | Zmiana pozostałych ustawień istniejącego celu (powtórki, runda, test, sprawdzanie, wskaźniki, termin) bez utraty postępu | POWINNA | E2 | zrobione |
 | [R-85](#r-85) | Aplikacja | Odświeżenie strony po końcu rundy lub testu nie zaczyna nowej — zostaje ekran końca | POWINNA | E2 | zrobione |
 | [R-84](#r-84) | Panel rodzica | Pobranie bazy do apki na Androida (nauka bez internetu) | POWINNA | E2 | zrobione |
+| [R-86](#r-86) | Materiał | Moduł IT „TLS”: od podstaw po eksperta — uzgadnianie 1.3, ECDHE i PFS, klucze, wznowienie i 0-RTT, SNI i ECH, OCSP i CT, ataki, postkwantowe uzgadnianie, konfiguracje | MOŻE | E2 | zrobione |
+| [R-87](#r-87) | Materiał | Moduł IT „Spring: 5 najważniejszych modułów”: Core, Boot, Web MVC, Data JPA, Security — od podstaw po eksperta | MOŻE | E2 | zrobione |
 
 ## Szczegóły
 
@@ -1635,6 +1637,48 @@ Historia:
 
 ## Analizy
 
+
+### R-86
+
+**Moduł IT „TLS: szyfrowane połączenia”**
+
+- Obszar: Materiał (R-74), temat `it-tls`
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Pięć zestawów po 12 pytań (60), od podstaw po eksperta:
+- **podstawy:** po co TLS, kłódka, HTTPS i port 443, SSL a TLS, wersje, certyfikat, CA, uzgadnianie, szyfr symetryczny, wygasły certyfikat, czego TLS nie chroni;
+- **średni:** 1 RTT w TLS 1.3, key_share, ECDHE, forward secrecy, CertificateVerify, zestawy szyfrów, AEAD, SNI, SAN, certyfikat pośredni, mTLS, HSTS;
+- **zaawansowany:** PSK i bilety, 0-RTT i powtórzenie, 425 Too Early, HKDF i harmonogram kluczy, Finished, ochrona przed downgrade, stapling OCSP, Certificate Transparency, ECH, ALPN, terminacja na proxy, koniec wymiany RSA;
+- **ekspert:** X25519MLKEM768, „zbierz teraz, odszyfruj później”, HelloRetryRequest, pinning, klucze biletów, ataki czasowe, Heartbleed, kTLS, Extended Master Secret, Delegated Credentials, QUIC, JA3/JA4;
+- **przykłady na obrazkach:** openssl s_client, nginx, curl -v, błąd nazwy w SAN, Spring Boot SSL bundle, klient Java, TrustManager ufający wszystkim, SSLKEYLOGFILE, mTLS w nginx, przegląd szyfrów nmap.
+
+Diagramy: zadania TLS, warstwy, uzgadnianie 1.3, 1.2 a 1.3, ECDHE, PFS, harmonogram kluczy, wznowienie i 0-RTT, SNI i ECH, co sprawdza klient, ataki, hybryda postkwantowa.
+
+Historia:
+- 2026-12-12: utworzone i zrobione na prośbę rodzica: „dodaj szczegółowy materiał z zakresu TLS, od podstaw po wiedzę eksperta, diagramy mile widziane”
+
+### R-87
+
+**Moduł IT „Spring: 5 najważniejszych modułów”**
+
+- Obszar: Materiał (R-74), temat `it-spring-moduly` (uzupełnia `it-spring`)
+- Priorytet: MOŻE
+- Etap: E2
+- Status: zrobione
+
+Pięć zestawów po 12 pytań (60) o modułach Core, Boot, Web MVC, Data JPA i Security:
+- **podstawy:** rola każdego modułu, bean, IoC, zakres singleton, startery, application.yml, @Repository, BCrypt;
+- **średni:** @Bean, @PostConstruct, warunki autokonfiguracji, @ConfigurationProperties, DispatcherServlet, @RestController, @RestControllerAdvice i ProblemDetail, zapytania z nazwy metody, LAZY, @Transactional, SecurityFilterChain, @WebMvcTest;
+- **zaawansowany:** wywołanie przez this, @Around, CGLIB a proxy JDK, rollback-only, REQUIRES_NEW, N+1, dirty checking, @Version, LazyInitializationException, SecurityContext, @PreAuthorize;
+- **ekspert:** BeanFactoryPostProcessor i BeanPostProcessor, cykle zależności, AOT i GraalVM, własna autokonfiguracja, wątki wirtualne, RestClient i WebClient, projekcje, open-in-view, flush a commit, session fixation, serwer zasobów OAuth2, Testcontainers z @ServiceConnection;
+- **przykłady w kodzie:** konfiguracja, autokonfiguracja, właściwości, aspekt, obsługa błędów, encja, repozytorium z @EntityGraph, N+1, self-invocation, SecurityFilterChain, @PreAuthorize, test MockMvc.
+
+Diagramy: pięć modułów, cykl życia beana, zakresy, autokonfiguracja, droga żądania w MVC, stany encji JPA, N+1, uwierzytelnianie w Security, propagacja transakcji, plasterki kontekstu w testach.
+
+Historia:
+- 2026-12-12: utworzone i zrobione na prośbę rodzica: „dodaj szczegółowy materiał z zakresu top 5 modułów Springa, od podstaw po wiedzę eksperta”
 ### A-01
 
 **Co jest potrzebne do spełnienia R-34 (logowanie administratora)**
