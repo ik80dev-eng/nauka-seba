@@ -66,7 +66,9 @@ class ItModulesTest {
             assertThat(t.path("app").asText()).isEqualTo("cwicz");
             // Docker, Spring, sieci, HTTP, REST i krypto mają czwarty zestaw: przykłady konfiguracji z kodem na obrazku (R-75, R-76)
             // TLS i moduły Springa (R-86, R-87): pięć zestawów — podstawy, średni, zaawansowany, ekspert, przykłady
-            int zestawow = Set.of("it-tls", "it-spring-moduly").contains(t.path("id").asText()) ? 5
+            // TLS ma dodatkowo sześć zestawów seniorskich z logami i diagramami komunikacji (R-86)
+            int zestawow = "it-tls".equals(t.path("id").asText()) ? 11
+                : Set.of("it-spring-moduly").contains(t.path("id").asText()) ? 5
                 : Set.of("it-docker", "it-spring", "it-sieci", "it-http", "it-rest", "it-krypto").contains(t.path("id").asText()) ? 4 : 3;
             assertThat(t.path("sets").size()).as(t.path("id").asText()).isEqualTo(zestawow);
             for (JsonNode z : t.path("sets")) {
@@ -82,7 +84,7 @@ class ItModulesTest {
                 tr.forEach(x -> assertThat(x.path("rating").isNull()).as("ocena: " + x.path("key").asText()).isFalse());
             }
         }
-        assertThat(pytan).isEqualTo(516);
+        assertThat(pytan).isEqualTo(588);
     }
 
     @Test

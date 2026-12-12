@@ -189,6 +189,22 @@ export const SKROTY = {
   IoC: "Inversion of Control (odwrócenie sterowania — obiekty tworzy kontener)",
   JPA: "Jakarta Persistence API (mapowanie obiektów na tabele bazy)",
   IDE: "Integrated Development Environment (środowisko programisty, np. IntelliJ)",
+  // TLS senior (logi)
+  RST: "Reset (flaga TCP — natychmiastowe zerwanie połączenia)",
+  SYN: "Synchronize (flaga TCP — początek połączenia)",
+  ACK: "Acknowledgment (flaga TCP — potwierdzenie odbioru)",
+  FIN: "Finish (flaga TCP — zamknięcie połączenia)",
+  CCS: "Change Cipher Spec (w TLS 1.3 tylko dla zgodności)",
+  AIA: "Authority Information Access (adres, skąd pobrać certyfikat wystawcy)",
+  PKIX: "Public-Key Infrastructure X.509 (zasady budowy i sprawdzania łańcucha certyfikatów)",
+  NTP: "Network Time Protocol (ustawianie czasu przez sieć)",
+  RTC: "Real-Time Clock (zegar sprzętowy urządzenia)",
+  IoT: "Internet of Things (urządzenia podłączone do sieci, np. czujniki)",
+  LB: "Load Balancer (rozdzielanie ruchu na serwery)",
+  MITM: "Man-In-The-Middle (atak z podsłuchem i podmianą w środku połączenia)",
+  DROP: "odrzucenie pakietu przez firewall bez odpowiedzi",
+  EKU: "Extended Key Usage (do czego wolno użyć certyfikatu, np. serverAuth, clientAuth)",
+  DN: "Distinguished Name (pełna nazwa w certyfikacie, np. CN=…, O=…)",
 };
 
 /** Skrót w tekście → klucz słownika: „AES-256” → AES, „PIN-u” → PIN, „JSON-em” → JSON. */

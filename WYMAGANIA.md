@@ -99,7 +99,7 @@ Wersja: **0.34** (2026-12-11) · implementacja E1: `apps/angielski/`, `apps/podz
 | [R-83](#r-83) | Panel rodzica | Zmiana pozostałych ustawień istniejącego celu (powtórki, runda, test, sprawdzanie, wskaźniki, termin) bez utraty postępu | POWINNA | E2 | zrobione |
 | [R-85](#r-85) | Aplikacja | Odświeżenie strony po końcu rundy lub testu nie zaczyna nowej — zostaje ekran końca | POWINNA | E2 | zrobione |
 | [R-84](#r-84) | Panel rodzica | Pobranie bazy do apki na Androida (nauka bez internetu) | POWINNA | E2 | zrobione |
-| [R-86](#r-86) | Materiał | Moduł IT „TLS”: od podstaw po eksperta — uzgadnianie 1.3, ECDHE i PFS, klucze, wznowienie i 0-RTT, SNI i ECH, OCSP i CT, ataki, postkwantowe uzgadnianie, konfiguracje | MOŻE | E2 | zrobione |
+| [R-86](#r-86) | Materiał | Moduł IT „TLS”: od podstaw po seniora (logi OpenSSL, tshark, Java, nginx, mTLS, incydenty) — uzgadnianie 1.3, ECDHE i PFS, klucze, wznowienie i 0-RTT, SNI i ECH, OCSP i CT, ataki, postkwantowe uzgadnianie, konfiguracje | MOŻE | E2 | zrobione |
 | [R-87](#r-87) | Materiał | Moduł IT „Spring: 5 najważniejszych modułów”: Core, Boot, Web MVC, Data JPA, Security — od podstaw po eksperta | MOŻE | E2 | zrobione |
 
 ## Szczegóły
@@ -1654,10 +1654,19 @@ Pięć zestawów po 12 pytań (60), od podstaw po eksperta:
 - **ekspert:** X25519MLKEM768, „zbierz teraz, odszyfruj później”, HelloRetryRequest, pinning, klucze biletów, ataki czasowe, Heartbleed, kTLS, Extended Master Secret, Delegated Credentials, QUIC, JA3/JA4;
 - **przykłady na obrazkach:** openssl s_client, nginx, curl -v, błąd nazwy w SAN, Spring Boot SSL bundle, klient Java, TrustManager ufający wszystkim, SSLKEYLOGFILE, mTLS w nginx, przegląd szyfrów nmap.
 
+Sześć zestawów seniorskich (72 pytania) — każde pytanie na prawdziwym logu albo przypadku:
+- **przebieg w logach:** TCP 3-way handshake w tshark, TLS 1.3 a 1.2 w podsłuchu, wersja w nagłówku rekordu, CCS dla zgodności, RST a timeout, reset po SNI, alert od serwera, kolejność weryfikacji łańcucha;
+- **udane połączenie w OpenSSL:** `-state`, `-msg`, łańcuch, grupa X25519MLKEM768, ALPN, kod 0, wznowienie, stapling OCSP, brak SNI;
+- **nieudane połączenie w OpenSSL:** kody 20/21, 18, 10, 9, 62, alerty 70 i 40, wrong version number, EOF bez odpowiedzi, wolne DNS;
+- **tylko certyfikat serwera a mTLS:** CertificateRequest, lista CA, alert 116 dopiero przy odczycie, alert 40 w TLS 1.2, 48 unknown_ca, 45, nginx 400 i error.log, `ssl_verify_client optional`, nagłówki za proxy;
+- **Java i curl:** PKIX, `javax.net.debug`, SAN a IP, wyłączone protokoły, klient bez klucza, curl (60) i (56), idle timeout LB;
+- **incydenty:** od objawu do warstwy i przyczyny (pośredni, pinning, rotacja CA, zegar IoT, SNI za nowym LB, proxy, PFS, odszyfrowanie pcap).
+
 Diagramy: zadania TLS, warstwy, uzgadnianie 1.3, 1.2 a 1.3, ECDHE, PFS, harmonogram kluczy, wznowienie i 0-RTT, SNI i ECH, co sprawdza klient, ataki, hybryda postkwantowa.
 
 Historia:
 - 2026-12-12: utworzone i zrobione na prośbę rodzica: „dodaj szczegółowy materiał z zakresu TLS, od podstaw po wiedzę eksperta, diagramy mile widziane”
+- 2026-12-12: rozszerzone o 6 zestawów seniorskich (1.33.0) na prośbę rodzica: „TLS musi być bardziej na poziomie seniora, dużo realnych przykładów, analiza logów SSL, 3-way handshake, logi OpenSSL przy pozytywnym i negatywnym, mTLS, tylko certyfikat serwera … realne use case’y z logami i jasnymi diagramami komunikacji”. Nowe diagramy sekwencji (TCP+TLS 1.3, TLS 1.2, tylko serwer, mTLS, mTLS za proxy), mapa „gdzie pada”, alerty, kody weryfikacji i 40 kart z logami.
 
 ### R-87
 
